@@ -8,29 +8,36 @@ Working name: **OkeyoFlix** (Maurice may rename it; keep the name in one config 
 
 ## Viewer profiles and tastes
 
-There are two profiles. Each gets its own home-page rows.
+There are three profiles. Each gets its own home-page rows. Rows are **rule-based** (see Phase 1 / `RowRule`): they are generated from the catalog by filters, not stored as fixed lists.
 
 ### Profile 1 — Maurice
 
-| Taste                                       | How to find it (TMDB)                                                                                                                                                   | Seed titles to resolve via TMDB search                                       |
-| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Psychological thrillers                     | Movies: Thriller (53) + Mystery (9648); TV: Mystery (9648) + Crime (80) / Drama (18); plus TMDB keyword "psychological thriller" (look up its ID via `/search/keyword`) | Gone Girl, Shutter Island, Prisoners, Mindhunter, You                        |
-| Epic fantasy / political drama ("GOT-type") | TV: Sci-Fi & Fantasy (10765) + Drama (18) / War & Politics (10768); keywords like "medieval", "political intrigue", "kingdom"                                           | Game of Thrones, House of the Dragon, The Witcher, Vikings, The Last Kingdom |
-| Mind-bending sci-fi mysteries ("Dark-type") | TV: Mystery (9648) + Sci-Fi & Fantasy (10765); keywords like "time travel", "time loop", "parallel world"                                                               | Dark, 1899, Severance, Stranger Things, Westworld                            |
-| Documentaries                               | Movies/TV: Documentary (99); plus all playable doc sources below                                                                                                        | —                                                                            |
+| Taste                                       | How to find it (TMDB)                                                                               | Seed titles to resolve via TMDB search                                       |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Psychological thrillers                     | Movies: Thriller + Mystery; TV: Mystery + Crime; keyword "psychological thriller"                   | Gone Girl, Shutter Island, Prisoners, Mindhunter, You                        |
+| Epic fantasy / political drama ("GOT-type") | TV: Sci-Fi & Fantasy + Drama / War & Politics; keywords "medieval", "political intrigue", "kingdom" | Game of Thrones, House of the Dragon, The Witcher, Vikings, The Last Kingdom |
+| Mind-bending sci-fi mysteries ("Dark-type") | TV: Mystery + Sci-Fi & Fantasy; keywords "time travel", "time loop", "parallel world"               | Dark, 1899, Severance, Stranger Things, Westworld                            |
+| Documentaries                               | Documentary genre; plus all playable doc sources                                                    | —                                                                            |
 
-### Profile 2 — Girlfriend (display name set in config; Maurice will supply it)
+### Profile 2 — RGee (id `rgee`)
 
-| Taste                | How to find it (TMDB)                                                                                              | Seed titles to resolve via TMDB search                                                           |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| Soapy dramas         | TV: Soap (10766), Drama (18) + Romance (10749 for movies); keywords like "family drama", "love triangle", "secret" | Grey's Anatomy, Gossip Girl, Bridgerton, Riverdale, Virgin River                                 |
-| Teen movies & series | Movies: Romance (10749) / Comedy (35) / Drama (18) with keywords "teenager", "high school", "coming of age"        | To All the Boys I've Loved Before, The Kissing Booth, Mean Girls, Never Have I Ever, Outer Banks |
+| Taste                | How to find it (TMDB)                                                                 | Seed titles to resolve via TMDB search                                                           |
+| -------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Soapy dramas         | TV: Soap; keywords "family drama", "love triangle", "secret"; Movies: Drama + Romance | Grey's Anatomy, Gossip Girl, Bridgerton, Riverdale, Virgin River                                 |
+| Teen movies & series | Romance / Comedy / Drama with keywords "teenager", "high school", "coming of age"     | To All the Boys I've Loved Before, The Kissing Booth, Mean Girls, Never Have I Ever, Outer Banks |
 
-Use TMDB `/discover`, plus `/recommendations` and `/similar` from the seed titles, to fill each row. Seed-title IDs must be resolved by search at ingestion time — do not hard-code guessed IDs.
+### Profile 3 — Explore (id `explore`)
 
-### Shared rows (both profiles)
+A general profile covering all genres.
 
-Trending this week, Free to watch now, Documentaries, Continue watching, My list.
+- One row per TMDB movie genre (18) and per TMDB TV genre (14).
+- Mixed rows: Critically Acclaimed, Hidden Gems, Short & Sweet (<90 min), Binge-Worthy Series, Classics (pre-1970), New This Year, K-Dramas (`originalLanguage` ko), Anime (`ja` + Animation).
+
+### Shared rows (all profiles, after the profile's own rows)
+
+Continue Watching, Top Picks for You, Because You Watched, My List, Trending This Week, Free to Watch Now, Documentaries. Personal and suggestion rows hide when empty; Top Picks falls back to Trending when a profile has no history.
+
+~40 titles per row. If TMDB or YouTube quotas become a problem, tell Maurice before reducing scope.
 
 ---
 
@@ -59,6 +66,8 @@ Acceptance:
 
 ## Phase 1 — Data model and architecture
 
+_(Revised after review: see `src/lib/types.ts` for the approved model — multi-source playback, computed fields, rule-based rows, three profiles.)_
+
 **Goal:** agree on types and folder structure before writing features.
 
 Tasks:
@@ -83,23 +92,25 @@ Acceptance:
 
 ## Phase 2 — Content ingestion scripts
 
-**Goal:** build the catalog as local JSON from legal sources.
+**Goal:** build the catalog as local JSON from legal sources, with YouTube and Archive both available per title.
 
 Tasks:
 
-- [ ] `scripts/ingest-archive.ts` — Internet Archive Advanced Search API (`mediatype:movies`), with queries for: documentaries, nature, science, history, space, public-domain feature films, film noir, classic thrillers/suspense, classic romance/melodrama. For each item, fetch metadata to find a playable MP4 file; skip items with no playable file or unclear licensing.
-- [ ] `scripts/ingest-youtube.ts` — read `data/youtube-sources.json` (a curated list of official channels/playlists that publish full documentaries and allow embedding, e.g. DW Documentary). Pull videos ≥ 20 minutes via the YouTube Data API; store videoId, title, description, duration, thumbnail. Respect API quota and cache results.
-- [ ] `scripts/ingest-tmdb.ts` — for each taste row in `profiles.ts`: run `/discover` with the listed genres and keywords, add `/recommendations` + `/similar` from the resolved seed titles, de-duplicate, and keep the top ~40 per row. Fetch watch providers for region `KE` for every catalog-only title.
-- [ ] Match Archive titles to TMDB where possible (title + year) to enrich posters and metadata.
-- [ ] `scripts/ingest.ts` runs all three in order and writes `data/titles.json`, `data/rows.json`, `data/providers.json`.
-- [ ] Log a summary: counts per source, per row, items skipped and why.
-- [ ] Draft the initial `data/youtube-sources.json` with ~15 official documentary channels and playlists, and ask Maurice to approve or edit the list.
+- [ ] `scripts/ingest-tmdb.ts` — derive the catalog pool from the row rules in `profiles.ts` (genre names → ids via `/genre/list`, keywords via `/search/keyword`, seeds via `/search`, never hard-coded ids). Run `/discover` (by popularity and by rating, several pages), `/recommendations` + `/similar` for seeds, and `/trending`. Store keywords, `tmdbRecommendationIds`, `trendingRank`, popularity, vote count, language, release date. Fetch watch providers for region `KE` for every catalog-only title. Cover all 18 movie and 14 TV genres plus the Explore mixed rows (~40 titles each).
+- [ ] `scripts/ingest-youtube.ts` — read `data/youtube-sources.json` and use **only `approved: true`** channels. For each, read the channel's **uploads playlist** via `playlistItems` (about 1 unit per 50 videos) and `videos` for duration/definition. **Never use `search.list`** (100 units each). Cache everything in `data/youtube-cache.json` and only fetch new uploads on re-runs. Keep videos ≥ 20 minutes.
+- [ ] `scripts/ingest-archive.ts` — Internet Archive Advanced Search (`mediatype:movies`) for documentaries, nature, science, history, space, public-domain features, film noir, classic thrillers, classic romance. Per item choose the best file: **original h.264 MP4 > highest resolution > highest bitrate**; avoid "512Kb MPEG4" derivatives unless they are the only option. Record height, bitrate, quality label and licence.
+- [ ] Archive quality rules (config in `src/config/ingest.ts`): skip `Low` quality unless `includeLowQuality`; skip items under 20 minutes for film/documentary rows; skip missing/unclear licence; keep only the best copy of duplicates.
+- [ ] `scripts/match.ts` — match YouTube videos and Archive items to TMDB titles **locally** by normalised title + year (+ runtime within ±10%). Accept at confidence ≥ 0.9; write 0.6–0.9 matches to `data/match-review.json` for Maurice instead of guessing. YouTube-only titles (e.g. modern documentaries) stay as their own titles.
+- [ ] Merge: build each `Title`, compute `decade`, `lengthBucket`, `qualityLabel`, order `sources` (approved YouTube first, Archive as fallback, else `external`), set `primarySource`.
+- [ ] `scripts/ingest.ts` runs everything and writes `data/titles.json` and `data/providers.json`. Log counts per source, per row, items skipped and why.
+- [ ] Get Maurice's approval of `data/youtube-sources.json` (draft already created in Phase 1 review) before any YouTube ingestion runs.
 
 Acceptance:
 
-- `npm run ingest` completes without crashing and is safe to re-run (idempotent).
-- At least 200 playable documentaries and at least 30 titles in every taste row.
-- No item with `PlaybackSource.type` of `archive` or `youtube` comes from a non-approved source.
+- `npm run ingest` completes without crashing and is safe to re-run (idempotent; YouTube is incremental via the cache).
+- At least 200 playable documentaries and at least 30 titles in every row of every profile.
+- No `youtube` source from a channel that is not approved; no `archive` source without licence info.
+- Total YouTube quota used per full run is logged and stays well under 10,000 units.
 
 ---
 
@@ -110,7 +121,7 @@ Acceptance:
 Tasks:
 
 - [ ] Global layout: dark theme, top nav (logo, Home, Series, Movies, Documentaries, My List, Search, profile avatar).
-- [ ] `/` shows a "Who's watching?" profile picker with two profiles; the choice is saved in localStorage, and the avatar menu allows switching.
+- [ ] `/` shows a "Who's watching?" profile picker with three profiles (Maurice, RGee, Explore); the choice is saved in localStorage, and the avatar menu allows switching.
 - [ ] Responsive nav (hamburger menu on mobile).
 - [ ] Footer with TMDB and JustWatch attribution and a short "About the content" note explaining what plays in-site vs. what links out.
 - [ ] Loading skeletons and a friendly 404 page.
@@ -124,20 +135,23 @@ Acceptance:
 
 ## Phase 4 — Home page rows
 
-**Goal:** personalised home pages.
+**Goal:** personalised, rule-based home pages for three profiles, plus Netflix-style browsing.
 
 Tasks:
 
+- [ ] `src/lib/catalog.ts`: load the JSON and resolve a `RowRule` (all filters, `any` unions, `similarToSeeds`, sort, limit) into titles.
 - [ ] Hero banner: a featured title for the active profile (backdrop, title, overview, Play or Where-to-watch button, More info).
 - [ ] Horizontal scrolling rows with poster cards (hover/focus enlarge; keyboard and touch-swipe friendly).
-- [ ] Row order per profile: that profile's taste rows first, then shared rows.
-- [ ] Badge on each card: **Free** (plays here) or the provider logo (e.g. Netflix).
-- [ ] Separate Series / Movies / Documentaries pages that reuse the row components.
+- [ ] Row order per profile: the profile's own rows first, then shared rows; de-duplicate rows by id (e.g. "documentaries"); hide empty rows.
+- [ ] Badge on each card: **Free** (plays here) or the provider logo, plus an **HD/SD** quality badge for playable titles.
+- [ ] Series, Movies and Documentaries pages reusing the row components, each filterable by genre, decade, length, quality (HD only) and "Free to watch".
+- [ ] A **Genres** menu in the nav linking to one browse page per genre.
 
 Acceptance:
 
 - Maurice's home leads with Psychological Thrillers, Epic Fantasy, Mind-Bending Mysteries, Documentaries.
-- The partner's home leads with Soapy Dramas and Teen Movies & Series.
+- RGee's home leads with Soapy Dramas and Teen Movies & Series.
+- Explore's home shows a row for every movie genre and every TV genre plus the mixed rows (Critically Acclaimed, Hidden Gems, Short & Sweet, Binge-Worthy, Classics, New This Year, K-Dramas, Anime).
 - No layout shift as images load; Lighthouse performance ≥ 85 on mobile.
 
 ---
@@ -164,20 +178,22 @@ Acceptance:
 
 ## Phase 6 — Video player
 
-**Goal:** smooth playback for both playable sources.
+**Goal:** smooth playback from multiple sources, with automatic fallback.
 
 Tasks:
 
 - [ ] `/watch/[slug]`: full-screen-friendly player page.
-- [ ] Archive source: HTML5 `<video>` with the direct MP4 (or hls.js if an HLS stream is available).
-- [ ] YouTube source: official iframe embed via the IFrame Player API so progress can be tracked.
-- [ ] Save progress every ~10 s and on pause or exit; resume prompt ("Resume from 12:34?").
-- [ ] Graceful error state if a source fails ("This video is unavailable — back to title").
-- [ ] Keyboard shortcuts: space (play/pause), ← / → (seek), F (fullscreen).
+- [ ] Play `primarySource` first. Archive: HTML5 `<video>` with the direct MP4 (hls.js only if an HLS stream is available). YouTube: official iframe embed via the IFrame Player API so progress can be tracked.
+- [ ] **Automatic fallback:** if the current source errors (video removed, embedding disabled, file missing, timeout), switch to the next entry in `sources` and show a small "Playing backup source" note. If all sources fail, show the error state.
+- [ ] Save progress every ~10 s and on pause or exit; resume prompt ("Resume from 12:34?"). Progress is per title, regardless of which source played.
+- [ ] Graceful error state ("This video is unavailable — back to title").
+- [ ] HD/SD badge on the player page and detail page.
+- [ ] Keyboard shortcuts: space (play/pause), ← / → (seek), F (fullscreen) where the source allows it.
 
 Acceptance:
 
 - Both source types play on desktop Chrome and mobile Safari/Chrome.
+- Breaking the primary source on purpose (bad video id) falls back to the second source and shows the note.
 - Progress resumes correctly after a reload.
 
 ---
@@ -189,20 +205,20 @@ Acceptance:
 Tasks:
 
 - [ ] `/search` with instant results (client-side index over `titles.json`, e.g. Fuse.js).
-- [ ] Filters: kind (movie / series / documentary), genre, decade, **Free to watch only**, provider.
-- [ ] Browse-by-genre pages.
+- [ ] Filters: kind (movie / series / documentary), genre, decade, length bucket, language, **quality (HD only)**, **Free to watch only**, provider.
+- [ ] Browse-by-genre pages using the same filters.
 - [ ] Empty states and "did you mean" for no results.
 
 Acceptance:
 
 - Search returns results in < 100 ms locally for the full catalog.
-- Filters combine correctly.
+- Filters combine correctly, including HD only + Free to watch.
 
 ---
 
-## Phase 8 — My List and Continue Watching
+## Phase 8 — My List, Continue Watching and suggestions
 
-**Goal:** a personal watch history per profile.
+**Goal:** a personal watch history per profile, and suggestions built from it.
 
 Tasks:
 
@@ -211,11 +227,17 @@ Tasks:
 - [ ] "My List" page.
 - [ ] Manual "I've watched this" toggle for catalog-only titles (watched on Netflix, etc.).
 - [ ] Export/import list as JSON (simple backup).
+- [ ] `src/lib/suggest.ts` (client-side, per profile):
+  - "Because you watched X" rows from `tmdbRecommendationIds` of titles in that profile's history.
+  - "Top picks for you": score unwatched titles by genre/keyword overlap with the profile's watched + watchlisted titles, weighted by rating and popularity.
+  - "More like this" on every title detail page (also used by Phase 5).
+  - Fall back to Trending when the profile has no history yet.
 
 Acceptance:
 
-- The two profiles' lists and progress are completely separate.
+- The three profiles' lists, progress and suggestions are completely separate.
 - Data survives reloads and browser restarts.
+- A profile with no history shows Trending instead of empty suggestion rows.
 
 ---
 

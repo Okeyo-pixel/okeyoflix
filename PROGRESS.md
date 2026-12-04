@@ -1,20 +1,22 @@
-# PROGRESS.md
+﻿# PROGRESS.md
 
 ## Current phase
 
-Phase 1 — Data model and architecture (awaiting Maurice's approval of the data model).
+Phase 1 — Data model and architecture, revision 2 (awaiting Maurice's approval before Phase 2).
 
 ## Completed
 
 - Phase 0: complete. `npm run check-keys` reports OK for TMDB and YouTube (verified).
-- Phase 1: types, profiles config and architecture doc written (pending approval). See "Phase 1" below.
+- Phase 1: revised per Maurice's review; pending final approval.
 
-### Phase 1 — what was done
+### Phase 1 — what was done (revision 2, after Maurice's review)
 
-- `src/lib/types.ts`: `Title`, `PlaybackSource`, `WatchProvider` (+ `ProvidersByTitle`), `Row`, `Taste`, `DiscoverQuery`, `Profile`, `WatchState`, `WatchlistEntry`, `ProfileLibrary`.
-- `src/config/profiles.ts`: both profiles, all 6 taste rows (4 Maurice, 2 partner) with TMDB genre ids, keywords and seed titles; shared row definitions.
-- `docs/architecture.md`: Mermaid data-flow and entity diagrams.
-- Files changed: `src/lib/types.ts`, `src/config/profiles.ts`, `docs/architecture.md`, `PROGRESS.md`.
+- `src/lib/types.ts`: revised model. `Title` gained releaseDate, originalLanguage, popularity, voteCount, keywords, tmdbRecommendationIds, trendingRank, and computed decade, lengthBucket, qualityLabel; `sources: PlaybackSource[]` + computed `primarySource` replace `playback`. `RowRule`, `Row` (rule / personal / suggestion), `ResolvedRow`, `YouTubeChannelSource`, `MatchReviewEntry` added; `DiscoverQuery`/`Taste` removed.
+- `src/lib/derive.ts`: pure helpers for decade, length bucket, quality label, source ordering.
+- `src/config/profiles.ts`: three profiles (Maurice 4 rows, RGee 2 rows, Explore 8 mixed + 18 movie-genre + 14 TV-genre rows) and shared rows.
+- `src/config/ingest.ts`: quality/matching thresholds (include-Low flag, 20-min minimum, ±10% runtime, match confidence).
+- `data/youtube-sources.json`: draft list of 24 channels, ids verified against the YouTube API, **all `approved: false`**.
+- `docs/architecture.md` and `BUILD_PLAN.md` (profiles section, Phases 2, 3, 4, 6, 7, 8) updated.
 
 ### Phase 0 — what was done
 
@@ -42,24 +44,26 @@ plus the create-next-app scaffold.
 
 - **Folder structure:**
   ```
-  src/app/            routes: / (profile picker + home), /series, /movies, /documentaries,
+  src/app/            routes: / (profile picker + home), /series, /movies, /documentaries, /genres/[genre],
                       /my-list, /search, /title/[slug], /watch/[slug], /about
   src/components/     UI: nav, hero, row, card, player, skeletons
-  src/config/         site.ts, profiles.ts
-  src/lib/            types.ts, catalog.ts (reads data/*.json), storage (localStorage), tmdb helpers
-  scripts/            ingest*.ts, check-keys.ts
-  data/               titles.json, rows.json, providers.json, youtube-sources.json
+  src/config/         site.ts, profiles.ts, ingest.ts
+  src/lib/            types.ts, derive.ts, catalog.ts (loads JSON, resolves RowRules), suggest.ts, storage
+  scripts/            ingest.ts, ingest-tmdb.ts, ingest-youtube.ts, ingest-archive.ts, match.ts, check-keys.ts
+  data/               titles.json, providers.json, youtube-sources.json, youtube-cache.json, match-review.json
   docs/               architecture.md, qa-checklist.md
   ```
-- `Title` carries its `playback: PlaybackSource` directly (rather than a separate join), plus an `isDocumentary` flag, so cards/badges need no extra lookup.
-- `Title.id` format `tmdb-movie-123` / `tmdb-tv-123` / `archive-<identifier>` / `youtube-<videoId>`; `slug` is separate and unique.
-- Taste rows are described by `DiscoverQuery[]` (genres + AND/OR mode + keyword names) plus seed titles; keyword and seed ids are resolved at ingestion, never hard-coded.
-- Partner's display name is a single constant `PARTNER_DISPLAY_NAME` (currently "Partner").
-- "Continue Watching" and "My List" rows are computed client-side from localStorage; the others are in `rows.json`.
+- Profiles: `maurice`, `rgee` (display name "RGee"), `explore` (all genres). The "Partner" placeholder is gone.
+- Rows are rule-based (`RowRule`, with `any` unions and `similarToSeeds`); there is no `rows.json`. Row rules also drive ingestion (genre names → TMDB ids at ingest time), so there is a single source of truth.
+- Playback: `sources[]` ordered YouTube (approved) → Archive → `external`; `primarySource = sources[0]`; the player falls back automatically (Phase 6).
+- Archive sources record a `license` string (required) in addition to the fields Maurice listed, to enforce "skip unclear licence".
+- `trendingRank` added to `Title` so the Trending row is a normal rule. `minYear: "current"` supports "New This Year".
+- YouTube quota plan: uploads playlists only (no `search.list`), cached in `data/youtube-cache.json`; local matching; uncertain matches to `data/match-review.json`.
+- "Hidden gems" `maxPopularity: 30` is a guess on TMDB's popularity scale; tune after the first ingest.
+- Shared row order: Continue Watching, Top Picks, Because You Watched, My List, Trending, Free to Watch, Documentaries (hidden when empty; duplicates by id shown once). Profile rows come first.
 
 ## Open issues
 
-- Partner's display name still needed from Maurice (placeholder "Partner").
-
-- `npm run check-keys` cannot report OK until Maurice adds a TMDB read token and YouTube key to `.env.local`.
+- YouTube channel list in `data/youtube-sources.json` needs Maurice's approval (17 recommended, 7 flagged for review). No classic/public-domain film channels beyond The Film Detective and Popcornflix are included; suggestions welcome.
+- Maurice to confirm the rewritten Phase 2–8 plan.
 - `AGENTS.md` was generated by create-next-app/Next 16; kept as-is.

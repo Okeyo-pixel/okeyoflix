@@ -1,0 +1,221 @@
+{
+  "_comment": "Curated, hand-edited. Ingestion ONLY reads channels with approved=true. Channel ids were verified against the YouTube Data API on 2026-12-04. Nothing is approved until Maurice says so.",
+  "channels": [
+    {
+      "name": "DW Documentary",
+      "handle": "dwdocumentary",
+      "channelId": "UCW39zufHfsuGgpLviKh297Q",
+      "category": "documentary",
+      "tier": "recommended",
+      "approved": false,
+      "note": "German public broadcaster, official full documentaries"
+    },
+    {
+      "name": "Al Jazeera English",
+      "handle": "aljazeeraenglish",
+      "channelId": "UCNye-wNBqNL5ZzHSJj3l8Bg",
+      "category": "documentary",
+      "tier": "recommended",
+      "approved": false,
+      "note": "Broadcaster; mostly news, but docs are mixed in. Duration filter (>=20 min) applies"
+    },
+    {
+      "name": "BBC Earth",
+      "handle": "bbcearth",
+      "channelId": "UCwmZiChSryoWQCZMIQezgTg",
+      "category": "documentary",
+      "tier": "recommended",
+      "approved": false,
+      "note": "Official; nature. Many uploads are short clips, so the >=20 min filter matters"
+    },
+    {
+      "name": "BBC Select",
+      "handle": "BBCSelect",
+      "channelId": "UCMTx_OGd-g4dVvhRKVUu9aQ",
+      "category": "documentary",
+      "tier": "recommended",
+      "approved": false,
+      "note": "Official BBC documentary channel"
+    },
+    {
+      "name": "PBS",
+      "handle": "PBS",
+      "channelId": "UCgyeJxD05YnoDquRMNBfBqw",
+      "category": "documentary",
+      "tier": "recommended",
+      "approved": false,
+      "note": "Official US public broadcaster"
+    },
+    {
+      "name": "FRONTLINE PBS | Official",
+      "handle": "frontline",
+      "channelId": "UC3ScyryU9Oy9Wse3a8OAmYQ",
+      "category": "documentary",
+      "tier": "recommended",
+      "approved": false,
+      "note": "Official; full investigative documentaries"
+    },
+    {
+      "name": "NOVA PBS Official",
+      "handle": "novapbs",
+      "channelId": "UCjHz5SVHeMT0AViCYZvsGDA",
+      "category": "documentary",
+      "tier": "recommended",
+      "approved": false,
+      "note": "Official; science documentaries"
+    },
+    {
+      "name": "Smithsonian Channel",
+      "handle": "SmithsonianChannel",
+      "channelId": "UCWqPRUsJlZaDp-PVbqEch9g",
+      "category": "documentary",
+      "tier": "recommended",
+      "approved": false,
+      "note": "Official; history, science, nature"
+    },
+    {
+      "name": "NASA",
+      "handle": "NASA",
+      "channelId": "UCLA_DiR1FfKNvjuUpBHmylQ",
+      "category": "documentary",
+      "tier": "recommended",
+      "approved": false,
+      "note": "US government; public-domain content"
+    },
+    {
+      "name": "National Geographic",
+      "handle": "NatGeo",
+      "channelId": "UCpVm7bg6pXKo1Pr6k5kxG9A",
+      "category": "documentary",
+      "tier": "recommended",
+      "approved": false,
+      "note": "Official; mix of full episodes and clips"
+    },
+    {
+      "name": "VICE",
+      "handle": "VICE",
+      "channelId": "UCn8zNIfYAQNdrFRrr8oibKw",
+      "category": "documentary",
+      "tier": "recommended",
+      "approved": false,
+      "note": "Official; documentary-style reports"
+    },
+    {
+      "name": "ARTE",
+      "handle": "arte",
+      "channelId": "UCwI-JbGNsojunnHbFAc0M4Q",
+      "category": "documentary",
+      "tier": "recommended",
+      "approved": false,
+      "note": "Franco-German public broadcaster; check language of uploads"
+    },
+    {
+      "name": "vpro documentary",
+      "handle": "vprodocumentary",
+      "channelId": "UC9sXw4ZdPEIp6bYGvLW-_iA",
+      "category": "documentary",
+      "tier": "recommended",
+      "approved": false,
+      "note": "Dutch public broadcaster; English-subtitled documentaries"
+    },
+    {
+      "name": "CBC Docs",
+      "handle": "CBCDocs",
+      "channelId": "UCsEbwT3FHpAey6prlu7tNhw",
+      "category": "documentary",
+      "tier": "recommended",
+      "approved": false,
+      "note": "Canadian public broadcaster"
+    },
+    {
+      "name": "Channel 4",
+      "handle": "Channel4",
+      "channelId": "UCiZ47iCEOmqsyZU_6XP9ekg",
+      "category": "documentary",
+      "tier": "recommended",
+      "approved": false,
+      "note": "UK broadcaster; mixed content, documentary filter needed"
+    },
+    {
+      "name": "HISTORY",
+      "handle": "history",
+      "channelId": "UC9MAhZQQd9egwWCxrwSIsJQ",
+      "category": "documentary",
+      "tier": "recommended",
+      "approved": false,
+      "note": "Official TV network channel"
+    },
+    {
+      "name": "DW Africa",
+      "handle": "DWAfrica",
+      "channelId": "UCRtIFvovmIXu9vQ69Tmcbow",
+      "category": "documentary",
+      "tier": "recommended",
+      "approved": false,
+      "note": "Official DW; Africa-focused, relevant for Kenya"
+    },
+    {
+      "name": "Journeyman Pictures",
+      "handle": "journeyman",
+      "channelId": "UCM2YmsRUeIbRkqjgNm0eTGQ",
+      "category": "documentary",
+      "tier": "review",
+      "approved": false,
+      "note": "Independent documentary distributor; appears to publish its own catalogue. Please confirm"
+    },
+    {
+      "name": "Timeline - World History Documentaries",
+      "handle": "TimelineChannel",
+      "channelId": "UC88lvyJe7aHZmcvzvubDFRg",
+      "category": "documentary",
+      "tier": "review",
+      "approved": false,
+      "note": "Licensed-catalogue channel, not a broadcaster. Please confirm"
+    },
+    {
+      "name": "Real Stories",
+      "handle": "RealStories",
+      "channelId": "UCu4XcDBdnZkV6-5z2f16M0g",
+      "category": "documentary",
+      "tier": "review",
+      "approved": false,
+      "note": "Licensed-catalogue channel, not a broadcaster. Please confirm"
+    },
+    {
+      "name": "Free Documentary",
+      "handle": "FreeDocumentary",
+      "channelId": "UCijcd0GR0fkxCAZwkiuWqtQ",
+      "category": "documentary",
+      "tier": "review",
+      "approved": false,
+      "note": "Unsure of rights status for every upload. Left unapproved; your call"
+    },
+    {
+      "name": "Popcornflix",
+      "handle": "Popcornflix",
+      "channelId": "UCVFYikepF-avelvuIaQ_lHA",
+      "category": "film",
+      "tier": "review",
+      "approved": false,
+      "note": "Ad-supported free movie channel run by the rights holder. Please confirm it is still official"
+    },
+    {
+      "name": "The Film Detective",
+      "handle": "TheFilmDetective",
+      "channelId": "UCWNH6WeWgwMaWbO_5VfhiTQ",
+      "category": "film",
+      "tier": "review",
+      "approved": false,
+      "note": "Classic / public-domain film restorations. Please confirm"
+    },
+    {
+      "name": "Kino Lorber",
+      "handle": "KinoLorber",
+      "channelId": "UCtlPYzQ188v4gHQ5VyikNiw",
+      "category": "film",
+      "tier": "review",
+      "approved": false,
+      "note": "Mostly trailers; probably low yield. Likely skip"
+    }
+  ]
+}
