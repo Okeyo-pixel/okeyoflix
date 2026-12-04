@@ -183,7 +183,7 @@ Sports content (deferred), accounts/sync (Phase 11), classic TV grouping and Arc
 
 ---
 
-## 8. Infinite scrolling rows + language fix — ✅ Done (commit PENDING)
+## 8. Infinite scrolling rows + language fix — ✅ Done (commit 0a91cc3)
 
 ### 8.1 Endless rows (all profiles, and on the Free, Series, Movies and Documentaries pages)
 - As the user scrolls down, keep loading NEW rows so the page never runs out, like a feed.
