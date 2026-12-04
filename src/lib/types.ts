@@ -309,6 +309,12 @@ export interface Audience {
   /** Also allow other languages when the title streams in Kenya (or plays free here). */
   allowKenyaAvailable: boolean;
   excludeKinds: ExcludableKind[];
+  /** Titles with any of these keywords never appear (e.g. RGee: medical / police procedurals). */
+  excludeKeywords?: string[];
+  /** Manual exclusions (title names, case-insensitive, or ids). */
+  excludeTitles?: string[];
+  /** Exceptions to excludeKeywords (e.g. a favourite that happens to be a medical drama). */
+  keepTitles?: string[];
 }
 
 /** A profile's tastes: genre and keyword weights (0–1) and seed title names. */
@@ -376,6 +382,8 @@ interface LiveChannelBase {
   liveVideoId?: string | null;
   /** §9.3: the live video's regionRestriction excludes Kenya (hidden when true). */
   blockedInKE?: boolean;
+  /** Who approved it and when, e.g. "Maurice (2026-12-05)". */
+  approvedBy?: string | null;
   /** ISO 3166-1 alpha-2 (broadcaster's country). */
   country: string;
   /** ISO 639-1, or "en/sw" style for several. */

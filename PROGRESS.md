@@ -2,9 +2,16 @@
 
 ## Current phase
 
-Phase 4 — Home page rows: built (2026-12-04), plus NEXT_STEPS.md §5, §6 and §7 (2026-12-05). §8 done; §9.4 Part A (Live TV and sports channel verification) done and waiting for Maurice's approval. Part B waits for Phase 6. Phase 5 not started.
+Phase 4 — Home page rows: built (2026-12-04), plus NEXT_STEPS.md §5, §6 and §7 (2026-12-05). §8 done; §9.4 Part A (Live TV and sports channel verification) done and approved by Maurice. Part B waits for Phase 6. Phase 5 not started.
 
 ## Completed
+
+### Maurice's decisions on §9 Part A and RGee's feed (2026-12-05)
+
+- **Approved:** all 35 remaining Live TV channels and all 32 sports channels (`approved: true`, `approvedBy: "Maurice (2026-12-05)"`). Nothing is ingested or shown until Part B (after Phase 6).
+- **NDTV dropped** (no stable 24/7 stream); recorded in `live-channels.json` → `dropped`.
+- **Bare Knuckle FC counts as combat sports; FKF TV confirmed** as the Football Kenya Federation's official channel.
+- **Procedurals banned from RGee's whole feed** (not just Soapy Dramas): RGee's `audience` now has `excludeKeywords` (PROCEDURAL_KEYWORDS) and `excludeTitles` (PROCEDURAL_TITLES: ER, Chicago Med/Fire/P.D., The Good Doctor, New Amsterdam, The Pitt, Code Black, The Resident, House, 9-1-1…), applied to every main and endless row. **Exception:** Grey's Anatomy stays (it's one of her seed favourites; it still can't appear in Soapy Dramas, per §6.3). Her endless feed went from 237 to 212 rows. Long-scroll re-check at 375px: 35 batches, 0 duplicates, 0 errors.
 
 ### NEXT_STEPS.md §9.4 Part A — Live TV and sports channel verification (2026-12-05)
 

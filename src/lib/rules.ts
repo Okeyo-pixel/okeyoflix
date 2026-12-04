@@ -40,6 +40,13 @@ const KIND_TESTS: Record<ExcludableKind, (t: Title) => boolean> = {
 /** True if a title fits a recommender profile's audience settings (§8.2). */
 export function fitsAudience(t: Title, a: Audience, ctx: RuleContext): boolean {
   if (a.excludeKinds.some((k) => KIND_TESTS[k](t))) return false;
+  const named = (list?: string[]): boolean =>
+    !!list?.some((x) => x === t.id || x.toLowerCase() === t.title.toLowerCase());
+  if (named(a.excludeTitles)) return false;
+  if (a.excludeKeywords?.length && !named(a.keepTitles)) {
+    const kw = new Set(t.keywords.map((k) => k.toLowerCase()));
+    if (a.excludeKeywords.some((k) => kw.has(k))) return false;
+  }
   if (t.originalLanguage === null) return isPlayable(t) || !!ctx.kenyaIds?.has(t.id);
   if (a.languages.includes(t.originalLanguage)) return true;
   return a.allowKenyaAvailable && (!!ctx.kenyaIds?.has(t.id) || isPlayable(t));

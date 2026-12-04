@@ -56,7 +56,25 @@ const GEM_QUALITY = { minRating: 7.0, movieVotes: 40, seriesVotes: 25, maxVotes:
 const ACCLAIMED = { minRating: 8.0, movieVotes: 1000, seriesVotes: 500 };
 const NEW_QUALITY = { minRating: 7.0, movieVotes: 40, seriesVotes: 25 };
 
-/** Medical, police and crime procedurals: never in Soapy Dramas (§6.3). */
+/** Manual list of procedurals the keyword check can miss (names or ids). */
+const PROCEDURAL_TITLES = [
+  "ER",
+  "Holby City",
+  "Casualty",
+  "Chicago Med",
+  "Chicago Fire",
+  "Chicago P.D.",
+  "The Good Doctor",
+  "Doctors",
+  "New Amsterdam",
+  "The Pitt",
+  "Code Black",
+  "The Resident",
+  "House",
+  "9-1-1",
+];
+
+/** Medical, police and crime procedurals: never in RGee's feed (§6.3; whole feed since 5 Dec). */
 const PROCEDURAL_KEYWORDS = [
   "hospital",
   "doctor",
@@ -339,6 +357,14 @@ const MAURICE: RecommenderSpec = {
 const RGEE: RecommenderSpec = {
   id: "rgee",
   name: "RGee",
+  // No medical / police / crime procedurals anywhere in her feed (Maurice, 2026-12-05).
+  // Grey's Anatomy stays: it's one of her seed favourites.
+  audience: {
+    ...AUDIENCE,
+    excludeKeywords: PROCEDURAL_KEYWORDS,
+    excludeTitles: PROCEDURAL_TITLES,
+    keepTitles: ["Grey's Anatomy"],
+  },
   taste: {
     avoidGenres: ["Horror", "Crime", "War", "War & Politics", "Western", "Documentary"],
     genres: { Soap: 0.7, Romance: 0.6, Drama: 0.45, Comedy: 0.3, Family: 0.25 },
@@ -385,14 +411,7 @@ const RGEE: RecommenderSpec = {
         ],
         excludeKeywords: PROCEDURAL_KEYWORDS,
         // Manual overrides (names or ids) for anything the rules miss.
-        excludeTitles: [
-          "ER",
-          "Holby City",
-          "Casualty",
-          "Chicago Med",
-          "The Good Doctor",
-          "Doctors",
-        ],
+        excludeTitles: PROCEDURAL_TITLES,
         any: [
           { kind: "series", genres: ["Soap"], sort: "popularity", limit: LIMIT },
           {
