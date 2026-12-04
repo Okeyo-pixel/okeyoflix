@@ -1,4 +1,4 @@
-# NEXT_STEPS.md — Instructions from Maurice (read fully before continuing)
+﻿# NEXT_STEPS.md — Instructions from Maurice (read fully before continuing)
 
 > **Claude Code:** after acting on any section, mark it **"✅ Done (commit <hash>)"** so completed instructions are never re-applied. Always re-read this file at the start of each phase.
 >
@@ -13,7 +13,7 @@
 
 ---
 
-## 1. Phase 2 checkpoint decisions
+## 1. Phase 2 checkpoint decisions — ✅ Done (in effect; recorded in PROGRESS.md, commit c6e86d8)
 
 | Topic | Decision |
 |---|---|
@@ -23,21 +23,21 @@
 | Your third question (cut off in your Phase 2 report) | Repeat it briefly in your next report. |
 | Sports channels | Still deferred. Sports rows may stay empty; hide empty rows in the UI. |
 
-## 2. Standing rule — database efficiency (for Phase 10, Turso free tier)
+## 2. Standing rule — database efficiency (for Phase 10, Turso free tier) — ✅ Done (commit 239f821; standing rule, still in effect)
 
 The free tier allows about 500M row reads per month, and a full-table scan reads all ~55,000 rows. From now on:
 - Every catalog query must use an index, or SQLite FTS5 for search. **No full-table scans on page load.**
 - Pre-compute home-page rows and row pools at ingestion time rather than computing them per request.
 - In development, log rows read per query so heavy queries are visible.
 
-## 3. Working setup
+## 3. Working setup — ✅ In effect (CLAUDE.md rule 9, commit 239f821)
 
 - Maurice runs `npm run dev` himself in a separate terminal. **Do not start another dev server.** After each phase, tell him which URLs to open.
 - Keep checkpoint reports short: a summary table, the acceptance results, a visual-check line, and any decisions needed.
 
 ---
 
-## 4. UI/UX SPEC (mirrored in docs/ui-spec.md)
+## 4. UI/UX SPEC (mirrored in docs/ui-spec.md) — ✅ Done (docs/ui-spec.md synced, commit f51679a)
 
 **Principle:** the interface must look and behave like Netflix (layout, scrolling, posters, interactions, motion). **Only the colour palette changes**, taken from the "Positivus" design. Do not use Netflix's logo, name or proprietary font.
 
@@ -124,7 +124,9 @@ Sports content (deferred), accounts/sync (Phase 11), classic TV grouping fixes (
 
 ---
 
-## 5. Update — 4 Dec (Phase 3 feedback) — ACT ON THIS NOW
+## 5. Update — 4 Dec (Phase 3 feedback) — ✅ Done (commit f51679a)
+
+> 5.1 note: Playwright MCP wasn't available in Claude's session, so visual checks used headless Chrome via the DevTools protocol (same screenshots: 375/768/1024/1440, plus a trailer shot ~8 s after load). Open items are logged in PROGRESS.md.
 
 ### 5.1 Visual self-checking (Playwright MCP is installed)
 - After every UI change, use the Playwright MCP browser to open http://localhost:3000 (Maurice's dev server is already running; do not start another), take screenshots at 1440px and 375px widths, and check them against `docs/ui-spec.md` before reporting.
