@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { PROFILE_META, PROFILE_ORDER } from "@/config/profile-meta";
 import { setActiveProfile } from "@/lib/profile-store";
 import type { ProfileId } from "@/lib/types";
@@ -9,10 +8,10 @@ import { ProfileAvatar } from "./ProfileAvatar";
 
 /** "Who's watching?" (docs/ui-spec.md §3): centred grid; hover = lime border + scale. */
 export function ProfilePicker({ redirectTo }: { redirectTo?: string }) {
-  const router = useRouter();
   const choose = (id: ProfileId) => {
     setActiveProfile(id);
-    if (redirectTo) router.push(redirectTo);
+    // Full navigation so the server renders the newly chosen profile's home.
+    if (redirectTo) window.location.assign(redirectTo);
   };
   return (
     <div className="flex min-h-svh flex-col">

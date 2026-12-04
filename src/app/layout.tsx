@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
+import { Suspense } from "react";
 import { BottomTabBar } from "@/components/nav/BottomTabBar";
 import { Footer } from "@/components/nav/Footer";
 import { TopNav } from "@/components/nav/TopNav";
@@ -28,10 +29,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
-        <TopNav />
+        {/* The navs read the pathname, which streams in on dynamic routes (Cache Components). */}
+        <Suspense fallback={null}>
+          <TopNav />
+        </Suspense>
         <main id="main">{children}</main>
         <Footer />
-        <BottomTabBar />
+        <Suspense fallback={null}>
+          <BottomTabBar />
+        </Suspense>
       </body>
     </html>
   );

@@ -2,9 +2,20 @@
 
 ## Current phase
 
-Phase 3 — App shell and profile picker: built (2026-12-04). Waiting for Maurice to review `/design` and the shell.
+Phase 4 — Home page rows: built (2026-12-04). Waiting for Maurice to review.
 
 ## Completed
+
+### Phase 4 — home rows, hero, section pages (2026-12-04)
+
+- **Data model (approved by Maurice):** `Title.cast` (top 10, with TMDB photos) and `Title.trailerYouTubeId` (official YouTube trailer from TMDB videos). `scripts/refetch-tmdb.ts` re-fetched 17,365 TMDB records in 15 min (0 failures). 10,174 TMDB titles now have a trailer, 16,383 have cast. Re-merge: 0 validation failures.
+- **Export:** `scripts/export-catalog.ts` resolves every rule row of every profile and page once (107 rows; up to 1,000 titles each for "See all"). It writes a versioned `data/catalog-<stamp>.db` and points `data/catalog.json` at it; the site switches files within 10 s without a restart (Windows can't replace a file the dev server holds open). Heavy JSON lives in `title_blobs`, so filters scan small rows (SQL went from ~300 ms to ~25 ms). Genre lists are pre-counted. File size: 113 MB (local only).
+- **Rows:** Maurice: 6 rule rows, led by Psychological Thrillers, Epic Fantasy & Political Drama, Mind-Bending Mysteries, Documentaries. RGee: 5, led by Soapy Dramas, Teen Movies & Series. Explore: 43 (8 mixed + every movie and TV genre). Every shown profile row has 125+ titles. "Top 10 This Week" (TMDB trending) is inserted third. Personal, suggestion and live rows are stored but hidden until Phases 6b/8.
+- **Pages:** `/` (server-rendered per profile via a cookie that mirrors localStorage; `HomeGate`/`ProfileSync` keep them in step), `/series`, `/movies`, `/documentaries` (hero + rows; genre dropdown + filter chips switch to a paginated full-catalog grid), `/rows/[scope]/[rowId]` ("See all"), `/api/row` (lazy rows).
+- **Components:** `hero/Hero` (backdrop, badges, Play/Where to watch, More info; muted trailer after 3 s via youtube-nocookie with a mute toggle, paused when scrolled away, off under reduced motion), `rows/{RowList,LazyRow}` (first 4 rows server-rendered, the rest load ~600px before they scroll into view), `cards/Top10Card`, `browse/{SectionPage,CardGrid,FilterChips,GenreSelect}`; `lib/{home,filters,image-loader}.ts`.
+- **Images:** global `next/image` loader picks TMDB's own CDN sizes (w185/w342/w500/w780/w1280) instead of the Next.js optimizer. That avoids Vercel's ~1,000-images/month free optimizer limit, and the home page's srcset markup dropped from 228 KB to 83 KB.
+- **Performance (local production build):** home streams fully in ~0.6 s (static shell first), section pages ~0.6 s, filtered grids ~0.3 s, lazy row API ~50 ms. Home HTML ~560 KB uncompressed (170 cards). **Lighthouse not run:** the browser extension can't reach the local server.
+- Build fix: under Cache Components, the navs (which read the pathname) are wrapped in `<Suspense>`.
 
 ### Phase 3 — app shell, profile picker, /design (2026-12-04)
 
@@ -109,6 +120,15 @@ plus the create-next-app scaffold.
 - "Hidden gems" `maxPopularity: 30` is a guess on TMDB's popularity scale; tune after the first ingest.
 - Shared row order: Continue Watching, Top Picks, Because You Watched, My List, Trending, Free to Watch, Documentaries (hidden when empty; duplicates by id shown once). Profile rows come first.
 
+### Phase 4 decisions
+
+- Maurice approved `cast` and `trailerYouTubeId` on `Title` (2026-12-04).
+- Profile is mirrored into a cookie (`okeyoflix-profile`) so the server can render the right home; localStorage stays the source of truth.
+- Genre navigation is a header dropdown on section pages (UI spec) rather than a nav menu.
+- "Top 10 This Week" uses TMDB's global weekly trending (there is no Kenya-specific Top 10 source).
+- Hero rotates daily among the first rows' top titles, preferring ones with a trailer.
+- Images bypass the Next.js optimizer (TMDB CDN sizes via a custom loader).
+
 ### Phase 3 decisions
 
 - Profile avatar tints changed to palette-friendly colours (Maurice lime, RGee lavender, Explore cyan). Maurice's old tint was Netflix red, and red is now reserved for errors and LIVE.
@@ -126,6 +146,10 @@ plus the create-next-app scaffold.
 - Blender open movies are all under 20 min, so they yield 0 under the feature-length rule.
 
 ## Open issues
+
+- **Phase 4 not verified visually / Lighthouse not run:** the Chrome extension can't load the local server. Maurice to check at 375 / 768 / 1440 px and run Lighthouse (DevTools → Lighthouse → Mobile) on the home page.
+- **Free series are thin:** only 12 playable series (classic TV grouping is weak, deferred to Phase 9), so the Series page's "Free to Watch Now" row has 12 titles.
+- **Catalog file grew to 113 MB** (card JSON, row lists, cast). Fine locally; revisit with hosting at Phase 10.
 
 - **Catalog hosting (Maurice, 2026-12-04):** `data/catalog.db` (56 MB) stays LOCAL and out of git. Hosting is decided at Phase 10; Maurice is leaning towards a hosted SQLite-compatible DB such as Turso. Until then the site runs locally against the file.
 - **Series grouping is weak (deferred to Phase 9, per Maurice):** classic_tv produced only 12 series / 67 episodes; most of the 471 items lack episode markers and remain standalone titles. Improve with title-based grouping.

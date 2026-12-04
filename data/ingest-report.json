@@ -1,27 +1,27 @@
 {
-  "titles": 55169,
-  "catalogOnly": 15090,
+  "titles": 55170,
+  "catalogOnly": 15091,
   "playable": 40079,
   "playableDocumentaries": 22600,
   "byKind": {
-    "movie": 49385,
+    "movie": 49386,
     "series": 5784
   },
   "primarySource": {
-    "external": 15090,
+    "external": 15091,
     "archive": 7393,
     "direct": 343,
     "youtube": 32343
   },
   "withMultipleSources": 83,
   "quality": {
-    "catalog-only": 15090,
+    "catalog-only": 15091,
     "SD": 8605,
     "HD": 31474
   },
   "seriesWithEpisodes": 12,
   "episodes": 67,
-  "withKenyaProviders": 2644,
+  "withKenyaProviders": 2646,
   "matching": {
     "accepted": 2249,
     "review": 2218,
@@ -48,7 +48,7 @@
     "tmdbRequests": 0,
     "archiveRequests": 0
   },
-  "seconds": 15,
+  "seconds": 11,
   "validationFailures": 0,
   "problems": []
 }

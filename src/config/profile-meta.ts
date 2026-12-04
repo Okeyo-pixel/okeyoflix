@@ -20,3 +20,6 @@ export const PROFILE_ORDER: ProfileId[] = ["maurice", "rgee", "explore"];
 export function isProfileId(v: unknown): v is ProfileId {
   return typeof v === "string" && v in PROFILE_META;
 }
+
+/** Cookie mirroring the active profile (localStorage stays the source of truth on the client). */
+export const PROFILE_COOKIE = "okeyoflix-profile";

@@ -1,10 +1,12 @@
-import type { WatchProvider, WatchProviderKind } from "../../src/lib/types.ts";
+﻿import type { CastMember, WatchProvider, WatchProviderKind } from "../../src/lib/types.ts";
 import { counters, fetchJson } from "./util.ts";
 
 const BASE = "https://api.themoviedb.org/3";
 export const IMG_POSTER = "https://image.tmdb.org/t/p/w500";
 export const IMG_BACKDROP = "https://image.tmdb.org/t/p/w1280";
 const IMG_LOGO = "https://image.tmdb.org/t/p/w92";
+const IMG_PROFILE = "https://image.tmdb.org/t/p/w185";
+const CAST_LIMIT = 10;
 
 function headers(): Record<string, string> {
   const token = process.env.TMDB_API_READ_TOKEN;
@@ -41,6 +43,8 @@ export interface RawTmdb {
   recs: number[];
   providers: WatchProvider[];
   trendingRank: number | null;
+  cast: CastMember[];
+  trailerKey: string | null;
 }
 
 interface RawDetails {
@@ -62,6 +66,20 @@ interface RawDetails {
   genres: { name: string }[];
   keywords?: { keywords?: { name: string }[]; results?: { name: string }[] };
   recommendations?: { results: { id: number }[] };
+  credits?: {
+    cast?: { name: string; character?: string; profile_path: string | null; order: number }[];
+  };
+  aggregate_credits?: {
+    cast?: {
+      name: string;
+      roles?: { character: string }[];
+      profile_path: string | null;
+      order: number;
+    }[];
+  };
+  videos?: {
+    results?: { key: string; site: string; type: string; official: boolean; iso_639_1: string }[];
+  };
   "watch/providers"?: {
     results?: Record<
       string,
@@ -81,7 +99,8 @@ const PROVIDER_KINDS: WatchProviderKind[] = ["flatrate", "free", "ads", "rent", 
 
 export async function fetchRaw(kind: TmdbKind, id: number, region: string): Promise<RawTmdb> {
   const d = await tmdbGet<RawDetails>(`/${kind}/${id}`, {
-    append_to_response: "keywords,recommendations,watch/providers",
+    // TV uses aggregate_credits (whole run), movies use credits.
+    append_to_response: `keywords,recommendations,watch/providers,videos,${kind === "tv" ? "aggregate_credits" : "credits"}`,
   });
   const rp = d["watch/providers"]?.results?.[region];
   const providers: WatchProvider[] = [];
@@ -117,7 +136,42 @@ export async function fetchRaw(kind: TmdbKind, id: number, region: string): Prom
     recs: (d.recommendations?.results ?? []).map((r) => r.id),
     providers,
     trendingRank: null,
+    cast: castOf(d),
+    trailerKey: trailerOf(d),
   };
+}
+
+function castOf(d: RawDetails): CastMember[] {
+  const tv = d.aggregate_credits?.cast;
+  if (tv) {
+    return [...tv]
+      .sort((a, b) => a.order - b.order)
+      .slice(0, CAST_LIMIT)
+      .map((c) => ({
+        name: c.name,
+        character: c.roles?.[0]?.character || null,
+        photoUrl: c.profile_path ? IMG_PROFILE + c.profile_path : null,
+      }));
+  }
+  return [...(d.credits?.cast ?? [])]
+    .sort((a, b) => a.order - b.order)
+    .slice(0, CAST_LIMIT)
+    .map((c) => ({
+      name: c.name,
+      character: c.character || null,
+      photoUrl: c.profile_path ? IMG_PROFILE + c.profile_path : null,
+    }));
+}
+
+/** Official YouTube trailer first, then any YouTube trailer, then a teaser; English preferred. */
+function trailerOf(d: RawDetails): string | null {
+  const vids = (d.videos?.results ?? []).filter((v) => v.site === "YouTube");
+  const score = (v: (typeof vids)[number]): number =>
+    (v.type === "Trailer" ? 4 : v.type === "Teaser" ? 1 : -10) +
+    (v.official ? 2 : 0) +
+    (v.iso_639_1 === "en" ? 1 : 0);
+  const best = [...vids].sort((a, b) => score(b) - score(a))[0];
+  return best && score(best) > 0 ? best.key : null;
 }
 
 export interface SearchHit {

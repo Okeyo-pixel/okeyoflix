@@ -1,4 +1,4 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+﻿# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
 /node_modules
@@ -48,3 +48,7 @@ next-env.d.ts
 # shipped catalog: kept out of git until the hosting decision (see PROGRESS.md)
 /data/catalog.db
 /data/catalog.db.tmp
+/data/catalog-*.db
+/data/catalog-*.db.tmp
+/data/catalog.json
+/data/catalog.json.tmp

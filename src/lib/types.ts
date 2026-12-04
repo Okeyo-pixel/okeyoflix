@@ -84,6 +84,13 @@ export interface Episode {
 // Titles
 // ---------------------------------------------------------------------------
 
+export interface CastMember {
+  name: string;
+  character: string | null;
+  /** TMDB profile photo (w185) or null. */
+  photoUrl: string | null;
+}
+
 export interface Title {
   /** Stable internal id, e.g. "tmdb-tv-1399", "archive-<identifier>", "youtube-<videoId>". */
   id: string;
@@ -103,6 +110,10 @@ export interface Title {
   genres: string[];
   /** TMDB keyword names. */
   keywords: string[];
+  /** Top-billed cast from TMDB credits (approved by Maurice, Phase 4). Empty when unknown. */
+  cast: CastMember[];
+  /** Official YouTube trailer key from TMDB videos (Trailer/Teaser on YouTube), or null. */
+  trailerYouTubeId: string | null;
   /** Movies (and archive/youtube videos): minutes. */
   runtimeMinutes: number | null;
   /** Series only. */

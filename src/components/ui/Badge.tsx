@@ -16,7 +16,10 @@ export function ProviderBadge({ name }: { name: string }) {
 /** Outlined quality chip (HD / SD). */
 export function QualityBadge({ quality }: { quality: QualityLabel }) {
   return (
-    <span className={`${BASE} border border-muted text-muted`} aria-label={`${quality} quality`}>
+    <span
+      className={`${BASE} border border-muted bg-bg/75 text-fg`}
+      aria-label={`${quality} quality`}
+    >
       {quality}
     </span>
   );

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -36,6 +36,8 @@ export function PosterCard({
   progress,
   actions,
   forceState,
+  fluid = false,
+  priority = false,
 }: {
   card: CardTitle;
   wide?: boolean;
@@ -44,6 +46,10 @@ export function PosterCard({
   progress?: number;
   actions?: PreviewActions;
   forceState?: ForcedState;
+  /** Fill the parent's width (grids) instead of the row's computed card width. */
+  fluid?: boolean;
+  /** Load the image eagerly (first cards above the fold). */
+  priority?: boolean;
 }) {
   const ref = useRef<HTMLAnchorElement>(null);
   const timer = useRef<number | null>(null);
@@ -144,8 +150,12 @@ export function PosterCard({
         onFocus={close}
         className={`group/card relative block shrink-0 snap-start overflow-hidden rounded-md bg-elevated transition-[filter] duration-200 hover:brightness-110 ${
           wide
-            ? "aspect-video w-[calc((100vw-2*var(--pad))/var(--n-wide)-0.5rem)]"
-            : "aspect-[2/3] w-[calc((100vw-2*var(--pad))/var(--n)-0.5rem)]"
+            ? fluid
+              ? "aspect-video w-full"
+              : "aspect-video w-[calc((100vw-2*var(--pad))/var(--n-wide)-0.5rem)]"
+            : fluid
+              ? "aspect-[2/3] w-full"
+              : "aspect-[2/3] w-[calc((100vw-2*var(--pad))/var(--n)-0.5rem)]"
         } ${forceState === "focus" ? "outline-2 outline-offset-2 outline-accent" : ""}`}
       >
         {image ? (
@@ -160,6 +170,7 @@ export function PosterCard({
             }
             placeholder="blur"
             blurDataURL={BLUR_DATA_URL}
+            priority={priority}
             className="object-cover"
           />
         ) : null}
@@ -178,9 +189,9 @@ export function PosterCard({
             card.providerName && <ProviderBadge name={card.providerName} />
           )}
         </span>
-        {card.quality === "HD" && !live && (
+        {card.playable && card.quality && !live && (
           <span className="absolute top-1.5 right-1.5">
-            <QualityBadge quality="HD" />
+            <QualityBadge quality={card.quality} />
           </span>
         )}
         {progress !== undefined && (

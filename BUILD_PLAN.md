@@ -146,14 +146,14 @@ _UI/UX: follow [`docs/ui-spec.md`](docs/ui-spec.md) §3 Hero and Rows (page-scro
 
 Tasks:
 
-- [ ] `src/lib/catalog.ts`: load the JSON and resolve a `RowRule` (all filters, `any` unions, `similarToSeeds`, sort, limit) into titles.
-- [ ] Hero banner: a featured title for the active profile (backdrop, title, overview, Play or Where-to-watch button, More info).
-- [ ] Horizontal scrolling rows with poster cards (hover/focus enlarge; keyboard and touch-swipe friendly).
-- [ ] Row order per profile: the profile's own rows first, then shared rows; de-duplicate rows by id (e.g. "documentaries"); hide empty rows.
-- [ ] Badge on each card: **Free** (plays here) or the provider logo, plus an **HD/SD** quality badge for playable titles.
-- [ ] Series, Movies and Documentaries pages reusing the row components, each filterable by genre, decade, length, quality (HD only) and "Free to watch".
-- [ ] A **Genres** menu in the nav linking to one browse page per genre.
-- [ ] Home rows for **Live TV** (links to `/live`, Phase 6b) and **Sports** (replays, highlights, sports documentaries). Rows still show ~40 titles; each row has a "See all" link to a paginated page covering the full catalog.
+- [x] `src/lib/catalog.ts` + `scripts/export-catalog.ts`: `RowRule`s (all filters, `any` unions, `similarToSeeds`, sort) are resolved once at export into ordered title ids (SQLite catalog, not JSON); pages read them directly.
+- [x] Hero banner: a featured title for the active profile (backdrop, title, overview, Play or Where-to-watch button, More info), plus the muted trailer from the UI spec.
+- [x] Horizontal scrolling rows with poster cards (hover/focus enlarge; keyboard and touch-swipe friendly).
+- [x] Row order per profile: the profile's own rows first, then shared rows; de-duplicate rows by id (e.g. "documentaries"); hide empty rows. A "Top 10 This Week" row is inserted third.
+- [x] Badge on each card: **Free** (plays here) or the provider name, plus an **HD/SD** quality badge for playable titles.
+- [x] Series, Movies and Documentaries pages reusing the row components, each filterable by genre, decade, length, quality (HD only) and "Free to watch".
+- [x] Genres: per the UI spec, a **genre dropdown** in the Series / Movies / Documentaries page header (Netflix-style) instead of a nav menu; each genre opens a paginated grid over the full catalog.
+- [ ] Home rows for **Live TV** (links to `/live`, Phase 6b) and **Sports** (replays, highlights, sports documentaries). _Not shown yet: no live channels are approved (Phase 6b) and sports is deferred (0 titles), so both rows are hidden as empty._ Rows show ~40 titles; each has a "See all" page (up to 1,000 titles per row), and genre/filter grids cover the full catalog.
 
 Acceptance:
 

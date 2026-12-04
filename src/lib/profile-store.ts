@@ -1,11 +1,12 @@
 ﻿"use client";
 
 import { useSyncExternalStore } from "react";
-import { isProfileId } from "@/config/profile-meta";
+import { isProfileId, PROFILE_COOKIE } from "@/config/profile-meta";
 import type { ProfileId } from "./types";
 
 /**
- * Active profile, persisted in localStorage and shared across tabs.
+ * Active profile, persisted in localStorage (source of truth) and shared across tabs.
+ * It is mirrored into a cookie so server components can render that profile's home.
  * `undefined` = not known yet (server render / before hydration), `null` = none chosen.
  */
 const KEY = "okeyoflix:profile";
@@ -34,8 +35,20 @@ function subscribe(cb: () => void): () => void {
   };
 }
 
+export function syncProfileCookie(id: ProfileId | null): void {
+  document.cookie = id
+    ? `${PROFILE_COOKIE}=${id}; Path=/; Max-Age=31536000; SameSite=Lax`
+    : `${PROFILE_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`;
+}
+
+export function cookieProfile(): string | null {
+  const m = document.cookie.match(new RegExp(`(?:^|; )${PROFILE_COOKIE}=([^;]*)`));
+  return m ? decodeURIComponent(m[1]) : null;
+}
+
 export function setActiveProfile(id: ProfileId | null): void {
   memory = id;
+  syncProfileCookie(id);
   try {
     if (id) window.localStorage.setItem(KEY, id);
     else window.localStorage.removeItem(KEY);
