@@ -2,7 +2,7 @@
   "titles": 55169,
   "catalogOnly": 15090,
   "playable": 40079,
-  "playableDocumentaries": 23996,
+  "playableDocumentaries": 22600,
   "byKind": {
     "movie": 49385,
     "series": 5784
@@ -48,7 +48,7 @@
     "tmdbRequests": 0,
     "archiveRequests": 0
   },
-  "seconds": 14,
+  "seconds": 15,
   "validationFailures": 0,
   "problems": []
 }

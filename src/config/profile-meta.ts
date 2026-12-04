@@ -1,0 +1,22 @@
+import type { ProfileId } from "../lib/types.ts";
+
+/** Display data only (safe for client bundles). Rows live in profiles.ts. */
+export interface ProfileMeta {
+  id: ProfileId;
+  displayName: string;
+  avatar: string;
+  /** Avatar tile tint. Palette-friendly; red is reserved for errors/LIVE (docs/ui-spec.md). */
+  accent: string;
+}
+
+export const PROFILE_META: Record<ProfileId, ProfileMeta> = {
+  maurice: { id: "maurice", displayName: "Maurice", avatar: "🎬", accent: "#B9FF66" },
+  rgee: { id: "rgee", displayName: "RGee", avatar: "🍿", accent: "#C9A7FF" },
+  explore: { id: "explore", displayName: "Explore", avatar: "🧭", accent: "#66D9FF" },
+};
+
+export const PROFILE_ORDER: ProfileId[] = ["maurice", "rgee", "explore"];
+
+export function isProfileId(v: unknown): v is ProfileId {
+  return typeof v === "string" && v in PROFILE_META;
+}

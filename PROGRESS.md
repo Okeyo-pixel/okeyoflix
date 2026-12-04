@@ -2,9 +2,21 @@
 
 ## Current phase
 
-Phase 2 — Ingestion: FULL RUN done and reported (2026-12-04). Decisions received; waiting for Maurice's UI/UX spec before Phase 3.
+Phase 3 — App shell and profile picker: built (2026-12-04). Waiting for Maurice to review `/design` and the shell.
 
 ## Completed
+
+### Phase 3 — app shell, profile picker, /design (2026-12-04)
+
+- **Tokens** (docs/ui-spec.md §1) as CSS variables + Tailwind theme in `src/app/globals.css`; mirrored in `src/config/theme.ts`. Tailwind names: `bg-bg`, `bg-elevated`, `bg-hover`, `border-line`, `text-fg`, `text-muted`, `bg-accent`, `text-on-accent`, `text-danger`, `bg-live`. All 13 text/background pairs pass WCAG AA (lowest: text-muted on bg-hover, 4.69:1); the table is on `/design`.
+- **Font:** Inter via `next/font/google` (self-hosted at build). Wordmark "OKEYOFLIX" in lime, uppercase, letter-spaced.
+- **Components:** `ui/{Logo,Button,Badge,Skeleton}`, `icons.tsx` (inline SVG, no icon dependency), `cards/{PosterCard,CardPreview}` (400 ms hover delay, ~1.4x preview via a portal, expands inward at row edges, closes on scroll; 2:3 posters, 16:9 `wide`, LIVE and progress-bar variants), `rows/Row` (page-by-page chevrons on hover, page dashes, partial card at the edge, scroll-snap swipe on touch, arrow-key navigation), `nav/{TopNav,BottomTabBar,Footer}`, `profile/{ProfilePicker,ProfileAvatar,HomeGate}`.
+- **Routes:** `/` (picker until a profile is chosen, then the profile's home greeting; rows arrive in Phase 4), `/profiles` (switch/manage), `/design` (dev only: 404 in production), `not-found.tsx`, `loading.tsx`.
+- **Profile state:** `src/lib/profile-store.ts` (`useSyncExternalStore` + localStorage key `okeyoflix:profile`, synced across tabs; in-memory fallback if storage is blocked; no picker flash before hydration).
+- **Data:** `src/lib/card.ts` (`CardTitle` view model, `toCard`, `lengthLabel`); `src/config/profile-meta.ts` (display data split from the row rules so client bundles stay small); `src/config/nav.ts`.
+- **Config:** `next.config.ts` allow-lists image hosts (image.tmdb.org, archive.org/services/img, i.ytimg.com, upload.wikimedia.org) and marks `better-sqlite3` as a server external package.
+- **Phase 2 carry-over:** 19 news/talk channels tagged `contentType: "news-talk"` (international and Kenyan news broadcasters, US and UK National Archives). Their uploads get topic `news` and are never documentaries. Playable documentaries went from 23,996 to 22,600; the catalog was re-merged and re-exported (0 validation failures).
+- **Verification:** lint, typecheck, build pass. Over HTTP: `/`, `/profiles`, `/design` return 200 with the TMDB/JustWatch attribution; `/design` renders 166 poster images and 17 Free badges; unknown routes return 404 with the friendly page; the image optimizer serves TMDB posters. **Not verified visually:** the Chrome extension could not load the local dev server, so the 375 / 768 / 1440 px layouts and the hover/scroll behaviour still need Maurice's eyes.
 
 - Phase 0: complete. `npm run check-keys` reports OK for TMDB and YouTube (verified).
 - Phase 1: data model + three profiles APPROVED by Maurice. Revision 3 (scope expansion) complete; waiting on channel approvals.
@@ -96,6 +108,15 @@ plus the create-next-app scaffold.
 - YouTube quota plan: uploads playlists only (no `search.list`), cached in `data/youtube-cache.json`; local matching; uncertain matches to `data/match-review.json`.
 - "Hidden gems" `maxPopularity: 30` is a guess on TMDB's popularity scale; tune after the first ingest.
 - Shared row order: Continue Watching, Top Picks, Because You Watched, My List, Trending, Free to Watch, Documentaries (hidden when empty; duplicates by id shown once). Profile rows come first.
+
+### Phase 3 decisions
+
+- Profile avatar tints changed to palette-friendly colours (Maurice lime, RGee lavender, Explore cyan). Maurice's old tint was Netflix red, and red is now reserved for errors and LIVE.
+- LIVE badge uses a red dot (the one non-error use of red; recommended, no objection from Maurice).
+- Match % and thumbs-up are hidden until the suggestions engine (Phase 8); "+ My List" appears in card previews only once Phase 8 wires it up.
+- "Manage profiles" opens the picker. The three profiles are fixed in config, so there's nothing to edit yet.
+- On tablet and mobile (< 1024px) the top nav shows section chips (Series, Movies, Documentaries, Sports); Home, Search, Live TV, My List and Profile are in the bottom tab bar (< 768px).
+- **Waiting on Maurice:** adding `cast` and `trailerYouTubeId` to `Title` (data-model change, needed for the title modal and hero trailer in Phases 4–5).
 
 ### Phase 2 decisions
 

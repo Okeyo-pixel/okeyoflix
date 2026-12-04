@@ -254,6 +254,11 @@ export interface YouTubeChannelSource {
   approvedBy: string | null;
   /** One-line justification (why this channel is official / a rights-holder). */
   note: string;
+  /**
+   * "news-talk": long uploads are mostly news bulletins, talk shows or lectures. They get the
+   * "news" topic and are never counted as documentaries (Maurice, 2026-12-04).
+   */
+  contentType?: "news-talk";
 }
 
 // ---------------------------------------------------------------------------

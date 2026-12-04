@@ -1,4 +1,5 @@
 ﻿import { INGEST_CONFIG } from "./ingest.ts";
+import { PROFILE_META } from "./profile-meta.ts";
 import type { Profile, ProfileId, Row, RowRule } from "../lib/types.ts";
 
 const LIMIT = INGEST_CONFIG.targetPerRow;
@@ -325,25 +326,10 @@ const EXPLORE_MIXED_ROWS: Row[] = [
 // ---------------------------------------------------------------------------
 
 export const PROFILES: Record<ProfileId, Profile> = {
-  maurice: {
-    id: "maurice",
-    displayName: "Maurice",
-    avatar: "🎬",
-    accent: "#e50914",
-    rows: MAURICE_ROWS,
-  },
-  rgee: {
-    id: "rgee",
-    displayName: "RGee",
-    avatar: "🍿",
-    accent: "#d946ef",
-    rows: RGEE_ROWS,
-  },
+  maurice: { ...PROFILE_META.maurice, rows: MAURICE_ROWS },
+  rgee: { ...PROFILE_META.rgee, rows: RGEE_ROWS },
   explore: {
-    id: "explore",
-    displayName: "Explore",
-    avatar: "🧭",
-    accent: "#14b8a6",
+    ...PROFILE_META.explore,
     rows: [...EXPLORE_MIXED_ROWS, ...EXPLORE_MOVIE_ROWS, ...EXPLORE_TV_ROWS],
   },
 };

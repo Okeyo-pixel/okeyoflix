@@ -125,11 +125,11 @@ _UI/UX: follow [`docs/ui-spec.md`](docs/ui-spec.md) (tokens, typography, nav, pr
 
 Tasks:
 
-- [ ] Global layout: dark theme, top nav (logo, Home, Series, Movies, Documentaries, My List, Search, profile avatar).
-- [ ] `/` shows a "Who's watching?" profile picker with three profiles (Maurice, RGee, Explore); the choice is saved in localStorage, and the avatar menu allows switching.
-- [ ] Responsive nav (bottom tab bar on mobile, per the UI spec).
-- [ ] Footer with TMDB and JustWatch attribution and a short "About the content" note explaining what plays in-site vs. what links out.
-- [ ] Loading skeletons and a friendly 404 page.
+- [x] Global layout: dark theme, top nav (logo, Home, Series, Movies, Documentaries, My List, Search, profile avatar).
+- [x] `/` shows a "Who's watching?" profile picker with three profiles (Maurice, RGee, Explore); the choice is saved in localStorage, and the avatar menu allows switching.
+- [x] Responsive nav (bottom tab bar on mobile, per the UI spec).
+- [x] Footer with TMDB and JustWatch attribution and a short "About the content" note explaining what plays in-site vs. what links out.
+- [x] Loading skeletons and a friendly 404 page.
 
 Acceptance:
 

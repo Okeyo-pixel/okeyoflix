@@ -17,7 +17,8 @@
       "group": "documentary",
       "approved": true,
       "approvedBy": "Maurice (2026-12-04)",
-      "note": "Broadcaster; mostly news, but docs are mixed in. Duration filter (>=20 min) applies"
+      "note": "Broadcaster; mostly news, but docs are mixed in. Duration filter (>=20 min) applies",
+      "contentType": "news-talk"
     },
     {
       "name": "BBC Earth",
@@ -449,7 +450,8 @@
       "group": "documentary",
       "approved": true,
       "approvedBy": "Maurice (2026-12-04)",
-      "note": "TRT World; Turkish public broadcaster (state-run)"
+      "note": "TRT World; Turkish public broadcaster (state-run)",
+      "contentType": "news-talk"
     },
     {
       "name": "KBS WORLD TV",
@@ -584,7 +586,8 @@
       "group": "archive",
       "approved": true,
       "approvedBy": "Maurice (2026-12-04)",
-      "note": "US National Archives; government, public-domain film"
+      "note": "US National Archives; government, public-domain film",
+      "contentType": "news-talk"
     },
     {
       "name": "The National Archives UK",
@@ -593,7 +596,8 @@
       "group": "archive",
       "approved": true,
       "approvedBy": "Maurice (2026-12-04)",
-      "note": "UK National Archives; official"
+      "note": "UK National Archives; official",
+      "contentType": "news-talk"
     },
     {
       "name": "AP Archive",
@@ -620,7 +624,8 @@
       "group": "africa",
       "approved": true,
       "approvedBy": "Maurice (2026-12-04)",
-      "note": "K24 TV, Kenyan broadcaster"
+      "note": "K24 TV, Kenyan broadcaster",
+      "contentType": "news-talk"
     },
     {
       "name": "TV47 Kenya",
@@ -629,7 +634,8 @@
       "group": "africa",
       "approved": true,
       "approvedBy": "Maurice (2026-12-04)",
-      "note": "TV47 Kenya, Kenyan broadcaster"
+      "note": "TV47 Kenya, Kenyan broadcaster",
+      "contentType": "news-talk"
     },
     {
       "name": "Switch TV",
@@ -638,7 +644,8 @@
       "group": "africa",
       "approved": true,
       "approvedBy": "Maurice (2026-12-04)",
-      "note": "Switch TV, Kenyan broadcaster"
+      "note": "Switch TV, Kenyan broadcaster",
+      "contentType": "news-talk"
     },
     {
       "name": "KTN Entertainment",
@@ -656,7 +663,8 @@
       "group": "africa",
       "approved": true,
       "approvedBy": "Maurice (2026-12-04)",
-      "note": "Citizen TV Kenya (Royal Media Services); main channel"
+      "note": "Citizen TV Kenya (Royal Media Services); main channel",
+      "contentType": "news-talk"
     },
     {
       "name": "NTV Kenya",
@@ -665,7 +673,8 @@
       "group": "africa",
       "approved": true,
       "approvedBy": "Maurice (2026-12-04)",
-      "note": "NTV Kenya (Nation Media Group)"
+      "note": "NTV Kenya (Nation Media Group)",
+      "contentType": "news-talk"
     },
     {
       "name": "KTN News Kenya",
@@ -674,7 +683,8 @@
       "group": "africa",
       "approved": true,
       "approvedBy": "Maurice (2026-12-04)",
-      "note": "KTN News Kenya (Standard Group)"
+      "note": "KTN News Kenya (Standard Group)",
+      "contentType": "news-talk"
     },
     {
       "name": "KBC Channel 1",
@@ -683,7 +693,8 @@
       "group": "africa",
       "approved": true,
       "approvedBy": "Maurice (2026-12-04)",
-      "note": "KBC Channel 1, Kenya Broadcasting Corporation (state broadcaster)"
+      "note": "KBC Channel 1, Kenya Broadcasting Corporation (state broadcaster)",
+      "contentType": "news-talk"
     },
     {
       "name": "KBC Channel 1 TV Shows",
@@ -728,7 +739,8 @@
       "group": "africa",
       "approved": true,
       "approvedBy": "Maurice (2026-12-04)",
-      "note": "Africanews (Euronews group)"
+      "note": "Africanews (Euronews group)",
+      "contentType": "news-talk"
     },
     {
       "name": "CGTN Africa",
@@ -737,7 +749,8 @@
       "group": "africa",
       "approved": true,
       "approvedBy": "Maurice (2026-12-04)",
-      "note": "CGTN Africa (Nairobi hub; state broadcaster)"
+      "note": "CGTN Africa (Nairobi hub; state broadcaster)",
+      "contentType": "news-talk"
     },
     {
       "name": "TRT Afrika",
@@ -755,7 +768,8 @@
       "group": "africa",
       "approved": true,
       "approvedBy": "Maurice (2026-12-04)",
-      "note": "BBC News Africa"
+      "note": "BBC News Africa",
+      "contentType": "news-talk"
     },
     {
       "name": "VOA Africa",
@@ -764,7 +778,8 @@
       "group": "africa",
       "approved": true,
       "approvedBy": "Maurice (2026-12-04)",
-      "note": "Voice of America Africa (US government)"
+      "note": "Voice of America Africa (US government)",
+      "contentType": "news-talk"
     },
     {
       "name": "SABC News",
@@ -773,7 +788,8 @@
       "group": "africa",
       "approved": true,
       "approvedBy": "Maurice (2026-12-04)",
-      "note": "SABC News (South African public broadcaster)"
+      "note": "SABC News (South African public broadcaster)",
+      "contentType": "news-talk"
     },
     {
       "name": "SABC",
@@ -791,7 +807,8 @@
       "group": "africa",
       "approved": true,
       "approvedBy": "Maurice (2026-12-04)",
-      "note": "Channels Television (Nigeria)"
+      "note": "Channels Television (Nigeria)",
+      "contentType": "news-talk"
     },
     {
       "name": "NTVUganda",
@@ -800,7 +817,8 @@
       "group": "africa",
       "approved": true,
       "approvedBy": "Maurice (2026-12-04)",
-      "note": "NTV Uganda"
+      "note": "NTV Uganda",
+      "contentType": "news-talk"
     },
     {
       "name": "Arise News",
@@ -809,7 +827,8 @@
       "group": "africa",
       "approved": true,
       "approvedBy": "Maurice (2026-12-04)",
-      "note": "Arise News (Nigeria/UK)"
+      "note": "Arise News (Nigeria/UK)",
+      "contentType": "news-talk"
     },
     {
       "name": "NASA Jet Propulsion Laboratory",

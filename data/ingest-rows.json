@@ -3,7 +3,7 @@
     "psychological-thrillers": 879,
     "epic-fantasy": 946,
     "mind-bending-mysteries": 652,
-    "documentaries": 25787,
+    "documentaries": 24392,
     "trending": 125,
     "free-to-watch": 40079,
     "sports": 0,
@@ -16,7 +16,7 @@
     "free-to-watch": 40079,
     "sports": 0,
     "sports-documentaries": 0,
-    "documentaries": 25787
+    "documentaries": 24392
   },
   "explore": {
     "critically-acclaimed": 621,
@@ -32,7 +32,7 @@
     "movies-animation": 1137,
     "movies-comedy": 2562,
     "movies-crime": 1390,
-    "movies-documentary": 25315,
+    "movies-documentary": 23920,
     "movies-drama": 4248,
     "movies-family": 1031,
     "movies-fantasy": 1108,
@@ -63,6 +63,6 @@
     "free-to-watch": 40079,
     "sports": 0,
     "sports-documentaries": 0,
-    "documentaries": 25787
+    "documentaries": 24392
   }
 }

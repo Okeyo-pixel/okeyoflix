@@ -377,6 +377,9 @@ async function main(): Promise<void> {
   // ------------------------------------------------------------------ merge
   console.log("[merge] building candidates");
   const groupByChannel = new Map(approved.map((c) => [c.channelId, c.group]));
+  const newsTalk = new Set(
+    approved.filter((c) => c.contentType === "news-talk").map((c) => c.channelId),
+  );
   const chanIds = new Set(channels.map((c) => c.channelId));
   const ytRows = (
     db.prepare("SELECT * FROM yt_videos WHERE keep = 1").all() as {
@@ -405,8 +408,11 @@ async function main(): Promise<void> {
       popularity: r.view_count / 1e6,
       description: stripUrls(r.description).slice(0, 500),
       thumb: r.thumb,
-      isDoc: DOC_GROUPS.has(group),
-      topics: GROUP_TOPICS[group],
+      // news/talk channels: never documentaries, tagged "news" (still searchable, own row later)
+      isDoc: DOC_GROUPS.has(group) && !newsTalk.has(r.channel_id),
+      topics: newsTalk.has(r.channel_id)
+        ? ["news", ...GROUP_TOPICS[group].filter((t) => t !== "documentary")]
+        : GROUP_TOPICS[group],
       collections: [],
       publishedAt: r.published_at,
       source: { type: "youtube", videoId: r.video_id, channelId: r.channel_id, qualityLabel: q },

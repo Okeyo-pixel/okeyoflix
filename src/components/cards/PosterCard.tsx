@@ -1,0 +1,216 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { FreeBadge, LiveBadge, ProviderBadge, QualityBadge } from "@/components/ui/Badge";
+import type { CardTitle } from "@/lib/card";
+import { BLUR_DATA_URL } from "@/lib/images";
+import { CardPreview, type PreviewActions } from "./CardPreview";
+
+const HOVER_DELAY_MS = 400;
+const SCALE = 1.4;
+const MIN_PREVIEW_W = 280;
+const EDGE_GAP = 8;
+
+type ForcedState = "default" | "hover" | "focus";
+
+interface Placement {
+  left: number;
+  top: number;
+  width: number;
+  origin: "left" | "center" | "right";
+  startScale: number;
+}
+
+/**
+ * Netflix-style card. Default: poster (2:3) or 16:9 thumbnail (`wide`). Desktop hover
+ * (after ~400 ms) opens an enlarged preview that expands inward at the row edges.
+ * `forceState` renders a fixed state for the /design page.
+ */
+export function PosterCard({
+  card,
+  wide = false,
+  live = false,
+  progress,
+  actions,
+  forceState,
+}: {
+  card: CardTitle;
+  wide?: boolean;
+  live?: boolean;
+  /** 0–1: Continue Watching progress bar. */
+  progress?: number;
+  actions?: PreviewActions;
+  forceState?: ForcedState;
+}) {
+  const ref = useRef<HTMLAnchorElement>(null);
+  const timer = useRef<number | null>(null);
+  const [placement, setPlacement] = useState<Placement | null>(null);
+  const [entered, setEntered] = useState(false);
+
+  const close = useCallback(() => {
+    if (timer.current) window.clearTimeout(timer.current);
+    timer.current = null;
+    setEntered(false);
+    setPlacement(null);
+  }, []);
+
+  const open = useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const bounds = el.closest("[data-row]")?.getBoundingClientRect() ?? {
+      left: 0,
+      right: window.innerWidth,
+    };
+    const width = Math.max(rect.width * SCALE, MIN_PREVIEW_W);
+    let left = rect.left + rect.width / 2 - width / 2;
+    let origin: Placement["origin"] = "center";
+    if (left < bounds.left + EDGE_GAP) {
+      left = Math.max(rect.left, EDGE_GAP);
+      origin = "left";
+    } else if (left + width > bounds.right - EDGE_GAP) {
+      left = Math.min(rect.right, window.innerWidth - EDGE_GAP) - width;
+      origin = "right";
+    }
+    const imageH = (width * 9) / 16;
+    const top = Math.max(
+      window.scrollY + EDGE_GAP,
+      window.scrollY + rect.top + rect.height / 2 - imageH / 2 - 24,
+    );
+    setPlacement({
+      left: left + window.scrollX,
+      top,
+      width,
+      origin,
+      startScale: rect.width / width,
+    });
+    requestAnimationFrame(() => requestAnimationFrame(() => setEntered(true)));
+  }, []);
+
+  const onEnter = () => {
+    // Only on devices with a real hover pointer (no previews on touch).
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    timer.current = window.setTimeout(open, HOVER_DELAY_MS);
+  };
+  const onLeave = (e: React.MouseEvent) => {
+    // Moving from the card into its preview keeps it open.
+    const to = e.relatedTarget as Node | null;
+    if (to && to instanceof Node && document.getElementById("card-preview")?.contains(to)) return;
+    close();
+  };
+
+  useEffect(() => {
+    if (!placement) return;
+    const onScroll = () => close();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    const row = ref.current?.closest("[data-row-scroller]");
+    row?.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      row?.removeEventListener("scroll", onScroll);
+    };
+  }, [placement, close]);
+
+  useEffect(
+    () => () => {
+      if (timer.current) window.clearTimeout(timer.current);
+    },
+    [],
+  );
+
+  if (forceState === "hover") {
+    return (
+      <div className="w-[300px]">
+        <CardPreview card={card} actions={actions} />
+      </div>
+    );
+  }
+
+  const image = wide ? (card.backdropUrl ?? card.posterUrl) : (card.posterUrl ?? card.backdropUrl);
+  const coverIsBackdrop = !wide && !card.posterUrl;
+
+  return (
+    <>
+      <Link
+        ref={ref}
+        href={`/title/${card.slug}`}
+        data-card
+        aria-label={`${card.title}${card.year ? ` (${card.year})` : ""}`}
+        onMouseEnter={onEnter}
+        onMouseLeave={onLeave}
+        onFocus={close}
+        className={`group/card relative block shrink-0 snap-start overflow-hidden rounded-md bg-elevated transition-[filter] duration-200 hover:brightness-110 ${
+          wide
+            ? "aspect-video w-[calc((100vw-2*var(--pad))/var(--n-wide)-0.5rem)]"
+            : "aspect-[2/3] w-[calc((100vw-2*var(--pad))/var(--n)-0.5rem)]"
+        } ${forceState === "focus" ? "outline-2 outline-offset-2 outline-accent" : ""}`}
+      >
+        {image ? (
+          <Image
+            src={image}
+            alt=""
+            fill
+            sizes={
+              wide
+                ? "(min-width: 768px) 30vw, 70vw"
+                : "(min-width: 1280px) 16vw, (min-width: 768px) 22vw, 32vw"
+            }
+            placeholder="blur"
+            blurDataURL={BLUR_DATA_URL}
+            className="object-cover"
+          />
+        ) : null}
+        {(coverIsBackdrop || !image) && (
+          // No poster: show the title over the thumbnail, Netflix-style.
+          <span className="absolute inset-0 flex items-end bg-gradient-to-t from-black/85 via-black/30 to-transparent p-2 text-sm leading-tight font-bold text-fg">
+            {card.title}
+          </span>
+        )}
+        <span className="absolute top-1.5 left-1.5 flex gap-1">
+          {live ? (
+            <LiveBadge />
+          ) : card.playable ? (
+            <FreeBadge />
+          ) : (
+            card.providerName && <ProviderBadge name={card.providerName} />
+          )}
+        </span>
+        {card.quality === "HD" && !live && (
+          <span className="absolute top-1.5 right-1.5">
+            <QualityBadge quality="HD" />
+          </span>
+        )}
+        {progress !== undefined && (
+          <span className="absolute inset-x-0 bottom-0 h-1 bg-line" aria-hidden>
+            <span
+              className="block h-full bg-accent"
+              style={{ width: `${Math.round(progress * 100)}%` }}
+            />
+          </span>
+        )}
+      </Link>
+      {placement &&
+        createPortal(
+          <div
+            id="card-preview"
+            onMouseLeave={close}
+            style={{
+              left: placement.left,
+              top: placement.top,
+              width: placement.width,
+              transformOrigin: `${placement.origin} center`,
+              transform: entered ? "scale(1)" : `scale(${placement.startScale})`,
+              opacity: entered ? 1 : 0,
+            }}
+            className="absolute z-50 transition-[transform,opacity] duration-[250ms] ease-out motion-reduce:transform-none!"
+          >
+            <CardPreview card={card} actions={actions} />
+          </div>,
+          document.body,
+        )}
+    </>
+  );
+}
