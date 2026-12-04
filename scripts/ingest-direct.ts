@@ -1,4 +1,4 @@
-﻿import type { QualityLabel } from "../src/lib/types.ts";
+import type { QualityLabel } from "../src/lib/types.ts";
 import { INGEST_CONFIG } from "../src/config/ingest.ts";
 import { qualityFromHeight } from "../src/lib/derive.ts";
 import type { Cand } from "./ingest.ts";

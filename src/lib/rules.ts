@@ -1,4 +1,4 @@
-﻿import type { Audience, ExcludableKind, RowRule, Taste, Title } from "./types.ts";
+import type { Audience, ExcludableKind, RowRule, Taste, Title } from "./types.ts";
 
 export interface RuleContext {
   /** Current year, for `minYear: "current"`. */

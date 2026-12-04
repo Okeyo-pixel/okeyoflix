@@ -1,4 +1,4 @@
-﻿import type { CastMember, WatchProvider, WatchProviderKind } from "../../src/lib/types.ts";
+import type { CastMember, WatchProvider, WatchProviderKind } from "../../src/lib/types.ts";
 import { counters, fetchJson } from "./util.ts";
 
 const BASE = "https://api.themoviedb.org/3";

@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SectionPage } from "@/components/browse/SectionPage";
 import { RowSkeleton } from "@/components/ui/Skeleton";

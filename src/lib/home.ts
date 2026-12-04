@@ -1,4 +1,4 @@
-﻿// Server-only helpers for home and section pages.
+// Server-only helpers for home and section pages.
 import fs from "node:fs";
 import path from "node:path";
 import type { HeroTitle } from "@/components/hero/Hero";

@@ -1,4 +1,4 @@
-﻿import Image from "next/image";
+import Image from "next/image";
 import type { QualityLabel } from "@/lib/types";
 
 const BASE =

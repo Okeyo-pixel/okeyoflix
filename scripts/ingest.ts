@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Ingestion orchestrator (resumable, quota-budgeted).
  *   npm run ingest -- --pilot                     small end-to-end sample (data/pilot.sqlite)
  *   npm run ingest                                full run (data/catalog.sqlite), all stages

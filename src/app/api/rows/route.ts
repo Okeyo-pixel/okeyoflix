@@ -1,4 +1,4 @@
-﻿import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { PAGES, type PageId } from "@/config/pages";
 import { FREE_ONLY_COOKIE, isProfileId } from "@/config/profile-meta";
 import { extraRowCount, getExtraRows, getRowPool } from "@/lib/catalog";

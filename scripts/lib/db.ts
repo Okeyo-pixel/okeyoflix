@@ -1,4 +1,4 @@
-﻿import Database from "better-sqlite3";
+import Database from "better-sqlite3";
 import type { Title } from "../../src/lib/types.ts";
 
 export type Db = Database.Database;

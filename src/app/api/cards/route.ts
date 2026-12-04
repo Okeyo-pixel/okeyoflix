@@ -1,4 +1,4 @@
-﻿import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { getCardsByIds } from "@/lib/catalog";
 
 /** Cards for a list of title ids (lazy rows; ids are chosen per request by buildFeed). */

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useSyncExternalStore } from "react";
 import { FREE_ONLY_COOKIE, HIDDEN_COOKIE, RECENT_HEROES_COOKIE } from "@/config/profile-meta";

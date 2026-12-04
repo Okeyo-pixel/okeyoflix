@@ -1,4 +1,4 @@
-﻿// Shared helpers for ingestion scripts. Runs on Node's built-in TypeScript support:
+// Shared helpers for ingestion scripts. Runs on Node's built-in TypeScript support:
 // use `import type` for types and explicit `.ts` extensions for relative imports.
 
 export const counters = { youtubeUnits: 0, tmdbRequests: 0, archiveRequests: 0 };

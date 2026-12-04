@@ -1,4 +1,4 @@
-﻿# BUILD_PLAN.md — Step-by-Step Build Plan
+# BUILD_PLAN.md — Step-by-Step Build Plan
 
 Work through these phases **in order**, one at a time, following the rules in `CLAUDE.md`. Each phase ends with a checkpoint: verify, update `PROGRESS.md`, commit, report, and wait for "continue".
 

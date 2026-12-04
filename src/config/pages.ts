@@ -1,4 +1,4 @@
-﻿import type { RowRule, TitleKind } from "../lib/types.ts";
+import type { RowRule, TitleKind } from "../lib/types.ts";
 
 /**
  * Rows for the Series, Movies and Documentaries pages. Resolved at export time

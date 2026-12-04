@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { DECADES, filterHref, lengthOptions, type Filters } from "@/lib/filters";
 import type { TitleKind } from "@/lib/types";
 

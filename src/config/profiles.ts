@@ -1,4 +1,4 @@
-﻿import { INGEST_CONFIG } from "./ingest.ts";
+import { INGEST_CONFIG } from "./ingest.ts";
 import { PROFILE_META } from "./profile-meta.ts";
 import type { Audience, Profile, ProfileId, Row, RowRule, Taste, Theme } from "../lib/types.ts";
 

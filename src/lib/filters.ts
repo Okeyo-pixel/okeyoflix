@@ -1,4 +1,4 @@
-﻿import type { BrowseQuery } from "./catalog";
+import type { BrowseQuery } from "./catalog";
 import type { LengthBucket, TitleKind } from "./types";
 
 /** URL filters shared by Series / Movies / Documentaries / genre pages. */

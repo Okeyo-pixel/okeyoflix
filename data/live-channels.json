@@ -1,4 +1,4 @@
-﻿{
+{
   "_comment": "NEXT_STEPS §9 Part A (verified 2026-12-04 with the YouTube Data API: channel identity + live status + embeddable + Kenya regionRestriction). Nothing is shown until approved=true. youtube-live only; official-hls entries need a stream URL the broadcaster publishes on its own site. No third-party IPTV lists. Rows: Kenya first, then Africa, Europe, China, USA, New York, World.",
   "checkedAt": "2026-12-04T22:44:30.816Z",
   "channels": [

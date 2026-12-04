@@ -1,4 +1,4 @@
-﻿/** Top-nav sections (docs/ui-spec.md §3 Navigation). Pages arrive in Phases 4–8. */
+/** Top-nav sections (docs/ui-spec.md §3 Navigation). Pages arrive in Phases 4–8. */
 export const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/free", label: "Free" },

@@ -1,4 +1,4 @@
-﻿import type { QualityLabel, Title, TitleKind, WatchProvider } from "./types";
+import type { QualityLabel, Title, TitleKind, WatchProvider } from "./types";
 
 /** Small, serialisable view of a title for cards and rows (client props stay light). */
 export interface CardTitle {

@@ -1,4 +1,4 @@
-﻿import { Hero } from "@/components/hero/Hero";
+import { Hero } from "@/components/hero/Hero";
 import Link from "next/link";
 import { EndlessRows } from "@/components/rows/EndlessRows";
 import { RowList } from "@/components/rows/RowList";

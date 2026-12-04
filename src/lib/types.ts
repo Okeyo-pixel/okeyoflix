@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Core data model (revision 2, approved with changes after Phase 1 review).
  * Shared by ingestion scripts (scripts/), data access (src/lib) and the UI.
  * Changing these after Phase 1 requires Maurice's approval.

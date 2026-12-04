@@ -1,4 +1,4 @@
-﻿# PROGRESS.md
+# PROGRESS.md
 
 ## Current phase
 

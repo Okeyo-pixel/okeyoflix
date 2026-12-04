@@ -1,4 +1,4 @@
-﻿import { Suspense } from "react";
+import { Suspense } from "react";
 import { Hero } from "@/components/hero/Hero";
 import { HomeGate, ProfileSync } from "@/components/profile/HomeGate";
 import { EndlessRows } from "@/components/rows/EndlessRows";

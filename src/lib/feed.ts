@@ -1,4 +1,4 @@
-﻿// Server-only: fresh rows and hero on every request (NEXT_STEPS 5.3).
+// Server-only: fresh rows and hero on every request (NEXT_STEPS 5.3).
 import { io } from "next/cache";
 import { cookies } from "next/headers";
 import {

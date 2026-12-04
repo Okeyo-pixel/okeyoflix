@@ -1,4 +1,4 @@
-﻿# NEXT_STEPS.md — Instructions from Maurice (read fully before continuing)
+# NEXT_STEPS.md — Instructions from Maurice (read fully before continuing)
 
 > **Claude Code:** after acting on any section, mark it **"✅ Done (commit <hash>)"** so completed instructions are never re-applied. Always re-read this file at the start of each phase.
 >

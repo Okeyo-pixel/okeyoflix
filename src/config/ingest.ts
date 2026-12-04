@@ -1,4 +1,4 @@
-﻿/** Tunables for ingestion (Phase 2). */
+/** Tunables for ingestion (Phase 2). */
 export const INGEST_CONFIG = {
   /** Rows show this many titles; Browse/Search/Genre pages cover the whole catalog. */
   targetPerRow: 40,

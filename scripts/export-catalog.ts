@@ -1,4 +1,4 @@
-﻿// Writes the slim, read-only catalog the site ships with: data/catalog.db
+// Writes the slim, read-only catalog the site ships with: data/catalog.db
 //   - titles: indexed columns for browse/search, a small `card` JSON, and the full Title
 //     (brotli-compressed) for detail pages
 //   - rows / row_items: every rule row of every profile and page, resolved once here

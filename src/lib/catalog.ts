@@ -1,4 +1,4 @@
-﻿// Server-only module (uses node:fs via better-sqlite3): import from server components / route handlers.
+// Server-only module (uses node:fs via better-sqlite3): import from server components / route handlers.
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";

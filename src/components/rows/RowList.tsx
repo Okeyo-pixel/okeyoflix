@@ -1,4 +1,4 @@
-﻿import { PosterCard } from "@/components/cards/PosterCard";
+import { PosterCard } from "@/components/cards/PosterCard";
 import { Top10Card } from "@/components/cards/Top10Card";
 import { isLandscapeRow } from "@/lib/card";
 import { getCardsByIds } from "@/lib/catalog";
