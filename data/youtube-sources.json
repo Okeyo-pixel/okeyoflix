@@ -186,8 +186,8 @@
       "handle": "FreeDocumentary",
       "channelId": "UCijcd0GR0fkxCAZwkiuWqtQ",
       "group": "documentary",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Operated by Quintus Studios GmbH (Berlin), a channel operator/distributor that mostly licenses factual content from distributors (e.g. ZDF Enterprises, All3Media, Autentic) plus some own productions. Awaiting Maurice's decision."
     },
     {
@@ -213,8 +213,8 @@
       "handle": "Channel5",
       "channelId": "UC1XSYJz0tzqNONTlIoRpqog",
       "group": "documentary",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "UK broadcaster Channel 5; full episodes and documentaries"
     },
     {
@@ -222,8 +222,8 @@
       "handle": "SkyHistoryUK",
       "channelId": "UC4TVRLL9qjUOsY9ewUZ9sJA",
       "group": "documentary",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Sky HISTORY UK official channel"
     },
     {
@@ -231,8 +231,8 @@
       "handle": "TheGuardian",
       "channelId": "UCHpw8xwDNhU9gdohEcJu4aA",
       "group": "documentary",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "The Guardian's official documentary output"
     },
     {
@@ -240,8 +240,8 @@
       "handle": "ZDF",
       "channelId": "UC_EnhS-vNDc6Eo9nyQHC2YQ",
       "group": "documentary",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "German public broadcaster ZDF; Dokus"
     },
     {
@@ -249,8 +249,8 @@
       "handle": "francetv",
       "channelId": "UCh4o9ioiqbUveUrCLP8Wv6A",
       "group": "documentary",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "France Télévisions official channel (French-language)"
     },
     {
@@ -258,8 +258,8 @@
       "handle": "RTE",
       "channelId": "UCGnlgHCdAsCNeAdNRTbS4hg",
       "group": "documentary",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "RTÉ, Ireland's public broadcaster"
     },
     {
@@ -267,8 +267,8 @@
       "handle": "DWPlanetA",
       "channelId": "UCb72Gn5LXaLEcsOuPKGfQOg",
       "group": "documentary",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "DW Planet A; official Deutsche Welle environment documentaries"
     },
     {
@@ -276,8 +276,8 @@
       "handle": "DWTravel",
       "channelId": "UCAjA4SbeRNqig8NdNszDBsA",
       "group": "documentary",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "DW Travel; official Deutsche Welle"
     },
     {
@@ -285,8 +285,8 @@
       "handle": "DWShift",
       "channelId": "UCB4x7sPXy30bRblHS9QNEQQ",
       "group": "documentary",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "DW Shift; official Deutsche Welle tech documentaries"
     },
     {
@@ -294,8 +294,8 @@
       "handle": "Discovery",
       "channelId": "UCqOoboPm3uhY_YXhvhmL-WA",
       "group": "documentary",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Discovery official channel"
     },
     {
@@ -303,8 +303,8 @@
       "handle": "ScienceChannel",
       "channelId": "UCvJiYiBUbw4tmpRSZT2r1Hw",
       "group": "documentary",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Science Channel official"
     },
     {
@@ -312,8 +312,8 @@
       "handle": "AnimalPlanet",
       "channelId": "UCkEBDbzLyH-LbB2FgMoSMaQ",
       "group": "documentary",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Animal Planet official"
     },
     {
@@ -321,8 +321,8 @@
       "handle": "investigationdiscovery",
       "channelId": "UC08wrceRCWhajGG4udhETww",
       "group": "documentary",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Investigation Discovery official"
     },
     {
@@ -330,8 +330,8 @@
       "handle": "tlc",
       "channelId": "UCqf2gzmKtH3PaAbt-qgFFsw",
       "group": "documentary",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "TLC official"
     },
     {
@@ -339,8 +339,8 @@
       "handle": "aetv",
       "channelId": "UCNIFiHaLZkYASaWDdkC1njg",
       "group": "documentary",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "A&E official (true-crime and biography docs)"
     },
     {
@@ -348,8 +348,8 @@
       "handle": "travelchannel",
       "channelId": "UCJUAqHnkDX15IvFoXIGTm2A",
       "group": "documentary",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Travel Channel official"
     },
     {
@@ -357,8 +357,8 @@
       "handle": "AmericanExperiencePBS",
       "channelId": "UC5zrlRzhT_cFI9zT6uQSijg",
       "group": "documentary",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "PBS American Experience; official history documentaries"
     },
     {
@@ -366,8 +366,8 @@
       "handle": "IndependentLens",
       "channelId": "UCnDUknWztWaLs7motsqGwPg",
       "group": "documentary",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "PBS Independent Lens; official"
     },
     {
@@ -375,8 +375,8 @@
       "handle": "worldchannel",
       "channelId": "UC1Rd6TW8lAbC68e5-Q9cKuA",
       "group": "documentary",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "WORLD Channel (PBS); official"
     },
     {
@@ -384,8 +384,8 @@
       "handle": "gbh",
       "channelId": "UChfkklCUjjk-dKZEMPWlIjA",
       "group": "documentary",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "GBH, major US public media producer"
     },
     {
@@ -393,8 +393,8 @@
       "handle": "newyorker",
       "channelId": "UCsD-Qms-AkXDrsU962OicLw",
       "group": "documentary",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "The New Yorker's official documentary output"
     },
     {
@@ -402,8 +402,8 @@
       "handle": "MagellanTV",
       "channelId": "UC62NeTy6Ocd5Jmh_963mLFg",
       "group": "documentary",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "MagellanTV, documentary streaming service; official promos plus some full docs (review)"
     },
     {
@@ -411,8 +411,8 @@
       "handle": "NHKWORLDJAPAN",
       "channelId": "UCSPEjw8F2nQDtmUKPFNF7_A",
       "group": "documentary",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "NHK WORLD-JAPAN, Japan's international public broadcaster"
     },
     {
@@ -420,8 +420,8 @@
       "handle": "CNAInsider",
       "channelId": "UC_Lnb8ZHqqgLbp-7hltuT9w",
       "group": "documentary",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "CNA Insider (Singapore, Mediacorp); official documentaries"
     },
     {
@@ -429,8 +429,8 @@
       "handle": "CGTNDocumentary",
       "channelId": "UCq2Cg1w0sfmo_HcxbUMsXqA",
       "group": "documentary",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "CGTN Documentary; Chinese state broadcaster (state-run: say if you want it excluded)"
     },
     {
@@ -438,8 +438,8 @@
       "handle": "TRTDocumentary",
       "channelId": "UCZxotEVVFDruLgXqan9ALAg",
       "group": "documentary",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "TRT Documentary; Turkish public broadcaster"
     },
     {
@@ -447,8 +447,8 @@
       "handle": "TRTWorld",
       "channelId": "UC7fWeaHhqgM4Ry-RMpM2YYw",
       "group": "documentary",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "TRT World; Turkish public broadcaster (state-run)"
     },
     {
@@ -456,8 +456,8 @@
       "handle": "KBSWORLDTV",
       "channelId": "UC5BMQOsAB8hKUyHu9KI6yig",
       "group": "documentary",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "KBS WORLD, Korea's public broadcaster"
     },
     {
@@ -465,8 +465,8 @@
       "handle": "AlJazeeraDocumentary",
       "channelId": "UC0LSnqrwqtMwl2YwfUpO66g",
       "group": "documentary",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Al Jazeera Documentary (Arabic-language, Qatar)"
     },
     {
@@ -474,8 +474,8 @@
       "handle": "ABCaustralia",
       "channelId": "UC5iLnYoF4Ryb63YdGD9RfWQ",
       "group": "documentary",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "ABC Australia, national public broadcaster"
     },
     {
@@ -483,8 +483,8 @@
       "handle": "SBSOnDemand",
       "channelId": "UCupDOc54HJbIPtgLjhABOZw",
       "group": "documentary",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "SBS On Demand, Australian public broadcaster"
     },
     {
@@ -492,8 +492,8 @@
       "handle": "ABCScience",
       "channelId": "UCR_kFbcwWy1cKLCkmcMf4lg",
       "group": "science",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "ABC Science (Australia); official"
     },
     {
@@ -501,8 +501,8 @@
       "handle": "NFB",
       "channelId": "UCeihXBww7ckKsKDF3JX13gA",
       "group": "documentary",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "National Film Board of Canada; official, 7,000+ titles"
     },
     {
@@ -510,8 +510,8 @@
       "handle": "TVO",
       "channelId": "UCerKNh8xgFXstLdgVlikaxQ",
       "group": "documentary",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "TVO Docs; Ontario public broadcaster, free documentaries"
     },
     {
@@ -519,8 +519,8 @@
       "handle": "TVNZ",
       "channelId": "UCix2g3-xnnNpirbMhAnCgcQ",
       "group": "documentary",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "TVNZ, New Zealand public broadcaster"
     },
     {
@@ -528,8 +528,8 @@
       "handle": "FilmRiseMovies",
       "channelId": "UC8IHAQMuiJdY6ALuhG7iU8Q",
       "group": "studio-film",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "FilmRise Movies; rights-holder/distributor, ad-supported full movies"
     },
     {
@@ -537,8 +537,8 @@
       "handle": "FilmRiseDocumentaries",
       "channelId": "UCcsja3nlq2R1belenHR0j0Q",
       "group": "studio-film",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "FilmRise Documentaries; rights-holder/distributor"
     },
     {
@@ -546,8 +546,8 @@
       "handle": "TromaEntertainment",
       "channelId": "UC4O0LNYmaOczcSMHA_FE1Mw",
       "group": "studio-film",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Troma Entertainment; the studio's own official channel"
     },
     {
@@ -555,8 +555,8 @@
       "handle": "FullMoonFeatures",
       "channelId": "UCHi9aY-Fv7rvllbCCA78W3Q",
       "group": "studio-film",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Full Moon Features; studio's own official channel"
     },
     {
@@ -564,8 +564,8 @@
       "handle": "britishpathe",
       "channelId": "UCGp4u0WHLsK8OAxnvwiTyhA",
       "group": "archive",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "British Pathé; owner of the newsreel archive"
     },
     {
@@ -573,8 +573,8 @@
       "handle": "PeriscopeFilm",
       "channelId": "UCddem5RlB3bQe99wyY49g0g",
       "group": "archive",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Periscope Film; archival film library (licensor)"
     },
     {
@@ -582,8 +582,8 @@
       "handle": "usnationalarchives",
       "channelId": "UCnAsiniI4DF7vAAe7omWWFQ",
       "group": "archive",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "US National Archives; government, public-domain film"
     },
     {
@@ -591,8 +591,8 @@
       "handle": "TheNationalArchivesUK",
       "channelId": "UCUuzebc1yADDJEnOLA5P9xw",
       "group": "archive",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "UK National Archives; official"
     },
     {
@@ -600,8 +600,8 @@
       "handle": "APArchive",
       "channelId": "UCHTK-2W11Vh1V4uwofOfR4w",
       "group": "archive",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "AP Archive; owner of the footage (mostly clips: the 20-minute filter applies)"
     },
     {
@@ -609,8 +609,8 @@
       "handle": "ImperialWarMuseums",
       "channelId": "UC3uAjWoLZ4bSi6qI9SjALxA",
       "group": "archive",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Imperial War Museums; owner of the film collection"
     },
     {
@@ -618,8 +618,8 @@
       "handle": "k24tv",
       "channelId": "UCt3SE-Mvs3WwP7UW-PiFdqQ",
       "group": "africa",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "K24 TV, Kenyan broadcaster"
     },
     {
@@ -627,8 +627,8 @@
       "handle": "TV47Kenya",
       "channelId": "UC_zA9UIWE1fB-jfFk_DBSYw",
       "group": "africa",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "TV47 Kenya, Kenyan broadcaster"
     },
     {
@@ -636,8 +636,8 @@
       "handle": "SwitchTVKenya",
       "channelId": "UCUhrpGr_luwUzVaxiW5Jkhw",
       "group": "africa",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Switch TV, Kenyan broadcaster"
     },
     {
@@ -645,8 +645,8 @@
       "handle": "KTNHome",
       "channelId": "UCkWr5PLM8hp8M4WNIkjpKsQ",
       "group": "africa",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "KTN Home/Entertainment (Standard Group, Kenya)"
     },
     {
@@ -654,8 +654,8 @@
       "handle": "kenyacitizentv",
       "channelId": "UChBQgieUidXV1CmDxSdRm3g",
       "group": "africa",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Citizen TV Kenya (Royal Media Services); main channel"
     },
     {
@@ -663,8 +663,8 @@
       "handle": "ntvkenyaonline",
       "channelId": "UCqBJ47FjJcl61fmSbcadAVg",
       "group": "africa",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "NTV Kenya (Nation Media Group)"
     },
     {
@@ -672,8 +672,8 @@
       "handle": "ktnnews_kenya",
       "channelId": "UCKVsdeoHExltrWMuK0hOWmg",
       "group": "africa",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "KTN News Kenya (Standard Group)"
     },
     {
@@ -681,8 +681,8 @@
       "handle": "kbcchannel1news",
       "channelId": "UCypNjM5hP1qcUqQZe57jNfg",
       "group": "africa",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "KBC Channel 1, Kenya Broadcasting Corporation (state broadcaster)"
     },
     {
@@ -690,8 +690,8 @@
       "handle": "kbcchannel1tvshows",
       "channelId": "UCegApUZsuaWaXYf5g9W8Mzw",
       "group": "africa",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "KBC Channel 1 TV Shows; official KBC channel"
     },
     {
@@ -708,8 +708,8 @@
       "handle": "inoorotvkenya",
       "channelId": "UCZlNMLTVNxzwB0axilK-rDw",
       "group": "africa",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Inooro TV (Royal Media Services), Kikuyu-language"
     },
     {
@@ -717,8 +717,8 @@
       "handle": "maishamagicloko",
       "channelId": "UCpOa_fVx0-V2wmEw79zdZTg",
       "group": "africa",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Maisha Magic East (MultiChoice); Kenyan drama and entertainment"
     },
     {
@@ -726,8 +726,8 @@
       "handle": "africanews",
       "channelId": "UC1_E8NeF5QHY2dtdLRBCCLA",
       "group": "africa",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Africanews (Euronews group)"
     },
     {
@@ -735,8 +735,8 @@
       "handle": "CGTNAfrica",
       "channelId": "UCMeYPU1YfXjxsUa6QXWsfjg",
       "group": "africa",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "CGTN Africa (Nairobi hub; state broadcaster)"
     },
     {
@@ -744,8 +744,8 @@
       "handle": "TRTAfrika",
       "channelId": "UC0yLX6hpcYhAU3iVjhwD5-A",
       "group": "africa",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "TRT Afrika (Turkish public broadcaster)"
     },
     {
@@ -753,8 +753,8 @@
       "handle": "BBCAfrica",
       "channelId": "UCvhPRRiwI1_p4OBsY0yz6mg",
       "group": "africa",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "BBC News Africa"
     },
     {
@@ -762,8 +762,8 @@
       "handle": "VOAAfrica",
       "channelId": "UC_wEFPo0aHFIAhkB7SC7PVw",
       "group": "africa",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Voice of America Africa (US government)"
     },
     {
@@ -771,8 +771,8 @@
       "handle": "SABCDigitalNews",
       "channelId": "UC8yH-uI81UUtEMDsowQyx1g",
       "group": "africa",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "SABC News (South African public broadcaster)"
     },
     {
@@ -780,8 +780,8 @@
       "handle": "SABC",
       "channelId": "UCHENUm6Z3ty8xPayJ5kNc5g",
       "group": "africa",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "SABC main channel"
     },
     {
@@ -789,8 +789,8 @@
       "handle": "ChannelsTelevision",
       "channelId": "UCEXGDNclvmg6RW0vipJYsTQ",
       "group": "africa",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Channels Television (Nigeria)"
     },
     {
@@ -798,8 +798,8 @@
       "handle": "NTVUganda",
       "channelId": "UCwga1dPCqBddbtq5KYRii2g",
       "group": "africa",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "NTV Uganda"
     },
     {
@@ -807,8 +807,8 @@
       "handle": "ARISENewsChannel",
       "channelId": "UCyEJX-kSj0kOOCS7Qlq2G7g",
       "group": "africa",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Arise News (Nigeria/UK)"
     },
     {
@@ -816,8 +816,8 @@
       "handle": "NASAJPL",
       "channelId": "UCryGec9PdUCLjpJW2mgCuLw",
       "group": "science",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "NASA Jet Propulsion Laboratory; US government"
     },
     {
@@ -825,8 +825,8 @@
       "handle": "NASAGoddard",
       "channelId": "UCAY-SMFNfynqz1bdoaV8BeQ",
       "group": "science",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "NASA Goddard; US government"
     },
     {
@@ -834,8 +834,8 @@
       "handle": "NASAKennedy",
       "channelId": "UCjJtr2fFcUp6yljzJOzpHUg",
       "group": "science",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "NASA Kennedy Space Center; US government"
     },
     {
@@ -843,8 +843,8 @@
       "handle": "EuropeanSpaceAgency",
       "channelId": "UCIBaDdAbGlFDeS33shmlD0A",
       "group": "science",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "European Space Agency official"
     },
     {
@@ -852,8 +852,8 @@
       "handle": "SpaceX",
       "channelId": "UCtI0Hodo5o5dUb67FeUjDeA",
       "group": "science",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "SpaceX official (launch webcasts)"
     },
     {
@@ -861,8 +861,8 @@
       "handle": "CERN",
       "channelId": "UCrHXK2A9JtiexqwHuWGeSMg",
       "group": "science",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "CERN official"
     },
     {
@@ -870,8 +870,8 @@
       "handle": "SETIInstitute",
       "channelId": "UCzQdkHKOTVT_chwgDcau4sg",
       "group": "science",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "SETI Institute official"
     },
     {
@@ -879,8 +879,8 @@
       "handle": "smithsonian",
       "channelId": "UCYm9MWccmz9n2yyMx9vRrXg",
       "group": "science",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Smithsonian Institution official"
     },
     {
@@ -888,8 +888,8 @@
       "handle": "newscientist",
       "channelId": "UCt5OA3LingpZBeEyPYmputQ",
       "group": "science",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "New Scientist official"
     },
     {
@@ -897,8 +897,8 @@
       "handle": "theroyalinstitution",
       "channelId": "UCYeF244yNGuFefuFKqxIAXw",
       "group": "science",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "The Royal Institution official"
     },
     {
@@ -906,8 +906,8 @@
       "handle": "WWF",
       "channelId": "UC5MDIy3yhWDrx0MyDo4QmYg",
       "group": "science",
-      "approved": false,
-      "approvedBy": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "WWF International official"
     },
     {

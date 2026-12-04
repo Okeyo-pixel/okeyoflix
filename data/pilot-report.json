@@ -1,0 +1,48 @@
+{
+  "titles": 454,
+  "primarySource": {
+    "youtube": 300,
+    "archive": 154
+  },
+  "withBothYoutubeAndArchive": 0,
+  "quality": {
+    "HD": 286,
+    "SD": 168
+  },
+  "documentaries": 231,
+  "tmdbEnriched": 142,
+  "matching": {
+    "accepted": 147,
+    "review": 44,
+    "none": 264
+  },
+  "uncertainMatchesLogged": 48,
+  "duplicatesDropped": {
+    "youtube": 63,
+    "archive": 9
+  },
+  "archive": [
+    {
+      "collection": "feature_films",
+      "examined": 0,
+      "accepted": 151,
+      "rejected": {},
+      "heightUnknown": 0
+    },
+    {
+      "collection": "fadimandocumentaries",
+      "examined": 0,
+      "accepted": 13,
+      "rejected": {},
+      "heightUnknown": 0
+    }
+  ],
+  "quotaAndRequests": {
+    "youtubeUnits": 10,
+    "tmdbRequests": 685,
+    "archiveRequests": 2
+  },
+  "seconds": 66,
+  "validationFailures": 0,
+  "problems": []
+}

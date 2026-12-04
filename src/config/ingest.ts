@@ -42,9 +42,10 @@ export const ARCHIVE_COLLECTIONS: { id: string; topics: string[]; verify?: boole
   { id: "animationandcartoons", topics: ["animation"] },
   { id: "sports", topics: ["sports"] },
   { id: "nasa", topics: ["science", "space"] },
-  { id: "film_noir", topics: ["classic", "film"], verify: true },
-  { id: "documentaries", topics: ["documentary"], verify: true },
-  { id: "us_national_archives", topics: ["archive", "history"], verify: true },
+  { id: "Film_Noir", topics: ["classic", "film"] },
+  { id: "fadimandocumentaries", topics: ["documentary"] },
+  { id: "bbs_documentary", topics: ["documentary"] },
+  { id: "naraweb", topics: ["archive", "history"], verify: true },
 ];
 
 export const ARCHIVE_CONFIG = {

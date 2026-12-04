@@ -1,0 +1,290 @@
+[
+  {
+    "youtubeVideoId": "92fEXr_sywI",
+    "candidateTitleId": "tmdb-movie-1192209",
+    "reason": "\"Noah's Ark | Part 1 of 2 | FULL MOVIE | Bible Story | Jon Voight, Mary Steenburgen, Carol Kane\" vs \"Noah's Ark\": title sim 1.00, year ? vs 2024, runtime 84 vs 96 min (multi-part upload, not auto-merged)",
+    "confidence": 0.72
+  },
+  {
+    "youtubeVideoId": "JqZfAAVHzf8",
+    "candidateTitleId": "tmdb-movie-50053",
+    "reason": "\"2010: Moby Dick | FULL MOVIE | Adventure, Action\" vs \"2010: Moby Dick\": title sim 1.00, year ? vs 2010, runtime 87 vs 87 min",
+    "confidence": 0.85
+  },
+  {
+    "youtubeVideoId": "s-HYYu7LYU8",
+    "candidateTitleId": "tmdb-movie-1479121",
+    "reason": "\"Cat 8 | Part 1 of 2 | FULL MOVIE | 2013 | Action, Disaster | Matthew Modine\" vs \"CAT. 8\": title sim 1.00, year 2013 vs 2013, runtime unknown (multi-part upload, not auto-merged)",
+    "confidence": 0.92
+  },
+  {
+    "youtubeVideoId": "bM0uvCqUFeQ",
+    "candidateTitleId": "tmdb-movie-35040",
+    "reason": "\"Croc | FULL MOVIE | Horror, Action, Killer Crocodile | Michael Madsen\" vs \"Croc\": title sim 1.00, year ? vs 2007, runtime 88 vs 100 min",
+    "confidence": 0.72
+  },
+  {
+    "youtubeVideoId": "NP04F1pp9Ew",
+    "candidateTitleId": "tmdb-movie-1479121",
+    "reason": "\"Cat 8 | Part 2 of 2 | FULL MOVIE | 2013 | SciFi, Action | Matthew Modine\" vs \"CAT. 8\": title sim 1.00, year 2013 vs 2013, runtime unknown (multi-part upload, not auto-merged)",
+    "confidence": 0.92
+  },
+  {
+    "youtubeVideoId": "JhLGjvTPgQw",
+    "candidateTitleId": "tmdb-movie-1192209",
+    "reason": "\"Noah's Ark | Part 2 of 2 | FULL MOVIE | Bible Story, Action | Jon Voight, Mary Steenburgen\" vs \"Noah's Ark\": title sim 1.00, year ? vs 2024, runtime 84 vs 96 min (multi-part upload, not auto-merged)",
+    "confidence": 0.72
+  },
+  {
+    "youtubeVideoId": "jrnRramlYFc",
+    "candidateTitleId": "tmdb-movie-198214",
+    "reason": "\"Ring of Fire | Part 1 of 2 | FULL MOVIE | 2013 | Action, Disaster\" vs \"Ring of Fire\": title sim 1.00, year 2013 vs 2013, runtime 88 vs 90 min (multi-part upload, not auto-merged)",
+    "confidence": 1
+  },
+  {
+    "youtubeVideoId": "ztv4mLg0MKE",
+    "candidateTitleId": "tmdb-movie-11533",
+    "reason": "\"Jason & the Argonauts | Part 1 of 2 | FULL MOVIE | Epic Adventure, Myth\" vs \"Jason and the Argonauts\": title sim 1.00, year ? vs 1963, runtime 88 vs 104 min (multi-part upload, not auto-merged)",
+    "confidence": 0.72
+  },
+  {
+    "youtubeVideoId": "ppUSZlntc7M",
+    "candidateTitleId": "tmdb-movie-129426",
+    "reason": "\"9/11 - The day that changed the world | DW Documentary\" vs \"9/11: The Day That Changed the World\": title sim 1.00, year ? vs 2011, runtime 86 vs 94 min",
+    "confidence": 0.85
+  },
+  {
+    "youtubeVideoId": "XDeqk6oGnvM",
+    "candidateTitleId": "tmdb-movie-11533",
+    "reason": "\"Jason & The Argonauts | Part 2 of 2 | FULL MOVIE | Action, Adventure\" vs \"Jason and the Argonauts\": title sim 1.00, year ? vs 1963, runtime 90 vs 104 min (multi-part upload, not auto-merged)",
+    "confidence": 0.72
+  },
+  {
+    "youtubeVideoId": "3sZpzJLmtFs",
+    "candidateTitleId": "tmdb-movie-46942",
+    "reason": "\"The Ranger, The Cook and a Hole in the Sky | FULL MOVIE | Sam Elliot, Jerry O'Connell\" vs \"The Ranger, the Cook and a Hole in the Sky\": title sim 1.00, year ? vs 1995, runtime 93 vs 92 min",
+    "confidence": 0.85
+  },
+  {
+    "youtubeVideoId": "5jUB68KMveU",
+    "candidateTitleId": "tmdb-movie-184143",
+    "reason": "\"Rio Diablo | FULL MOVIE | Action, Western | Kenny Rogers, Travis Tritt, Naomi Judd, Stacy Keach\" vs \"Rio Diablo\": title sim 1.00, year ? vs 1993, runtime 92 vs 120 min",
+    "confidence": 0.72
+  },
+  {
+    "youtubeVideoId": "pvusTkHAX-Q",
+    "candidateTitleId": "tmdb-movie-198214",
+    "reason": "\"Ring of Fire | Part 2 of 2 | FULL MOVIE | 2013 | Terry O'Quinn, Action\" vs \"Ring of Fire\": title sim 1.00, year 2013 vs 2013, runtime 88 vs 90 min (multi-part upload, not auto-merged)",
+    "confidence": 1
+  },
+  {
+    "youtubeVideoId": "76aSjLj_Qqc",
+    "candidateTitleId": "tmdb-movie-12155",
+    "reason": "\"Alice in Wonderland | FULL MOVIE | Family, Adventure |Ben Kingsley, Martin Short, Christopher Lloyd\" vs \"Alice in Wonderland\": title sim 1.00, year ? vs 2010, runtime 134 vs 108 min",
+    "confidence": 0.72
+  },
+  {
+    "youtubeVideoId": "RhnJ-TsMaWw",
+    "candidateTitleId": "tmdb-movie-12407",
+    "reason": "\"Stone of Destiny | FULL MOVIE | Charlie Cox, Kate Mara | Adventure, Comedy\" vs \"Stone of Destiny\": title sim 1.00, year ? vs 2008, runtime 96 vs 96 min",
+    "confidence": 0.85
+  },
+  {
+    "youtubeVideoId": "58Id__gyyA8",
+    "candidateTitleId": "tmdb-movie-421471",
+    "reason": "\"Flower | FULL MOVIE | Zoey Deutch, Kathryn Hahn, Adam Scott | Comedy, Romance\" vs \"Flower\": title sim 1.00, year ? vs 2017, runtime 85 vs 94 min",
+    "confidence": 0.85
+  },
+  {
+    "youtubeVideoId": "paIAWYmmRb4",
+    "candidateTitleId": "tmdb-movie-291593",
+    "reason": "\"Eyes of a Witness | FULL MOVIE | Mystery, Crime | Jennifer Grey\" vs \"Eyes of a Witness\": title sim 1.00, year ? vs 1991, runtime 95 vs 100 min",
+    "confidence": 0.85
+  },
+  {
+    "youtubeVideoId": "Xf6scItOtsg",
+    "candidateTitleId": "tmdb-movie-1847737",
+    "reason": "\"Congo's blood minerals - The high price of high-tech | DW Documentary\" vs \"Congo's blood minerals - The high price of high-tech\": title sim 1.00, year ? vs ?, runtime 52 vs 52 min",
+    "confidence": 0.85
+  },
+  {
+    "youtubeVideoId": "AfaJK7mmFFc",
+    "candidateTitleId": "tmdb-movie-291729",
+    "reason": "\"Sacred Cargo | FULL MOVIE | Action, Thriller, Espionage\" vs \"Sacred Cargo\": title sim 1.00, year ? vs 1996, runtime 97 vs 96 min",
+    "confidence": 0.85
+  },
+  {
+    "youtubeVideoId": "LnmuVuQClHg",
+    "candidateTitleId": "tmdb-movie-274478",
+    "reason": "\"Freedom Strike | FULL MOVIE | Action, Thriller | Michael Dudikoff\" vs \"Freedom Strike\": title sim 1.00, year ? vs 1998, runtime 93 vs 93 min",
+    "confidence": 0.85
+  },
+  {
+    "youtubeVideoId": "OGiG7zyBJts",
+    "candidateTitleId": "tmdb-movie-1412795",
+    "reason": "\"Spiral | FULL MOVIE | Psychological Thriller | Zachary Levi, Amber Tamblyn\" vs \"The Spiral\": title sim 1.00, year ? vs 2026, runtime 91 vs 115 min",
+    "confidence": 0.72
+  },
+  {
+    "youtubeVideoId": "73X2Dru7cWU",
+    "candidateTitleId": "tmdb-movie-406110",
+    "reason": "\"We've Forgotten More Than We Ever Knew | FULL MOVIE | Post Apocalyptic, Science Fiction, Thriller\" vs \"We've Forgotten More Than We Ever Knew\": title sim 1.00, year ? vs 2016, runtime 85 vs 88 min",
+    "confidence": 0.85
+  },
+  {
+    "youtubeVideoId": "rOriUu7g2T0",
+    "candidateTitleId": "tmdb-movie-179310",
+    "reason": "\"Gone to Maui | FULL MOVIE | Action, Comedy | Pat Morita\" vs \"Gone to Maui\": title sim 1.00, year ? vs 1999, runtime 91 vs 90 min",
+    "confidence": 0.85
+  },
+  {
+    "youtubeVideoId": "3V7XklEC1Qk",
+    "candidateTitleId": "tmdb-movie-1447011",
+    "reason": "\"Fortune Seekers | Planet Finance (3/6)\" vs \"Fortune Seekers\": title sim 1.00, year ? vs ?, runtime unknown",
+    "confidence": 0.78
+  },
+  {
+    "youtubeVideoId": "QRqB4T28fuU",
+    "candidateTitleId": "tmdb-movie-265019",
+    "reason": "\"Preservation (2015) | FULL MOVIE | HORROR | Pablo Schreiber | Survivalist, Thriller\" vs \"Preservation\": title sim 1.00, year 2015 vs 2014, runtime 79 vs 90 min",
+    "confidence": 0.77
+  },
+  {
+    "youtubeVideoId": "RNhrBGZZ_Tc",
+    "candidateTitleId": "tmdb-movie-795514",
+    "reason": "\"Fallout | FULL MOVIE | Action, Thriller, Space Wars | Daniel Baldwin, Frank Zagarino\" vs \"The Fallout\": title sim 1.00, year ? vs 2021, runtime 95 vs 96 min",
+    "confidence": 0.85
+  },
+  {
+    "youtubeVideoId": "LE2NLUd92sQ",
+    "candidateTitleId": "tmdb-movie-28126",
+    "reason": "\"Fugitive Rage | FULL MOVIE | Action, Thriller | Alexander Keith\" vs \"Fugitive Rage\": title sim 1.00, year ? vs 1996, runtime 84 vs 88 min",
+    "confidence": 0.85
+  },
+  {
+    "youtubeVideoId": "lfxmhvRHzkI",
+    "candidateTitleId": "tmdb-movie-44396",
+    "reason": "\"Nightmare at the End of the Hall | FULL MOVIE | Horror, Lifetime Movie Network | Kavan Smith\" vs \"Nightmare at the End of the Hall\": title sim 1.00, year ? vs 2008, runtime 90 vs 85 min",
+    "confidence": 0.85
+  },
+  {
+    "youtubeVideoId": "dQObpcfYxSk",
+    "candidateTitleId": "tmdb-movie-45096",
+    "reason": "\"Eve Of Destruction | Part 1 of 2 | FULL MOVIE | Action, Disaster | Steven Weber\" vs \"Eve of Destruction\": title sim 1.00, year ? vs 1991, runtime 87 vs 99 min (multi-part upload, not auto-merged)",
+    "confidence": 0.72
+  },
+  {
+    "youtubeVideoId": "nYuXO7fFpJc",
+    "candidateTitleId": "tmdb-movie-16436",
+    "reason": "\"North Face | FULL MOVIE | 2010 | Adventure, Drama, True Story, Mountain Climbing | Award Winner\" vs \"North Face\": title sim 1.00, year 2010 vs 2008, runtime 126 vs 126 min",
+    "confidence": 0.75
+  },
+  {
+    "youtubeVideoId": "CdU4DuEr214",
+    "candidateTitleId": "tmdb-movie-1822418",
+    "reason": "\"The Most Dangerous Job in Wrestling | Inside Mexico’s Lucha Libre | Free Documentary\" vs \"The Most Dangerous Job in Wrestling | Inside Mexico's Lucha Libre\": title sim 1.00, year ? vs ?, runtime 47 vs 47 min",
+    "confidence": 0.85
+  },
+  {
+    "youtubeVideoId": "PCoR2-3_Acs",
+    "candidateTitleId": "tmdb-movie-15587",
+    "reason": "\"Safari | FULL MOVIE | Found Footage, Action | Carly Bailey, Carl Beukes, Kim Argetsinger\" vs \"Safari\": title sim 1.00, year ? vs 2009, runtime 81 vs 102 min",
+    "confidence": 0.72
+  },
+  {
+    "youtubeVideoId": "nhX-JhXTzL8",
+    "candidateTitleId": "tmdb-movie-380856",
+    "reason": "\"A Stand Up Guy | FULL MOVIE | 2016 | Action, Comedy\" vs \"A Stand Up Guy\": title sim 1.00, year 2016 vs 2016, runtime 80 vs 90 min",
+    "confidence": 0.85
+  },
+  {
+    "archiveIdentifier": "sex_madness",
+    "candidateTitleId": "tmdb-movie-40091",
+    "reason": "\"Sex Madness\" vs \"Sex Madness\": title sim 1.00, year 1938 vs 1938, runtime 52 vs 59 min",
+    "confidence": 0.85
+  },
+  {
+    "archiveIdentifier": "InvasionOfTheBeeGirls",
+    "candidateTitleId": "tmdb-movie-27084",
+    "reason": "\"Invasion of the Bee girls\" vs \"Invasion of the Bee Girls\": title sim 1.00, year ? vs 1973, runtime 86 vs 86 min",
+    "confidence": 0.85
+  },
+  {
+    "archiveIdentifier": "new_adventures_of_tarzan",
+    "candidateTitleId": "tmdb-movie-110026",
+    "reason": "\"New Adventures of Tarzan\" vs \"The New Adventures of Tarzan\": title sim 1.00, year ? vs 1935, runtime 70 vs 70 min",
+    "confidence": 0.85
+  },
+  {
+    "archiveIdentifier": "TheGhoul",
+    "candidateTitleId": "tmdb-movie-28046",
+    "reason": "\"The Ghoul\" vs \"The Ghoul\": title sim 1.00, year 1933 vs 1933, runtime 69 vs 77 min",
+    "confidence": 0.85
+  },
+  {
+    "archiveIdentifier": "Assignment_Outer_Space",
+    "candidateTitleId": "tmdb-movie-35611",
+    "reason": "\"Assignment Outer Space\" vs \"Assignment: Outer Space\": title sim 1.00, year 1960 vs 1960, runtime 73 vs 85 min",
+    "confidence": 0.85
+  },
+  {
+    "archiveIdentifier": "ABucketofBlood",
+    "candidateTitleId": "tmdb-movie-222858",
+    "reason": "\"A Bucket of Blood\" vs \"A Bucket of Blood\": title sim 1.00, year ? vs 1995, runtime 65 vs 83 min",
+    "confidence": 0.72
+  },
+  {
+    "archiveIdentifier": "AtomAgeVampire",
+    "candidateTitleId": "tmdb-movie-22699",
+    "reason": "\"Atom Age Vampire\" vs \"Atom Age Vampire\": title sim 1.00, year 1960 vs 1960, runtime 86 vs 107 min",
+    "confidence": 0.85
+  },
+  {
+    "archiveIdentifier": "road_to_happiness",
+    "candidateTitleId": "tmdb-movie-393847",
+    "reason": "\"Road To Happiness\" vs \"Road to Happiness\": title sim 1.00, year 1941 vs 1941, runtime 74 vs 84 min",
+    "confidence": 0.85
+  },
+  {
+    "archiveIdentifier": "TheYesterdayMachine1963",
+    "candidateTitleId": "tmdb-movie-93629",
+    "reason": "\"The Yesterday Machine (1963)\" vs \"The Yesterday Machine\": title sim 1.00, year 1963 vs 1965, runtime 78 vs 85 min",
+    "confidence": 0.75
+  },
+  {
+    "archiveIdentifier": "oliver_twist",
+    "candidateTitleId": "tmdb-movie-43125",
+    "reason": "\"Oliver Twist\" vs \"Oliver Twist\": title sim 1.00, year 1933 vs 1933, runtime 71 vs 80 min",
+    "confidence": 0.85
+  },
+  {
+    "archiveIdentifier": "BlackFist",
+    "candidateTitleId": "tmdb-movie-89514",
+    "reason": "\"Black Fist\" vs \"Black Fist\": title sim 1.00, year 1975 vs 1977, runtime 94 vs 93 min",
+    "confidence": 0.75
+  },
+  {
+    "archiveIdentifier": "Hercules_and_the_Tyrants_of_Babylon",
+    "candidateTitleId": "tmdb-movie-85347",
+    "reason": "\"Hercules and the Tyrants of Babylon\" vs \"Hercules and the Tyrants of Babylon\": title sim 1.00, year 1964 vs 1964, runtime 85 vs 96 min",
+    "confidence": 0.85
+  },
+  {
+    "archiveIdentifier": "VoyageToThePlanetOfPrehistoricWomen_20130813",
+    "candidateTitleId": "tmdb-movie-36530",
+    "reason": "\"Voyage To The Planet Of Prehistoric Women\" vs \"Voyage to the Planet of Prehistoric Women\": title sim 1.00, year ? vs 1968, runtime 80 vs 80 min",
+    "confidence": 0.85
+  },
+  {
+    "archiveIdentifier": "Radiance_The_Experience_Of_Light",
+    "candidateTitleId": "tmdb-movie-832274",
+    "reason": "\"RADIANCE: The Experience of Light\" vs \"Radiance: The Experience of Light\": title sim 1.00, year ? vs 1978, runtime 22 vs 22 min",
+    "confidence": 0.85
+  },
+  {
+    "archiveIdentifier": "motherhood_by_choice_fadiman_2004remove2",
+    "candidateTitleId": "tmdb-movie-1528812",
+    "reason": "\"Motherhood By Choice, Not Chance\" vs \"Motherhood by Choice, Not Chance\": title sim 1.00, year ? vs ?, runtime 29 vs 29 min",
+    "confidence": 0.85
+  }
+]
