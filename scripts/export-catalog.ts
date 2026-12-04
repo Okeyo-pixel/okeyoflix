@@ -13,7 +13,7 @@ import Database from "better-sqlite3";
 import { PAGES } from "../src/config/pages.ts";
 import { PROFILES, SHARED_ROWS } from "../src/config/profiles.ts";
 import { toCard } from "../src/lib/card.ts";
-import { isMature, isPlayable, resolveRule, type RuleContext } from "../src/lib/rules.ts";
+import { isPlayable, isSensitive, resolveRule, type RuleContext } from "../src/lib/rules.ts";
 import type { ProvidersByTitle, Row, RowRule, Title } from "../src/lib/types.ts";
 import { allTitles, openDb } from "./lib/db.ts";
 
@@ -44,10 +44,11 @@ const ctx: RuleContext = {
   seedSimilar: JSON.parse(kv("seedSimilar") ?? "{}") as Record<string, string[]>,
   kenyaIds: new Set(Object.keys(providers).filter((id) => providers[id]?.length)),
 };
-// Mature/exploitation titles stay in 	itles (search, title pages) but never front a page:
-// they're left out of rows, hero pools, facets (grids) and genre counts.
-const visible = titles.filter((t) => !isMature(t));
-console.log(`hidden from rows/grids as mature: ${titles.length - visible.length}`);
+// Sensitive titles (NEXT_STEPS §6.2) stay everywhere, flagged so the UI blurs them; they're
+// kept out of hero pools and a row's first slot.
+for (const t of titles) t.isSensitive = isSensitive(t);
+const visible = titles;
+console.log(`sensitive (shown blurred): ${titles.filter((t) => t.isSensitive).length}`);
 
 const db = new Database(tmp);
 db.exec(`
@@ -87,7 +88,7 @@ db.exec(`
   -- from the first POOL items, optionally free-only, without touching 	itles.
   CREATE TABLE row_items (
     scope TEXT NOT NULL, row_id TEXT NOT NULL, pos INTEGER NOT NULL, title_id TEXT NOT NULL,
-    playable INTEGER NOT NULL, w REAL NOT NULL,
+    playable INTEGER NOT NULL, w REAL NOT NULL, sensitive INTEGER NOT NULL,
     PRIMARY KEY (scope, row_id, pos)
   ) WITHOUT ROWID;
   -- Hero candidates per scope (backdrop + real synopsis), weighted to free / HD / trailer.
@@ -190,7 +191,7 @@ db.transaction(() => {
 
 // ---------------------------------------------------------------- rows
 const insRow = db.prepare("INSERT INTO rows VALUES (?, ?, ?, ?, ?, ?)");
-const insItem = db.prepare("INSERT INTO row_items VALUES (?, ?, ?, ?, ?, ?)");
+const insItem = db.prepare("INSERT INTO row_items VALUES (?, ?, ?, ?, ?, ?, ?)");
 const insHero = db.prepare("INSERT INTO hero_pool VALUES (?, ?, ?, ?, ?)");
 /** Hero candidates collected per scope while rows are written. */
 const heroCandidates = new Map<string, Map<string, { t: Title; rank: number }>>();
@@ -205,17 +206,38 @@ function weight(t: Title, rank: number): number {
   return rankW * ratingW * (t.qualityLabel === "HD" ? 1.25 : 1) * (t.tmdbId !== null ? 1.6 : 1);
 }
 const summary: Record<string, number> = {};
+const RECOMMENDERS = new Set(
+  Object.entries(PROFILES)
+    .filter(([, p]) => p.taste)
+    .map(([id]) => id),
+);
 
-function writeRule(scope: string, pos: number, id: string, label: string, rule: RowRule): void {
-  const list = resolveRule(visible, rule, ctx, SEE_ALL_CAP);
+function writeRule(
+  scope: string,
+  pos: number,
+  id: string,
+  label: string,
+  rule: RowRule,
+  rowCtx: RuleContext = ctx,
+): void {
+  const list = resolveRule(visible, rule, rowCtx, SEE_ALL_CAP);
   if (list.length < MIN_ROW) return;
   insRow.run(scope, pos, id, label, "rule", list.length);
-  list.forEach((t, i) => insItem.run(scope, id, i, t.id, isPlayable(t) ? 1 : 0, weight(t, i)));
+  list.forEach((t, i) =>
+    insItem.run(scope, id, i, t.id, isPlayable(t) ? 1 : 0, weight(t, i), t.isSensitive ? 1 : 0),
+  );
   // Hero pool: top of every row of this scope, with a backdrop and a real synopsis.
+  // Recommender homes: only the strongest taste rows (Top Picks, taste rows, "Because you
+  // liked"), not the broader "...in Your Genres" rows (NEXT_STEPS §7.2).
+  if (RECOMMENDERS.has(scope) && id.endsWith("-yours")) {
+    summary[`/`] = list.length;
+    return;
+  }
   const heroes = heroCandidates.get(scope) ?? new Map<string, { t: Title; rank: number }>();
   heroCandidates.set(scope, heroes);
-  list.slice(0, 60).forEach((t, rank) => {
-    if (!t.backdropUrl || t.overview.length < 60 || t.title.length > 60) return;
+  // Recommender heroes come from the very top of each taste row (best matches only).
+  list.slice(0, RECOMMENDERS.has(scope) ? 15 : 60).forEach((t, rank) => {
+    if (t.isSensitive || !t.backdropUrl || t.overview.length < 60 || t.title.length > 60) return;
     const prev = heroes.get(t.id);
     if (!prev || rank < prev.rank) heroes.set(t.id, { t, rank });
   });
@@ -226,13 +248,19 @@ db.transaction(() => {
   // Profiles: own rows first, then shared rows (an id already used is shown once).
   for (const [pid, profile] of Object.entries(PROFILES)) {
     const seen = new Set<string>();
-    const rows: Row[] = [...profile.rows, ...SHARED_ROWS].filter((r) => {
+    // Recommender profiles (Maurice, RGee) get no generic shared rows: only Continue
+    // Watching, My List and history-based suggestions (NEXT_STEPS §7.2).
+    const shared = profile.taste
+      ? SHARED_ROWS.filter((r) => r.source.type === "personal" || r.source.type === "suggestion")
+      : SHARED_ROWS;
+    const profileCtx: RuleContext = profile.taste ? { ...ctx, taste: profile.taste } : ctx;
+    const rows: Row[] = [...profile.rows, ...shared].filter((r) => {
       if (seen.has(r.id)) return false;
       seen.add(r.id);
       return true;
     });
     rows.forEach((r, pos) => {
-      if (r.source.type === "rule") writeRule(pid, pos, r.id, r.label, r.source.rule);
+      if (r.source.type === "rule") writeRule(pid, pos, r.id, r.label, r.source.rule, profileCtx);
       // personal / suggestion / live rows are filled in the browser (Phases 6b, 8)
       else insRow.run(pid, pos, r.id, r.label, r.source.type, 0);
     });
@@ -270,7 +298,8 @@ db.transaction(() => {
         t,
         w:
           (1 / (1 + rank / 15)) *
-          (isPlayable(t) ? 1.5 : 1) *
+          // Explore and pages prefer free heroes; recommender homes don't (§7.2).
+          (isPlayable(t) && !RECOMMENDERS.has(scope) ? 1.5 : 1) *
           (t.qualityLabel === "HD" ? 1.3 : 1) *
           (t.trailerYouTubeId ? 1.4 : 1),
       }))

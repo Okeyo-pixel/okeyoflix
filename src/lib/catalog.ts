@@ -380,6 +380,8 @@ export function getRowPage(
 export interface PoolItem {
   id: string;
   w: number;
+  /** Sensitive titles are never placed first in a row (NEXT_STEPS §6.2). */
+  sensitive?: boolean;
 }
 
 /** Rows sample their cards from this many top titles (export POOL). */
@@ -390,14 +392,14 @@ const POOL = 200;
  * playable titles (scans at most the row's stored list, by primary key).
  */
 export function getRowPool(scope: string, rowId: string, freeOnly = false): PoolItem[] {
-  return run<PoolItem[]>(
+  return run<{ id: string; w: number; sensitive: number }[]>(
     `pool ${scope}/${rowId}${freeOnly ? " free" : ""}`,
-    `SELECT title_id AS id, w FROM row_items WHERE scope = ? AND row_id = ?${
+    `SELECT title_id AS id, w, sensitive FROM row_items WHERE scope = ? AND row_id = ?${
       freeOnly ? " AND playable = 1" : ""
     } ORDER BY pos LIMIT ?`,
     [scope, rowId, POOL],
     "all",
-  );
+  ).map((r) => ({ id: r.id, w: r.w, sensitive: r.sensitive === 1 }));
 }
 
 export interface HeroPoolItem extends PoolItem {

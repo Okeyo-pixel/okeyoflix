@@ -2,10 +2,24 @@
 
 ## Current phase
 
-Phase 4 — Home page rows: built (2026-12-04), plus the NEXT_STEPS.md §5 update (2026-12-05). Waiting for Maurice to review. Phase 5 not started.
+Phase 4 — Home page rows: built (2026-12-04), plus NEXT_STEPS.md §5, §6 and §7 (2026-12-05). Now on NEXT_STEPS §8 (infinite rows, language/kind fix). Phase 5 not started.
 
 ## Completed
 
+### NEXT_STEPS.md §6 and §7 — sensitive content, recommender profiles (2026-12-05)
+
+- **Recommenders (§7.1–7.2):** Maurice and RGee now get only taste rows across every service: Top Picks for <Name>, one row per taste, "Because you liked <seed>" (Maurice: Game of Thrones, Dark, Gone Girl; RGee: Bridgerton, Gossip Girl, To All the Boys…), Critically Acclaimed / Hidden Gems / New & Trending in Your Genres, Binge-Worthy Series, then Continue Watching / My List (stored, filled in Phase 6b/8). No Trending, Free to Watch or generic genre rows on these homes; the free rows were removed.
+- **Quality bar** (`QUALITY` in `src/config/profiles.ts`): rating ≥ 7.0 with ≥ 300 votes (movies) or ≥ 200 (series). Hidden Gems: ≥ 7.0 with 40–1,500 votes. Acclaimed: ≥ 8.0. "Your genres" rows also need a minimum taste match (`minTasteMatch` 0.8), so Drama alone doesn't qualify (this kept *Better Call Saul* and *Twin Peaks* out of RGee's home).
+- **Captivation score** (`captivationScore` in `src/lib/rules.ts`): Bayesian rating (prior 6.8 at 400 votes) + taste match (genre weights, keyword weights, seed similarity; each profile's `taste` lives in `profiles.ts`) + 0.4 if trending + 0.3 if from this or last year − 0.4 if not free and no Kenya provider. Each request still samples from the top ~200 per row, so homes change on refresh.
+- **Hero:** Maurice/RGee heroes come from the top 15 of their taste rows (any service, no free preference). Explore still prefers free.
+- **Availability (§7.3):** every card, hover preview and hero shows "Free", the Kenya services' logos (up to 3, subscription first), or "Not streaming in Kenya" ("Not in Kenya" on phone-sized cards).
+- **Feedback (§7.4):** hover preview has My List, thumbs up, thumbs down and "Not for me", saved per profile (localStorage). "Not for me" ids are mirrored to a cookie (`okeyoflix-hidden`, newest 120), so the server never picks them for rows, Top 10 or hero, and cards hide them on the client too. The taste engine that uses these lists is Phase 8.
+- **Sensitive content (§6.2):** `Title.isSensitive` (data-model change requested by Maurice; rules = `isSensitive` in `src/lib/rules.ts`, 184 titles) is set at export. These titles are back in rows, grids and search, shown heavily blurred under a dark cover with an eye-slash icon and "Sensitive content — tap to reveal" (title stays visible). A tap reveals for this browser session only (sessionStorage). Hover never opens a preview for a covered card. They're never in a hero pool and never first in a row. Play from the preview asks "This title contains sensitive content. Continue?". Per-profile "Always show sensitive content" switch in the profile menu (default off).
+- **Soapy Dramas (§6.3):** hard-excludes medical/police/crime procedurals by keyword (`PROCEDURAL_KEYWORDS`) plus a manual per-row `excludeTitles` list (ER, Holby City, Casualty, Chicago Med, The Good Doctor, Doctors). Also a generic `excludeKeywords` rule option. ER no longer appears.
+- **Fixes (§7.5):** the dev "Issues" badge came from `Math.random()` during prerender; `readPrefs()` now calls `await io()` (Next 16.5's API) before any per-request work, so the badge is gone. Landscape art: rows where most cards are 16:9 thumbnails render as wide cards; in poster frames, non-poster art is shown whole on a dark matte (never cropped to 2:3). Every card now has a real placeholder (gradient, film mark, title) under the image; a failed image retries once without the srcset, then shows the placeholder. *The Man with the Golden Arm*'s TMDB poster loads at every size (all 200 OK), so the "purple block" was the old blur placeholder showing while the image was missing; it can no longer appear empty.
+- **Lighthouse (§6.3, installed as devDependency `lighthouse`):** mobile, production build on port 3007. Home (Explore): performance 61→65, accessibility 100, best practices 96, SEO 91, CLS 0, LCP 3.1 s, TBT 3.8 s → 1.7 s after removing CSS-blur letterbox fills. /free: 71 / 95 / 92 / 91. The remaining TBT is rendering ~160 eager cards on a throttled CPU; row virtualisation comes with §8.
+- **Verification:** headless Chrome over the DevTools protocol (no Playwright tool in this session) on localhost:3000 at 1440×900 and 375×812, for Maurice, RGee, Explore and /free, top and scrolled: no Next issue badge, 0 broken images, sensitive titles covered and never first in a row, every card shows availability, landscape rows render 16:9. Lint, typecheck and build pass.
+- Files: `scripts/export-catalog.ts`; `src/lib/{rules,types,card,catalog,feed,home,prefs-store}.ts`; `src/config/{profiles,profile-meta}.ts`; `src/components/cards/{CardArt (new),FeedbackButtons (new),PosterCard,CardPreview}.tsx`, `src/components/{hero/Hero,rows/RowList,rows/LazyRow,ui/Badge,nav/TopNav,icons}.tsx`; `src/app/page.tsx`, `src/components/browse/SectionPage.tsx`; `package.json` (lighthouse).
 ### NEXT_STEPS.md §2 and §5 — Free tab, fresh rows, taste and hero fixes (2026-12-05)
 
 - **Database rule (§2):** filtered grids use a `facets` table (one entry per title per filter it matches, keyed `(facet, kind, popularity)`, with kind `'*'` for "any kind") plus pre-counted `facet_counts`, `genres` and `meta.count`. No full-table scans: in development `src/lib/catalog.ts` logs every query (time, rows returned, rows read where known) and flags any plan with a full SCAN (`CATALOG_LOG=0` mutes it). Example: Movies › Drama page 5 now reads ~240 rows instead of all 55k (0.7 ms).
@@ -133,6 +147,12 @@ plus the create-next-app scaffold.
 - "Hidden gems" `maxPopularity: 30` is a guess on TMDB's popularity scale; tune after the first ingest.
 - Shared row order: Continue Watching, Top Picks, Because You Watched, My List, Trending, Free to Watch, Documentaries (hidden when empty; duplicates by id shown once). Profile rows come first.
 
+### NEXT_STEPS §6–7 decisions (2026-12-05)
+
+- Supersedes §5: Maurice's and RGee's homes no longer lead with free rows (Explore keeps Free Picks first). Sensitive titles are shown blurred rather than hidden.
+- There is no title modal or watch page yet (Phase 5), so the full Kenya options list and the Play confirmation live where Play exists today (hover preview). Mobile cards have no hover, so phone feedback buttons arrive with the title page (FeedbackButtons and HiddenNotice are ready for it).
+- "Because you liked" rows use a slightly lower bar (6.8, 100/60 votes) so they reach 6+ titles; some are short (6–18).
+
 ### NEXT_STEPS §5 decisions (2026-12-05)
 
 - Free rows lead every home (supersedes the Phase 4 acceptance "Maurice's home leads with Psychological Thrillers…": those rows now come right after the two free rows).
@@ -172,7 +192,6 @@ plus the create-next-app scaffold.
 - **YouTube overlay in headless checks:** the trailer shows YouTube's touch overlay (pause/skip icons) in headless Chrome. Expected to be hidden on desktop browsers (`controls=0`); Maurice to confirm in his browser.
 - **Unmatched Archive uploads look poor** (video-frame thumbnails, no genres): they're weighted lower in rows but still fill the Free grid. Better artwork/metadata in Phase 9.
 - **Small free rows:** Free Teen (11), Free Series (12), Free Nature (10).
-- **Soapy Dramas still includes ER** (TMDB-recommended alongside Grey's Anatomy; it's a medical drama, not fantasy/sci-fi).
 - Catalog file is now 153 MB (facets, pools); local only until Phase 10.
 
 - **Lighthouse not run** (it isn't installed, and `npx lighthouse` would download it). Visual checks are now done with headless Chrome. Maurice to run DevTools → Lighthouse → Mobile on the home page, or approve installing Lighthouse.

@@ -1,4 +1,4 @@
-import type { RowRule, Title } from "./types.ts";
+﻿import type { RowRule, Taste, Title } from "./types.ts";
 
 export interface RuleContext {
   /** Current year, for `minYear: "current"`. */
@@ -10,6 +10,8 @@ export interface RuleContext {
   seedSimilar: Record<string, string[]>;
   /** Title ids with at least one Kenya (KE) watch provider. */
   kenyaIds?: Set<string>;
+  /** Recommender profile tastes, for the "captivation" sort. */
+  taste?: Taste;
 }
 
 /** True if a title can be played in-site. */
@@ -17,7 +19,7 @@ export function isPlayable(t: Title): boolean {
   return t.primarySource.type !== "external";
 }
 
-const MATURE_KEYWORDS = new Set([
+const SENSITIVE_KEYWORDS = new Set([
   "nudity",
   "eroticism",
   "sexploitation",
@@ -28,17 +30,17 @@ const MATURE_KEYWORDS = new Set([
   "male nudity",
 ]);
 // Unmatched Archive uploads have no keywords: check their title and description instead.
-const MATURE_TEXT =
+const SENSITIVE_TEXT =
   /\b(sexploitation|softcore|erotica?|xxx|porn\w*|nudie|nudist|nude|naked|stag films?|striptease|burlesque|grindhouse)\b/i;
 
 /**
- * Explicit or exploitation content: kept in the catalog (search, title pages) but out of
- * rows, heroes and browse grids, so it never fronts a page.
+ * Explicit or exploitation content (NEXT_STEPS §6.2): stays everywhere, but shown blurred
+ * until revealed, never the hero, never a row's first card. Stored as Title.isSensitive.
  */
-export function isMature(t: Title): boolean {
-  if (t.keywords.some((k) => MATURE_KEYWORDS.has(k.toLowerCase()))) return true;
+export function isSensitive(t: Title): boolean {
+  if (t.keywords.some((k) => SENSITIVE_KEYWORDS.has(k.toLowerCase()))) return true;
   // Text check only for uploads TMDB couldn't match (so "The Naked Gun" etc. are safe).
-  return t.tmdbId === null && MATURE_TEXT.test(`${t.title} ${t.overview}`);
+  return t.tmdbId === null && SENSITIVE_TEXT.test(`${t.title} ${t.overview}`);
 }
 
 function matchesOne(t: Title, r: RowRule, ctx: RuleContext): boolean {
@@ -48,6 +50,22 @@ function matchesOne(t: Title, r: RowRule, ctx: RuleContext): boolean {
     if (!(r.genreMode === "any" ? r.genres.some(has) : r.genres.every(has))) return false;
   }
   if (r.excludeGenres?.some((g) => t.genres.includes(g))) return false;
+  if (r.excludeKeywords?.length) {
+    const kw = new Set(t.keywords.map((k) => k.toLowerCase()));
+    if (r.excludeKeywords.some((k) => kw.has(k.toLowerCase()))) return false;
+  }
+  if (r.excludeTitles?.some((x) => x === t.id || x.toLowerCase() === t.title.toLowerCase())) {
+    return false;
+  }
+  if (r.qualityBar) {
+    const q = r.qualityBar;
+    const votes = t.kind === "series" ? q.seriesVotes : q.movieVotes;
+    if (t.rating === null || t.rating < q.minRating || t.voteCount < votes) return false;
+    if (q.maxVotes !== undefined && t.voteCount > q.maxVotes) return false;
+  }
+  if (r.minTasteMatch && (!ctx.taste || tasteMatch(t, ctx.taste, ctx) < r.minTasteMatch)) {
+    return false;
+  }
   if (r.localOnly) {
     const local =
       t.originalLanguage === "en" ||
@@ -90,8 +108,49 @@ export function matchesRule(t: Title, r: RowRule, ctx: RuleContext): boolean {
   return true;
 }
 
-function compare(a: Title, b: Title, sort: RowRule["sort"]): number {
+// ------------------------------------------------------------------ recommender
+
+/** Bayesian prior: titles with few votes are pulled toward an average rating. */
+const PRIOR_VOTES = 400;
+const PRIOR_RATING = 6.8;
+
+/** How well a title matches a profile's tastes, 0–3 (genres, keywords, seed similarity). */
+export function tasteMatch(t: Title, taste: Taste, ctx: RuleContext): number {
+  const genre = Math.min(
+    1,
+    t.genres.reduce((s, g) => s + (taste.genres[g] ?? 0), 0),
+  );
+  const kws = t.keywords.map((k) => k.toLowerCase());
+  const keyword = Math.min(
+    1,
+    kws.reduce((s, k) => s + (taste.keywords[k] ?? 0), 0),
+  );
+  const seed = taste.seeds.some((s) => ctx.seedSimilar[s]?.includes(t.id)) ? 1 : 0;
+  return 1.2 * genre + 1.0 * keyword + 0.8 * seed;
+}
+
+/**
+ * Captivation score (NEXT_STEPS §7.2): vote-confidence-weighted rating (Bayesian average),
+ * plus taste match, plus a small boost for trending or recent titles, minus a little when
+ * it isn't watchable in Kenya (not free here and no KE provider).
+ */
+export function captivationScore(t: Title, ctx: RuleContext): number {
+  const v = t.voteCount;
+  const bayes =
+    (v / (v + PRIOR_VOTES)) * (t.rating ?? PRIOR_RATING) +
+    (PRIOR_VOTES / (v + PRIOR_VOTES)) * PRIOR_RATING;
+  const quality = bayes - 6;
+  const match = ctx.taste ? tasteMatch(t, ctx.taste, ctx) : 0;
+  const trending = t.trendingRank !== null ? 0.4 : 0;
+  const recent = t.year !== null && t.year >= ctx.currentYear - 1 ? 0.3 : 0;
+  const unavailable = !isPlayable(t) && !ctx.kenyaIds?.has(t.id) ? 0.4 : 0;
+  return quality + match + trending + recent - unavailable;
+}
+
+function compare(a: Title, b: Title, sort: RowRule["sort"], ctx: RuleContext): number {
   switch (sort) {
+    case "captivation":
+      return captivationScore(b, ctx) - captivationScore(a, ctx);
     case "popularity":
       return b.popularity - a.popularity;
     case "rating":
@@ -116,8 +175,11 @@ export function resolveRule(
   ctx: RuleContext,
   limit: number = rule.limit,
 ): Title[] {
-  return titles
-    .filter((t) => matchesRule(t, rule, ctx))
-    .sort((a, b) => compare(a, b, rule.sort))
-    .slice(0, limit);
+  const matched = titles.filter((t) => matchesRule(t, rule, ctx));
+  if (rule.sort === "captivation") {
+    // Score once per title (not per comparison).
+    const score = new Map(matched.map((t) => [t.id, captivationScore(t, ctx)]));
+    return matched.sort((a, b) => (score.get(b.id) ?? 0) - (score.get(a.id) ?? 0)).slice(0, limit);
+  }
+  return matched.sort((a, b) => compare(a, b, rule.sort, ctx)).slice(0, limit);
 }

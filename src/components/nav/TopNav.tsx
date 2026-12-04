@@ -8,7 +8,13 @@ import { ProfileAvatar } from "@/components/profile/ProfileAvatar";
 import { Logo } from "@/components/ui/Logo";
 import { isActive, NAV_LINKS } from "@/config/nav";
 import { PROFILE_META, PROFILE_ORDER } from "@/config/profile-meta";
-import { setFreeOnly, syncPrefCookies, useFreeOnly } from "@/lib/prefs-store";
+import {
+  setAlwaysSensitive,
+  setFreeOnly,
+  syncPrefCookies,
+  useAlwaysSensitive,
+  useFreeOnly,
+} from "@/lib/prefs-store";
 import { setActiveProfile, useActiveProfile } from "@/lib/profile-store";
 
 const SOLID_AFTER_PX = 80;
@@ -157,6 +163,7 @@ function ProfileMenu() {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const freeOnly = useFreeOnly(profile);
+  const alwaysSensitive = useAlwaysSensitive(profile);
 
   useEffect(() => {
     if (!open) return;
@@ -198,7 +205,7 @@ function ProfileMenu() {
           <ul
             role="menu"
             aria-label="Profiles"
-            className="w-56 rounded-md border border-line bg-elevated py-2 text-sm shadow-2xl shadow-black/60"
+            className="w-64 rounded-md border border-line bg-elevated py-2 text-sm shadow-2xl shadow-black/60"
           >
             {others.map((id) => (
               <li key={id} role="none">
@@ -221,33 +228,24 @@ function ProfileMenu() {
             <li role="none" className="my-2 border-t border-line" />
             <li role="none">
               {/* NEXT_STEPS 5.2: every page and row shows only titles that play here. */}
-              <button
-                type="button"
-                role="menuitemcheckbox"
-                aria-checked={freeOnly}
-                onClick={() => {
+              <MenuSwitch
+                on={freeOnly}
+                label="Free only"
+                hint="Show only titles that play here"
+                onToggle={() => {
                   setFreeOnly(profile, !freeOnly);
                   router.refresh();
                 }}
-                className="flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-fg hover:bg-hover"
-              >
-                <span>
-                  Free only
-                  <span className="block text-xs text-muted">Show only titles that play here</span>
-                </span>
-                <span
-                  aria-hidden
-                  className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${
-                    freeOnly ? "bg-accent" : "bg-hover ring-1 ring-line"
-                  }`}
-                >
-                  <span
-                    className={`absolute top-0.5 size-4 rounded-full transition-all ${
-                      freeOnly ? "left-[18px] bg-on-accent" : "left-0.5 bg-muted"
-                    }`}
-                  />
-                </span>
-              </button>
+              />
+            </li>
+            <li role="none">
+              {/* NEXT_STEPS 6.2: sensitive titles are blurred until tapped, unless this is on. */}
+              <MenuSwitch
+                on={alwaysSensitive}
+                label="Always show sensitive content"
+                hint="Don't blur explicit titles"
+                onToggle={() => setAlwaysSensitive(profile, !alwaysSensitive)}
+              />
             </li>
             <li role="none">
               <Link
@@ -263,5 +261,44 @@ function ProfileMenu() {
         </div>
       )}
     </div>
+  );
+}
+/** On/off row in the profile menu. */
+function MenuSwitch({
+  on,
+  label,
+  hint,
+  onToggle,
+}: {
+  on: boolean;
+  label: string;
+  hint: string;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="menuitemcheckbox"
+      aria-checked={on}
+      onClick={onToggle}
+      className="flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-fg hover:bg-hover"
+    >
+      <span>
+        {label}
+        <span className="block text-xs text-muted">{hint}</span>
+      </span>
+      <span
+        aria-hidden
+        className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${
+          on ? "bg-accent" : "bg-hover ring-1 ring-line"
+        }`}
+      >
+        <span
+          className={`absolute top-0.5 size-4 rounded-full transition-all ${
+            on ? "left-[18px] bg-on-accent" : "left-0.5 bg-muted"
+          }`}
+        />
+      </span>
+    </button>
   );
 }

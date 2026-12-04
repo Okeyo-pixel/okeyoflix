@@ -108,3 +108,11 @@ Sports content (deferred), accounts/sync (Phase 11), classic TV grouping fixes (
 - **Mute/unmute button:** bottom-right of the hero, beside an age/rating chip, like Netflix (currently top-left, overlapping the logo).
 - **Hero choice:** prefer FREE and HD titles (per 5.2); a catalog-only title may appear at most 1 in 4 loads.
 - **Hover preview card:** add the missing **+ My List** and **thumbs-up** buttons. Primary action = **Play** (lime) for free titles, **Where to watch** for paid ones.
+
+## 8. Recommender homes, availability, feedback, sensitive content (NEXT_STEPS §6.2, §7)
+
+- **Maurice and RGee homes:** taste rows only (Top Picks for <Name>, taste rows, "Because you liked <seed>", Critically Acclaimed / Hidden Gems / New & Trending in Your Genres, Binge-Worthy Series, Continue Watching, My List). Titles come from any service, ranked by captivation score, and meet the quality bar. Hero = a top taste match. Explore and /free keep the free-first behaviour.
+- **Availability on every card and the hero:** lime "Free", or up to 3 Kenya service logos (20 px on cards, 28 px on the hero, rounded), or a muted "Not streaming in Kenya" chip ("Not in Kenya" below 768 px on cards).
+- **Card art:** posters fill 2:3 frames; rows where most art is 16:9 use wide cards; non-poster art in a 2:3 frame is shown whole on a black matte with the title over a bottom gradient. Every card has a placeholder underneath (gradient, film icon, title) so no frame is ever empty.
+- **Feedback (hover preview; title page in Phase 5):** + My List, thumbs up, thumbs down, "Not for me" (eye-slash). "Not for me" removes the card at once and the title never returns for that profile.
+- **Sensitive content:** image blurred (blur-2xl) under a black/65 cover, eye-slash icon, "Sensitive content — tap to reveal", title kept at the bottom. First tap reveals (session only); hover never opens a preview while covered; never the hero or a row's first card; Play asks "This title contains sensitive content. Continue?". Profile menu switch: "Always show sensitive content" (off by default).

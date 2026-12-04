@@ -1,16 +1,23 @@
-"use client";
+﻿"use client";
 
 import { useSyncExternalStore } from "react";
-import { FREE_ONLY_COOKIE, RECENT_HEROES_COOKIE } from "@/config/profile-meta";
+import { FREE_ONLY_COOKIE, HIDDEN_COOKIE, RECENT_HEROES_COOKIE } from "@/config/profile-meta";
 import type { ProfileId } from "./types";
 
 /**
  * Per-profile preferences in localStorage (source of truth), shared across tabs:
  *   - free-only toggle (NEXT_STEPS 5.2), mirrored into a cookie so the server can filter
  *   - recent hero picks (5.3), mirrored into a cookie so the server avoids repeats
- *   - My List and thumbs-up ids (hover preview buttons; pages come in Phase 8)
+ *   - My List, thumbs-up / thumbs-down and "Not for me" (hidden) ids (NEXT_STEPS §7.4): stored
+ *     now, read by the taste engine in Phase 8. Hidden ids are mirrored into a cookie so the
+ *     server never picks them again for this profile.
+ *   - "Always show sensitive content" (§6.2), off by default
  */
-type ListName = "my-list" | "liked" | "recent-heroes";
+export type FeedbackList = "my-list" | "liked" | "disliked" | "hidden";
+type ListName = FeedbackList | "recent-heroes";
+
+/** Newest hidden ids kept in the cookie (the full list stays in localStorage). */
+const HIDDEN_COOKIE_MAX = 120;
 
 const key = (profile: ProfileId, name: string) => `okeyoflix:${name}:${profile}`;
 const listeners = new Set<() => void>();
@@ -99,9 +106,11 @@ export function setFreeOnly(profile: ProfileId, on: boolean): void {
 export function syncPrefCookies(profile: ProfileId): boolean {
   const free = readFreeOnly(profile) ? "1" : null;
   const recent = readList(key(profile, "recent-heroes")).join(".") || null;
-  const changed = readCookie(FREE_ONLY_COOKIE) !== free;
+  const hidden = readList(key(profile, "hidden")).slice(0, HIDDEN_COOKIE_MAX).join("|") || null;
+  const changed = readCookie(FREE_ONLY_COOKIE) !== free || readCookie(HIDDEN_COOKIE) !== hidden;
   setCookie(FREE_ONLY_COOKIE, free);
   setCookie(RECENT_HEROES_COOKIE, recent);
+  setCookie(HIDDEN_COOKIE, hidden);
   return changed;
 }
 
@@ -115,10 +124,63 @@ export function useList(profile: ProfileId | null | undefined, name: ListName): 
   );
 }
 
-export function toggleInList(profile: ProfileId, name: "my-list" | "liked", id: string): void {
+export function toggleInList(profile: ProfileId, name: FeedbackList, id: string): void {
   const list = readList(key(profile, name));
-  const next = list.includes(id) ? list.filter((x) => x !== id) : [id, ...list];
-  setRaw(key(profile, name), JSON.stringify(next));
+  const adding = !list.includes(id);
+  setRaw(key(profile, name), JSON.stringify(adding ? [id, ...list] : list.filter((x) => x !== id)));
+  // Thumbs up and thumbs down exclude each other.
+  const other = name === "liked" ? "disliked" : name === "disliked" ? "liked" : null;
+  if (adding && other) {
+    const o = readList(key(profile, other));
+    if (o.includes(id)) setRaw(key(profile, other), JSON.stringify(o.filter((x) => x !== id)));
+  }
+  if (name === "hidden") syncPrefCookies(profile);
+}
+
+// ------------------------------------------------------------------ sensitive content
+
+export function useAlwaysSensitive(profile: ProfileId | null | undefined): boolean {
+  return useSyncExternalStore(
+    subscribe,
+    () => (profile ? getRaw(key(profile, "always-sensitive")) === "1" : false),
+    () => false,
+  );
+}
+
+export function setAlwaysSensitive(profile: ProfileId, on: boolean): void {
+  setRaw(key(profile, "always-sensitive"), on ? "1" : "0");
+}
+
+/** Titles revealed in this browser session only (sessionStorage, cleared with the tab). */
+const REVEALED = "okeyoflix:revealed";
+const revealedMemory = new Set<string>();
+
+function readRevealed(): string {
+  try {
+    return window.sessionStorage.getItem(REVEALED) ?? "";
+  } catch {
+    return [...revealedMemory].join("\n");
+  }
+}
+
+export function useRevealed(id: string): boolean {
+  return useSyncExternalStore(
+    subscribe,
+    () => readRevealed().split("\n").includes(id),
+    () => false,
+  );
+}
+
+export function reveal(id: string): void {
+  revealedMemory.add(id);
+  try {
+    const all = new Set(readRevealed().split("\n").filter(Boolean));
+    all.add(id);
+    window.sessionStorage.setItem(REVEALED, [...all].join("\n"));
+  } catch {
+    /* memory keeps it */
+  }
+  listeners.forEach((l) => l());
 }
 
 /** Remember a hero pick (last 3) so the next loads show something else. */

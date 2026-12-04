@@ -1,4 +1,4 @@
-// Server-only helpers for home and section pages.
+﻿// Server-only helpers for home and section pages.
 import fs from "node:fs";
 import path from "node:path";
 import type { HeroTitle } from "@/components/hero/Hero";
@@ -27,6 +27,7 @@ export function toHero(t: Title, providers: ProvidersByTitle = {}): HeroTitle {
     length: lengthLabel(card),
     playable: card.playable,
     providerName: card.providerName,
+    providers: card.providers,
     trailerYouTubeId: t.trailerYouTubeId ?? null,
   };
 }

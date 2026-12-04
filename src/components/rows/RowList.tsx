@@ -1,5 +1,6 @@
-import { PosterCard } from "@/components/cards/PosterCard";
+﻿import { PosterCard } from "@/components/cards/PosterCard";
 import { Top10Card } from "@/components/cards/Top10Card";
+import { isLandscapeRow } from "@/lib/card";
 import { getCardsByIds } from "@/lib/catalog";
 import type { FeedRow } from "@/lib/feed";
 import { scopeToParam } from "@/lib/home";
@@ -37,10 +38,12 @@ export function RowList({ scope, feed }: { scope: string; feed: FeedRow[] }) {
             />
           );
         }
+        const cards = getCardsByIds(r.ids);
+        const wide = isLandscapeRow(cards);
         return (
           <Row key={r.info.id} title={r.info.label} seeAllHref={seeAll(r.info.id)}>
-            {getCardsByIds(r.ids).map((c, j) => (
-              <PosterCard key={c.id} card={c} priority={i === 0 && j < 6} />
+            {cards.map((c, j) => (
+              <PosterCard key={c.id} card={c} wide={wide} priority={i === 0 && j < 6} />
             ))}
           </Row>
         );

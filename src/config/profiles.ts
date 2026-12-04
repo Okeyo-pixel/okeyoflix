@@ -1,6 +1,6 @@
 ﻿import { INGEST_CONFIG } from "./ingest.ts";
 import { PROFILE_META } from "./profile-meta.ts";
-import type { Profile, ProfileId, Row, RowRule } from "../lib/types.ts";
+import type { Profile, ProfileId, Row, RowRule, Taste } from "../lib/types.ts";
 
 const LIMIT = INGEST_CONFIG.targetPerRow;
 
@@ -11,15 +11,6 @@ function rule(r: Partial<RowRule> & Pick<RowRule, "sort">): RowRule {
 
 function ruleRow(id: string, label: string, profile: Row["profile"], r: RowRule): Row {
   return { id, label, profile, source: { type: "rule", rule: r } };
-}
-
-/** Taste rows (Maurice, RGee): English / Kenya-available / free only (NEXT_STEPS 5.4). */
-function local(rows: Row[]): Row[] {
-  return rows.map((r) =>
-    r.source.type === "rule"
-      ? { ...r, source: { ...r.source, rule: { ...r.source.rule, localOnly: true } } }
-      : r,
-  );
 }
 
 /** Teen / coming-of-age TMDB keywords (a title needs at least one). */
@@ -43,248 +34,352 @@ const TEEN_KEYWORDS = [
 const NOT_FANTASY = ["Fantasy", "Science Fiction", "Sci-Fi & Fantasy"];
 
 // ---------------------------------------------------------------------------
-// Maurice
+// Recommender profiles: Maurice and RGee (NEXT_STEPS §7)
+// Their homes suggest the most captivating titles in their tastes on ANY service, ranked by
+// captivationScore (src/lib/rules.ts). No generic rows, no free-first rule.
 // ---------------------------------------------------------------------------
 
-const MAURICE_ROWS: Row[] = local([
-  // Free rows lead every home (NEXT_STEPS 5.2); paid taste rows follow.
-  ruleRow(
-    "free-thrillers-mysteries",
-    "Free Thrillers & Mysteries",
-    "maurice",
-    rule({
-      playable: true,
-      genres: ["Thriller", "Mystery", "Crime"],
-      genreMode: "any",
-      excludeGenres: ["Animation", "Family", "Comedy"],
-      sort: "popularity",
-    }),
-  ),
-  ruleRow(
-    "free-documentaries",
-    "Free Documentaries",
-    "maurice",
-    rule({ playable: true, genres: ["Documentary"], sort: "popularity" }),
-  ),
-  ruleRow(
-    "psychological-thrillers",
-    "Psychological Thrillers",
-    "maurice",
-    rule({
-      sort: "popularity",
-      any: [
-        {
-          kind: "movie",
-          genres: ["Thriller", "Mystery"],
-          genreMode: "all",
-          sort: "popularity",
-          limit: LIMIT,
-        },
-        {
-          kind: "series",
-          genres: ["Mystery", "Crime"],
-          genreMode: "all",
-          sort: "popularity",
-          limit: LIMIT,
-        },
-        { keywords: ["psychological thriller"], sort: "popularity", limit: LIMIT },
-        {
-          similarToSeeds: ["Gone Girl", "Shutter Island", "Prisoners", "Mindhunter", "You"],
-          sort: "popularity",
-          limit: LIMIT,
-        },
-      ],
-    }),
-  ),
-  ruleRow(
-    "epic-fantasy",
-    "Epic Fantasy & Political Drama",
-    "maurice",
-    rule({
-      sort: "popularity",
-      any: [
-        {
-          kind: "series",
-          genres: ["Sci-Fi & Fantasy", "Drama"],
-          genreMode: "all",
-          sort: "popularity",
-          limit: LIMIT,
-        },
-        { kind: "series", genres: ["War & Politics"], sort: "popularity", limit: LIMIT },
-        {
-          kind: "series",
-          keywords: ["medieval", "political intrigue", "kingdom"],
-          sort: "popularity",
-          limit: LIMIT,
-        },
-        {
-          similarToSeeds: [
-            "Game of Thrones",
-            "House of the Dragon",
-            "The Witcher",
-            "Vikings",
-            "The Last Kingdom",
-          ],
-          sort: "popularity",
-          limit: LIMIT,
-        },
-      ],
-    }),
-  ),
-  ruleRow(
-    "mind-bending-mysteries",
-    "Mind-Bending Mysteries",
-    "maurice",
-    rule({
-      sort: "popularity",
-      any: [
-        {
-          kind: "series",
-          genres: ["Mystery", "Sci-Fi & Fantasy"],
-          genreMode: "all",
-          sort: "popularity",
-          limit: LIMIT,
-        },
-        {
-          keywords: ["time travel", "time loop", "parallel world"],
-          sort: "popularity",
-          limit: LIMIT,
-        },
-        {
-          similarToSeeds: ["Dark", "1899", "Severance", "Stranger Things", "Westworld"],
-          sort: "popularity",
-          limit: LIMIT,
-        },
-      ],
-    }),
-  ),
-  // Same id as the shared documentaries row, so the home page shows it once.
-  ruleRow(
-    "documentaries",
-    "Documentaries",
-    "maurice",
-    rule({ genres: ["Documentary"], sort: "popularity" }),
-  ),
-]);
+/** Quality bar for taste rows (tunable): rating and minimum votes per kind. */
+const QUALITY = { minRating: 7.0, movieVotes: 300, seriesVotes: 200 };
+/** Hidden gems may have fewer votes, but not a lower rating. */
+const GEM_QUALITY = { minRating: 7.0, movieVotes: 40, seriesVotes: 25, maxVotes: 1500 };
+const ACCLAIMED = { minRating: 8.0, movieVotes: 1000, seriesVotes: 500 };
+const NEW_QUALITY = { minRating: 7.0, movieVotes: 40, seriesVotes: 25 };
 
-// ---------------------------------------------------------------------------
-// RGee
-// ---------------------------------------------------------------------------
+/** Medical, police and crime procedurals: never in Soapy Dramas (§6.3). */
+const PROCEDURAL_KEYWORDS = [
+  "hospital",
+  "doctor",
+  "medical drama",
+  "surgeon",
+  "nurse",
+  "emergency room",
+  "paramedic",
+  "police",
+  "police procedural",
+  "police officer",
+  "detective",
+  "fbi",
+  "crime investigation",
+  "murder investigation",
+  "forensic",
+  "procedural",
+  "lawyer",
+  "courtroom",
+];
 
-const RGEE_ROWS: Row[] = local([
-  ruleRow(
-    "free-romance-drama",
-    "Free Romance & Drama",
-    "rgee",
-    rule({
-      playable: true,
-      genres: ["Romance", "Drama"],
-      genreMode: "any",
-      // Love stories and family drama, not war epics or crime.
-      excludeGenres: [
-        ...NOT_FANTASY,
-        "Documentary",
-        "Horror",
-        "War",
-        "History",
-        "Western",
-        "Action",
-        "Crime",
-        "Thriller",
-      ],
-      sort: "popularity",
-    }),
-  ),
-  ruleRow(
-    "free-teen",
-    "Free Teen & Coming-of-Age",
-    "rgee",
-    rule({ playable: true, keywords: TEEN_KEYWORDS, sort: "popularity" }),
-  ),
-  ruleRow(
-    "soapy-dramas",
-    "Soapy Dramas",
-    "rgee",
-    rule({
-      sort: "popularity",
-      // Soaps, romance and family drama only: no fantasy/sci-fi, crime, action or cartoons.
-      excludeGenres: [
-        ...NOT_FANTASY,
-        "Crime",
-        "Action & Adventure",
-        "War & Politics",
-        "Animation",
-        "Kids",
-      ],
-      any: [
-        { kind: "series", genres: ["Soap"], sort: "popularity", limit: LIMIT },
-        {
-          kind: "series",
-          keywords: [
-            "soap opera",
-            "melodrama",
-            "melodramatic",
-            "family drama",
-            "love triangle",
-            "adultery",
-            "romance",
-          ],
-          sort: "popularity",
-          limit: LIMIT,
-        },
-        {
-          kind: "movie",
-          genres: ["Drama", "Romance"],
-          genreMode: "all",
-          sort: "popularity",
-          limit: LIMIT,
-        },
-        {
-          similarToSeeds: [
-            "Grey's Anatomy",
-            "Gossip Girl",
-            "Bridgerton",
-            "Riverdale",
-            "Virgin River",
-          ],
-          sort: "popularity",
-          limit: LIMIT,
-        },
-      ],
-    }),
-  ),
-  ruleRow(
-    "teen-movies-series",
-    "Teen Movies & Series",
-    "rgee",
-    rule({
-      sort: "popularity",
-      // Every title must carry a teen keyword (keeps out ER, Lost, Hawaii Five-0...).
-      keywords: TEEN_KEYWORDS,
-      excludeGenres: ["Crime", "Horror", "Animation", "Kids"],
-      any: [
-        {
-          genres: ["Romance", "Comedy", "Drama", "Family"],
-          genreMode: "any",
-          sort: "popularity",
-          limit: LIMIT,
-        },
-        {
-          similarToSeeds: [
-            "To All the Boys I've Loved Before",
-            "The Kissing Booth",
-            "Mean Girls",
-            "Never Have I Ever",
-            "Outer Banks",
-          ],
-          sort: "popularity",
-          limit: LIMIT,
-        },
-      ],
-    }),
-  ),
-]);
+interface RecommenderSpec {
+  id: "maurice" | "rgee";
+  name: string;
+  taste: Taste;
+  /** The profile's own taste rows (rules without quality bar / sort: added here). */
+  tasteRows: { id: string; label: string; rule: Partial<RowRule> }[];
+  /** Seeds that get a "Because you liked <seed>" row. */
+  becauseSeeds: string[];
+}
 
+function recommenderRows(spec: RecommenderSpec): Row[] {
+  const p = spec.id;
+  const genres = Object.keys(spec.taste.genres);
+  const taste = (r: Partial<RowRule>, quality = QUALITY): RowRule =>
+    rule({ ...r, qualityBar: quality, localOnly: true, sort: "captivation" });
+  // "Your genres" rows: any taste genre, but the title must match the taste strongly enough.
+  const anyGenre = { genres, genreMode: "any" as const, minTasteMatch: 0.8 };
+  return [
+    ruleRow(
+      "top-picks",
+      `Top Picks for ${spec.name}`,
+      p,
+      taste({
+        any: spec.tasteRows.map((r) => ({ ...r.rule, sort: "popularity" as const, limit: LIMIT })),
+      }),
+    ),
+    ...spec.tasteRows.map((r) => ruleRow(r.id, r.label, p, taste(r.rule))),
+    ...spec.becauseSeeds.map((seed) =>
+      ruleRow(
+        `because-${seed.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+        `Because you liked ${seed}`,
+        p,
+        taste({ similarToSeeds: [seed] }, { minRating: 6.8, movieVotes: 100, seriesVotes: 60 }),
+      ),
+    ),
+    ruleRow(
+      "acclaimed-yours",
+      "Critically Acclaimed in Your Genres",
+      p,
+      taste(anyGenre, ACCLAIMED),
+    ),
+    ruleRow("gems-yours", "Hidden Gems in Your Genres", p, taste(anyGenre, GEM_QUALITY)),
+    ruleRow(
+      "new-trending-yours",
+      "New & Trending in Your Genres",
+      p,
+      taste(
+        {
+          ...anyGenre,
+          any: [
+            { trending: true, sort: "popularity", limit: LIMIT },
+            { minYear: "current", sort: "popularity", limit: LIMIT },
+          ],
+        },
+        NEW_QUALITY,
+      ),
+    ),
+    ruleRow(
+      "binge-worthy-yours",
+      "Binge-Worthy Series",
+      p,
+      taste(
+        { ...anyGenre, kind: "series", lengthBucket: ["few", "long-running"] },
+        { minRating: 7.5, movieVotes: 0, seriesVotes: 300 },
+      ),
+    ),
+  ];
+}
+
+const MAURICE: RecommenderSpec = {
+  id: "maurice",
+  name: "Maurice",
+  taste: {
+    genres: {
+      Thriller: 0.6,
+      Mystery: 0.6,
+      Crime: 0.4,
+      "Sci-Fi & Fantasy": 0.5,
+      "Science Fiction": 0.4,
+      Fantasy: 0.4,
+      "War & Politics": 0.4,
+      History: 0.3,
+      Drama: 0.25,
+      Documentary: 0.3,
+    },
+    keywords: {
+      "psychological thriller": 0.7,
+      "serial killer": 0.4,
+      "twist ending": 0.4,
+      conspiracy: 0.4,
+      "time travel": 0.6,
+      "time loop": 0.6,
+      "parallel world": 0.5,
+      dystopia: 0.3,
+      medieval: 0.4,
+      "political intrigue": 0.6,
+      kingdom: 0.3,
+      "mind bending": 0.5,
+    },
+    seeds: [
+      "Gone Girl",
+      "Shutter Island",
+      "Prisoners",
+      "Mindhunter",
+      "You",
+      "Game of Thrones",
+      "House of the Dragon",
+      "The Witcher",
+      "Vikings",
+      "The Last Kingdom",
+      "Dark",
+      "1899",
+      "Severance",
+      "Stranger Things",
+      "Westworld",
+    ],
+  },
+  tasteRows: [
+    {
+      id: "psychological-thrillers",
+      label: "Psychological Thrillers",
+      rule: {
+        any: [
+          { kind: "movie", genres: ["Thriller", "Mystery"], sort: "popularity", limit: LIMIT },
+          { kind: "series", genres: ["Mystery", "Crime"], sort: "popularity", limit: LIMIT },
+          { keywords: ["psychological thriller"], sort: "popularity", limit: LIMIT },
+          {
+            similarToSeeds: ["Gone Girl", "Shutter Island", "Prisoners", "Mindhunter", "You"],
+            sort: "popularity",
+            limit: LIMIT,
+          },
+        ],
+      },
+    },
+    {
+      id: "epic-fantasy",
+      label: "Epic Fantasy & Political Drama",
+      rule: {
+        any: [
+          {
+            kind: "series",
+            genres: ["Sci-Fi & Fantasy", "Drama"],
+            sort: "popularity",
+            limit: LIMIT,
+          },
+          { kind: "series", genres: ["War & Politics"], sort: "popularity", limit: LIMIT },
+          {
+            keywords: ["medieval", "political intrigue", "kingdom"],
+            sort: "popularity",
+            limit: LIMIT,
+          },
+          {
+            similarToSeeds: [
+              "Game of Thrones",
+              "House of the Dragon",
+              "The Witcher",
+              "Vikings",
+              "The Last Kingdom",
+            ],
+            sort: "popularity",
+            limit: LIMIT,
+          },
+        ],
+      },
+    },
+    {
+      id: "mind-bending-mysteries",
+      label: "Mind-Bending Mysteries",
+      rule: {
+        any: [
+          {
+            kind: "series",
+            genres: ["Mystery", "Sci-Fi & Fantasy"],
+            sort: "popularity",
+            limit: LIMIT,
+          },
+          {
+            keywords: ["time travel", "time loop", "parallel world"],
+            sort: "popularity",
+            limit: LIMIT,
+          },
+          {
+            similarToSeeds: ["Dark", "1899", "Severance", "Stranger Things", "Westworld"],
+            sort: "popularity",
+            limit: LIMIT,
+          },
+        ],
+      },
+    },
+    { id: "documentaries", label: "Documentaries", rule: { genres: ["Documentary"] } },
+  ],
+  becauseSeeds: ["Game of Thrones", "Dark", "Gone Girl"],
+};
+
+const RGEE: RecommenderSpec = {
+  id: "rgee",
+  name: "RGee",
+  taste: {
+    genres: { Soap: 0.7, Romance: 0.6, Drama: 0.45, Comedy: 0.3, Family: 0.25 },
+    keywords: {
+      "soap opera": 0.6,
+      melodrama: 0.4,
+      "family drama": 0.5,
+      "love triangle": 0.5,
+      romance: 0.4,
+      "teen drama": 0.6,
+      "teen romance": 0.6,
+      teenager: 0.5,
+      "high school": 0.5,
+      "coming of age": 0.5,
+      friendship: 0.2,
+    },
+    seeds: [
+      "Grey's Anatomy",
+      "Gossip Girl",
+      "Bridgerton",
+      "Riverdale",
+      "Virgin River",
+      "To All the Boys I've Loved Before",
+      "The Kissing Booth",
+      "Mean Girls",
+      "Never Have I Ever",
+      "Outer Banks",
+    ],
+  },
+  tasteRows: [
+    {
+      id: "soapy-dramas",
+      label: "Soapy Dramas",
+      rule: {
+        // Soaps, romance and family drama only: no fantasy/sci-fi, crime, action, cartoons,
+        // and never medical / police / crime procedurals (§6.3), whatever TMDB recommends.
+        excludeGenres: [
+          ...NOT_FANTASY,
+          "Crime",
+          "Action & Adventure",
+          "War & Politics",
+          "Animation",
+          "Kids",
+        ],
+        excludeKeywords: PROCEDURAL_KEYWORDS,
+        // Manual overrides (names or ids) for anything the rules miss.
+        excludeTitles: [
+          "ER",
+          "Holby City",
+          "Casualty",
+          "Chicago Med",
+          "The Good Doctor",
+          "Doctors",
+        ],
+        any: [
+          { kind: "series", genres: ["Soap"], sort: "popularity", limit: LIMIT },
+          {
+            kind: "series",
+            keywords: [
+              "soap opera",
+              "melodrama",
+              "melodramatic",
+              "family drama",
+              "love triangle",
+              "adultery",
+              "romance",
+            ],
+            sort: "popularity",
+            limit: LIMIT,
+          },
+          { kind: "movie", genres: ["Drama", "Romance"], sort: "popularity", limit: LIMIT },
+          {
+            similarToSeeds: [
+              "Grey's Anatomy",
+              "Gossip Girl",
+              "Bridgerton",
+              "Riverdale",
+              "Virgin River",
+            ],
+            sort: "popularity",
+            limit: LIMIT,
+          },
+        ],
+      },
+    },
+    {
+      id: "teen-movies-series",
+      label: "Teen Movies & Series",
+      rule: {
+        // Every title must carry a teen keyword (keeps out ER, Lost, Hawaii Five-0...).
+        keywords: TEEN_KEYWORDS,
+        excludeGenres: ["Crime", "Horror", "Animation", "Kids"],
+        any: [
+          {
+            genres: ["Romance", "Comedy", "Drama", "Family"],
+            genreMode: "any",
+            sort: "popularity",
+            limit: LIMIT,
+          },
+          {
+            similarToSeeds: [
+              "To All the Boys I've Loved Before",
+              "The Kissing Booth",
+              "Mean Girls",
+              "Never Have I Ever",
+              "Outer Banks",
+            ],
+            sort: "popularity",
+            limit: LIMIT,
+          },
+        ],
+      },
+    },
+  ],
+  becauseSeeds: ["Bridgerton", "Gossip Girl", "To All the Boys I've Loved Before"],
+};
 // ---------------------------------------------------------------------------
 // Explore: every TMDB genre, plus mixed rows
 // ---------------------------------------------------------------------------
@@ -436,8 +531,8 @@ const EXPLORE_MIXED_ROWS: Row[] = [
 // ---------------------------------------------------------------------------
 
 export const PROFILES: Record<ProfileId, Profile> = {
-  maurice: { ...PROFILE_META.maurice, rows: MAURICE_ROWS },
-  rgee: { ...PROFILE_META.rgee, rows: RGEE_ROWS },
+  maurice: { ...PROFILE_META.maurice, rows: recommenderRows(MAURICE), taste: MAURICE.taste },
+  rgee: { ...PROFILE_META.rgee, rows: recommenderRows(RGEE), taste: RGEE.taste },
   explore: {
     ...PROFILE_META.explore,
     rows: [...EXPLORE_MIXED_ROWS, ...EXPLORE_MOVIE_ROWS, ...EXPLORE_TV_ROWS],

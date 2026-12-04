@@ -98,8 +98,12 @@ export async function SectionPage({
 
   const scope = `page:${pageId}`;
   const rows = renderableRows(scope);
-  const hero = pickHero(scope, { freeOnly, recent: prefs.recentHeroes });
-  const feed = buildFeed(scope, rows, { freeOnly });
+  const hero = pickHero(scope, {
+    freeOnly,
+    recent: prefs.recentHeroes,
+    hidden: prefs.hidden,
+  });
+  const feed = buildFeed(scope, rows, { freeOnly, hidden: prefs.hidden });
   return (
     <div className="pb-8">
       {/* Header sits over the top of the hero (like Netflix), in flow so it can't collide. */}

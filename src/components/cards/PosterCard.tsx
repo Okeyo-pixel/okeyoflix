@@ -1,12 +1,13 @@
 ﻿"use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { FreeBadge, LiveBadge, ProviderBadge, QualityBadge } from "@/components/ui/Badge";
+import { Availability, LiveBadge, QualityBadge } from "@/components/ui/Badge";
 import type { CardTitle } from "@/lib/card";
-import { BLUR_DATA_URL } from "@/lib/images";
+import { reveal, useAlwaysSensitive, useList, useRevealed } from "@/lib/prefs-store";
+import { useActiveProfile } from "@/lib/profile-store";
+import { CardArt } from "./CardArt";
 import { CardPreview } from "./CardPreview";
 
 const HOVER_DELAY_MS = 400;
@@ -53,6 +54,12 @@ export function PosterCard({
   const timer = useRef<number | null>(null);
   const [placement, setPlacement] = useState<Placement | null>(null);
   const [entered, setEntered] = useState(false);
+  const profile = useActiveProfile();
+  const hidden = useList(profile, "hidden").includes(card.id);
+  const revealed = useRevealed(card.id);
+  const alwaysSensitive = useAlwaysSensitive(profile);
+  // Sensitive titles stay blurred until tapped (this session) or the profile opts in (§6.2).
+  const concealed = card.sensitive && !revealed && !alwaysSensitive;
 
   const close = useCallback(() => {
     if (timer.current) window.clearTimeout(timer.current);
@@ -97,6 +104,8 @@ export function PosterCard({
   const onEnter = () => {
     // Only on devices with a real hover pointer (no previews on touch).
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    // Hover never reveals a sensitive title.
+    if (concealed) return;
     timer.current = window.setTimeout(open, HOVER_DELAY_MS);
   };
   const onLeave = (e: React.MouseEvent) => {
@@ -133,8 +142,8 @@ export function PosterCard({
     );
   }
 
-  const image = wide ? (card.backdropUrl ?? card.posterUrl) : (card.posterUrl ?? card.backdropUrl);
-  const coverIsBackdrop = !wide && !card.posterUrl;
+  // "Not for me": never shown again to this profile (§7.4).
+  if (hidden) return null;
 
   return (
     <>
@@ -146,6 +155,12 @@ export function PosterCard({
         onMouseEnter={onEnter}
         onMouseLeave={onLeave}
         onFocus={close}
+        onClick={(e) => {
+          if (!concealed) return;
+          // First tap reveals (this session only); the next one opens the title.
+          e.preventDefault();
+          reveal(card.id);
+        }}
         className={`group/card relative block shrink-0 snap-start overflow-hidden rounded-md bg-elevated transition-[filter] duration-200 hover:brightness-110 ${
           wide
             ? fluid
@@ -156,35 +171,22 @@ export function PosterCard({
               : "aspect-[2/3] w-[calc((100vw-2*var(--pad))/var(--n)-0.5rem)]"
         } ${forceState === "focus" ? "outline-2 outline-offset-2 outline-accent" : ""}`}
       >
-        {image ? (
-          <Image
-            src={image}
-            alt=""
-            fill
-            sizes={
-              wide
-                ? "(min-width: 768px) 30vw, 70vw"
-                : "(min-width: 1280px) 16vw, (min-width: 768px) 22vw, 32vw"
-            }
-            placeholder="blur"
-            blurDataURL={BLUR_DATA_URL}
-            priority={priority}
-            className="object-cover"
-          />
-        ) : null}
-        {(coverIsBackdrop || !image) && (
-          // No poster: show the title over the thumbnail, Netflix-style.
-          <span className="absolute inset-0 flex items-end bg-gradient-to-t from-black/85 via-black/30 to-transparent p-2 text-sm leading-tight font-bold text-fg">
-            {card.title}
-          </span>
-        )}
+        <CardArt
+          card={card}
+          wide={wide}
+          concealed={concealed}
+          priority={priority}
+          sizes={
+            wide
+              ? "(min-width: 768px) 30vw, 70vw"
+              : "(min-width: 1280px) 16vw, (min-width: 768px) 22vw, 32vw"
+          }
+        />
         <span className="absolute top-1.5 right-1.5 left-1.5 flex min-w-0 gap-1">
           {live ? (
             <LiveBadge />
-          ) : card.playable ? (
-            <FreeBadge />
           ) : (
-            card.providerName && <ProviderBadge name={card.providerName} />
+            <Availability playable={card.playable} providers={card.providers} />
           )}
         </span>
         {card.playable && card.quality && !live && (

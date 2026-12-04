@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { PosterCard } from "@/components/cards/PosterCard";
 import { RowSkeleton } from "@/components/ui/Skeleton";
-import type { CardTitle } from "@/lib/card";
+import { isLandscapeRow, type CardTitle } from "@/lib/card";
 import { Row } from "./Row";
 
 /**
@@ -56,10 +56,11 @@ export function LazyRow({
     );
   }
   if (cards.length === 0) return null;
+  const wide = isLandscapeRow(cards);
   return (
     <Row title={title} seeAllHref={seeAllHref}>
       {cards.map((c) => (
-        <PosterCard key={c.id} card={c} />
+        <PosterCard key={c.id} card={c} wide={wide} />
       ))}
     </Row>
   );

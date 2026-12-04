@@ -3,6 +3,7 @@ import { Hero } from "@/components/hero/Hero";
 import { HomeGate, ProfileSync } from "@/components/profile/HomeGate";
 import { RowList } from "@/components/rows/RowList";
 import { RowSkeleton } from "@/components/ui/Skeleton";
+import { PROFILES } from "@/config/profiles";
 import { buildFeed, pickHero, readPrefs, type Prefs } from "@/lib/feed";
 import { renderableRows } from "@/lib/home";
 
@@ -30,11 +31,18 @@ async function Home() {
 function ProfileHome({ prefs }: { prefs: Prefs }) {
   const profile = prefs.profile!;
   const rows = renderableRows(profile);
-  const hero = pickHero(profile, { freeOnly: prefs.freeOnly, recent: prefs.recentHeroes });
+  const hero = pickHero(profile, {
+    freeOnly: prefs.freeOnly,
+    recent: prefs.recentHeroes,
+    hidden: prefs.hidden,
+    // Maurice and RGee are recommenders: best taste match on any service (NEXT_STEPS §7.2).
+    freeFirst: !PROFILES[profile].taste,
+  });
   const trending = rows.find((r) => r.id === "trending");
   const feed = buildFeed(profile, rows, {
     freeOnly: prefs.freeOnly,
-    // Top 10 sits after the profile's two free rows and stays in TMDB trending order.
+    hidden: prefs.hidden,
+    // Top 10 (Explore only: recommender homes have no trending row) stays in trending order.
     top10: trending
       ? { label: "Top 10 This Week", fromRowId: trending.id, position: 2 }
       : undefined,

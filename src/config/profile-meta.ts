@@ -28,3 +28,5 @@ export const PROFILE_COOKIE = "okeyoflix-profile";
 export const FREE_ONLY_COOKIE = "okeyoflix-free-only";
 /** Last few hero title ids shown to the active profile (so the hero doesn't repeat). */
 export const RECENT_HEROES_COOKIE = "okeyoflix-recent-heroes";
+/** The active profile's "Not for me" ids (newest first, "|"-separated): never picked again. */
+export const HIDDEN_COOKIE = "okeyoflix-hidden";

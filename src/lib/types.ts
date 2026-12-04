@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Core data model (revision 2, approved with changes after Phase 1 review).
  * Shared by ingestion scripts (scripts/), data access (src/lib) and the UI.
  * Changing these after Phase 1 requires Maurice's approval.
@@ -149,6 +149,12 @@ export interface Title {
   sources: PlaybackSource[];
   /** Computed: `sources[0]`. */
   primarySource: PlaybackSource;
+  /**
+   * Explicit / exploitation content (detection rules: isSensitive in src/lib/rules.ts).
+   * Shown blurred until revealed; never the hero or a row's first card. Set at export.
+   * (Added 2026-12-05 at Maurice's request, NEXT_STEPS §6.2.)
+   */
+  isSensitive?: boolean;
 }
 
 export type WatchProviderKind = "flatrate" | "rent" | "buy" | "free" | "ads";
@@ -168,7 +174,9 @@ export type ProvidersByTitle = Record<string, WatchProvider[]>;
 // Rows (rule-based)
 // ---------------------------------------------------------------------------
 
-export type RowSort = "popularity" | "rating" | "newest" | "oldest" | "title" | "trending";
+/** "captivation" = recommender score for a profile's taste (src/lib/rules.ts captivationScore). */
+export type RowSort =
+  "popularity" | "rating" | "newest" | "oldest" | "title" | "trending" | "captivation";
 
 /**
  * Filters evaluated against the catalog. All specified fields must match (AND).
@@ -183,6 +191,26 @@ export interface RowRule {
   genreMode?: "all" | "any";
   /** Excludes titles with any of these genres. */
   excludeGenres?: string[];
+  /** Excludes titles with any of these keywords (e.g. procedurals out of Soapy Dramas). */
+  excludeKeywords?: string[];
+  /**
+   * Recommender rows: minimum taste match (tasteMatch in src/lib/rules.ts, 0–3), so a
+   * single broad genre like Drama isn't enough to count as "your genres".
+   */
+  minTasteMatch?: number;
+  /** Manual overrides: title names (case-insensitive) or ids never shown in this row. */
+  excludeTitles?: string[];
+  /**
+   * Recommender quality bar (NEXT_STEPS §7.2): rating ≥ minRating with enough votes,
+   * counted separately for movies and series.
+   */
+  qualityBar?: {
+    minRating: number;
+    movieVotes: number;
+    seriesVotes: number;
+    /** Hidden gems: at most this many votes (well rated but not widely seen). */
+    maxVotes?: number;
+  };
   /** Matches if the title has at least one of these keywords. */
   keywords?: string[];
   /**
@@ -252,6 +280,18 @@ export interface Profile {
   accent: string;
   /** Ordered: taste/genre rows first. Shared rows are appended by the home page. */
   rows: Row[];
+  /**
+   * Recommender profiles (Maurice, RGee: NEXT_STEPS §7): taste weights used by the
+   * "captivation" sort. Such profiles get no generic shared rows and no free-first hero.
+   */
+  taste?: Taste;
+}
+
+/** A profile's tastes: genre and keyword weights (0–1) and seed title names. */
+export interface Taste {
+  genres: Record<string, number>;
+  keywords: Record<string, number>;
+  seeds: string[];
 }
 
 // ---------------------------------------------------------------------------

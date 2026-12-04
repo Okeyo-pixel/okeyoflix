@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { ExternalIcon, InfoIcon, PlayIcon } from "@/components/icons";
-import { FreeBadge, MetaBadge, ProviderBadge, QualityBadge } from "@/components/ui/Badge";
+import { Availability, MetaBadge, QualityBadge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
 import { recordHero } from "@/lib/prefs-store";
 import { useActiveProfile } from "@/lib/profile-store";
@@ -21,6 +21,8 @@ export interface HeroTitle {
   length: string | null;
   playable: boolean;
   providerName: string | null;
+  /** Kenya services (logos) for catalog-only titles. */
+  providers: { name: string; logoUrl: string | null }[];
   trailerYouTubeId: string | null;
 }
 
@@ -189,11 +191,7 @@ export function Hero({
             {title.title}
           </Heading>
           <div className="flex flex-wrap items-center gap-2 text-sm text-fg">
-            {title.playable ? (
-              <FreeBadge />
-            ) : (
-              title.providerName && <ProviderBadge name={title.providerName} />
-            )}
+            <Availability playable={title.playable} providers={title.providers} size="lg" />
             {title.quality && <QualityBadge quality={title.quality} />}
             {title.year && <MetaBadge>{title.year}</MetaBadge>}
             {title.rating !== null && (

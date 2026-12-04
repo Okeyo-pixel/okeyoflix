@@ -2,34 +2,27 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { CircleButton, circleClass } from "@/components/ui/Button";
-import { FreeBadge, ProviderBadge, QualityBadge } from "@/components/ui/Badge";
-import {
-  CheckIcon,
-  ChevronDownIcon,
-  ExternalIcon,
-  PlayIcon,
-  PlusIcon,
-  ThumbUpIcon,
-} from "@/components/icons";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { circleClass } from "@/components/ui/Button";
+import { Availability, QualityBadge } from "@/components/ui/Badge";
+import { ChevronDownIcon, ExternalIcon, PlayIcon } from "@/components/icons";
 import type { CardTitle } from "@/lib/card";
 import { lengthLabel } from "@/lib/card";
 import { BLUR_DATA_URL } from "@/lib/images";
-import { toggleInList, useList } from "@/lib/prefs-store";
-import { useActiveProfile } from "@/lib/profile-store";
+import { FeedbackButtons } from "./FeedbackButtons";
 
 /**
  * The enlarged hover panel (docs/ui-spec.md §3 Rows): backdrop, Play / Where to watch,
- * + My List, thumbs-up, expand, and meta. My List / thumbs-up are saved per profile in
- * localStorage (their pages and the suggestions that use them come in Phase 8). Match %
- * arrives with suggestions (Phase 8).
+ * My List, thumbs up / down, Not for me (saved per profile; NEXT_STEPS §7.4), expand, and
+ * meta with Kenya availability. Match % arrives with suggestions (Phase 8).
  */
 export function CardPreview({ card, className = "" }: { card: CardTitle; className?: string }) {
-  const profile = useActiveProfile();
-  const inList = useList(profile, "my-list").includes(card.id);
-  const liked = useList(profile, "liked").includes(card.id);
   const image = card.backdropUrl ?? card.posterUrl;
   const length = lengthLabel(card);
+  const router = useRouter();
+  // Sensitive titles ask before playing (NEXT_STEPS §6.2).
+  const [confirming, setConfirming] = useState(false);
   return (
     <div
       className={`overflow-hidden rounded-md bg-elevated shadow-2xl shadow-black/60 ring-1 ring-line ${className}`}
@@ -55,7 +48,29 @@ export function CardPreview({ card, className = "" }: { card: CardTitle; classNa
         </span>
       </Link>
       <div className="space-y-2.5 p-3">
-        <div className="flex items-center gap-2">
+        {confirming && (
+          <div role="alertdialog" aria-label="Sensitive content" className="space-y-2 text-sm">
+            <p className="text-fg">This title contains sensitive content. Continue?</p>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                autoFocus
+                onClick={() => router.push(`/watch/${card.slug}`)}
+                className="rounded bg-accent px-3 py-1.5 font-semibold text-on-accent"
+              >
+                Continue
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirming(false)}
+                className="rounded border border-line px-3 py-1.5 text-fg"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
+        <div className="flex items-center gap-1.5">
           {card.playable ? (
             <Link
               href={`/watch/${card.slug}`}
@@ -75,22 +90,7 @@ export function CardPreview({ card, className = "" }: { card: CardTitle; classNa
               <ExternalIcon />
             </Link>
           )}
-          {profile && (
-            <>
-              <CircleButton
-                label={inList ? "Remove from My List" : "Add to My List"}
-                onClick={() => toggleInList(profile, "my-list", card.id)}
-              >
-                {inList ? <CheckIcon /> : <PlusIcon />}
-              </CircleButton>
-              <CircleButton
-                label={liked ? "Remove thumbs-up" : "I like this"}
-                onClick={() => toggleInList(profile, "liked", card.id)}
-              >
-                <ThumbUpIcon fill={liked ? "currentColor" : "none"} />
-              </CircleButton>
-            </>
-          )}
+          <FeedbackButtons id={card.id} title={card.title} />
           <Link
             href={`/title/${card.slug}`}
             aria-label={`More info about ${card.title}`}
@@ -101,11 +101,7 @@ export function CardPreview({ card, className = "" }: { card: CardTitle; classNa
           </Link>
         </div>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
-          {card.playable ? (
-            <FreeBadge />
-          ) : (
-            card.providerName && <ProviderBadge name={card.providerName} />
-          )}
+          <Availability playable={card.playable} providers={card.providers} />
           {length && <span className="text-fg">{length}</span>}
           {card.year && <span>{card.year}</span>}
           {card.quality && <QualityBadge quality={card.quality} />}
