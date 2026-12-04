@@ -23,5 +23,7 @@ export default function imageLoader({ src, width }: { src: string; width: number
   if (!m) return src;
   const ladder = LADDERS[m[1]] ?? [Number(m[1].slice(1)) || 500];
   const size = ladder.find((w) => w >= width) ?? ladder[ladder.length - 1];
-  return src.replace(TMDB, `https://image.tmdb.org/t/p/w${size}/`);
+  // The "#w" fragment never reaches the server (same cached file); it marks the URL as
+  // width-aware so next/image's dev check doesn't warn when the size equals the stored one.
+  return `${src.replace(TMDB, `https://image.tmdb.org/t/p/w${size}/`)}#w${width}`;
 }

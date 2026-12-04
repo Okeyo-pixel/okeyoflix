@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { ExternalIcon, InfoIcon, PlayIcon } from "@/components/icons";
 import { FreeBadge, MetaBadge, ProviderBadge, QualityBadge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
@@ -41,10 +41,13 @@ function yt(frame: HTMLIFrameElement | null, func: "playVideo" | "pauseVideo" | 
 export function Hero({
   title,
   headingLevel = 1,
+  top,
 }: {
   title: HeroTitle;
   /** 2 when the page already has its own h1 (section pages). */
   headingLevel?: 1 | 2;
+  /** Section header (title, genre dropdown, chips) shown in flow at the top of the hero. */
+  top?: ReactNode;
 }) {
   const Heading = headingLevel === 1 ? "h1" : "h2";
   const root = useRef<HTMLElement>(null);
@@ -91,7 +94,9 @@ export function Hero({
     <section
       ref={root}
       aria-label={`Featured: ${title.title}`}
-      className="relative h-[72svh] min-h-[420px] w-full overflow-hidden md:h-[56.25vw] md:max-h-[88svh]"
+      // min-height, not height: if the text + header need more room (short tablet heroes,
+      // long titles) the hero grows instead of letting them overlap the nav or the rows.
+      className="relative flex min-h-[max(420px,72svh)] w-full flex-col overflow-hidden md:min-h-[min(56.25vw,88svh)]"
     >
       <Image
         src={title.backdropUrl}
@@ -119,8 +124,12 @@ export function Hero({
       <div className="absolute inset-0 bg-gradient-to-r from-bg/90 via-bg/35 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-bg via-bg/70 to-transparent" />
 
-      <div className="absolute inset-x-0 bottom-[14%] px-4 md:bottom-[22%] md:px-12">
-        <div className="max-w-[min(42rem,90vw)] space-y-3 md:space-y-4">
+      {/* In flow: clears the fixed nav at the top and the overlapping first row at the bottom
+          (pages pull rows up by -mt-16 / -mt-[9vw]). */}
+      <div className="relative z-10 flex flex-1 flex-col pt-20 pb-24 md:pt-24 md:pb-[calc(9vw+3rem)]">
+        {top}
+        <div className="min-h-6 flex-1" />
+        <div className="max-w-[min(42rem,90vw)] space-y-3 px-4 md:space-y-4 md:px-12">
           <Heading className="text-[40px] leading-[1.05] font-bold text-fg drop-shadow-lg md:text-[56px]">
             {title.title}
           </Heading>
@@ -168,7 +177,7 @@ export function Hero({
           onClick={toggleMute}
           aria-label={muted ? "Unmute trailer" : "Mute trailer"}
           aria-pressed={!muted}
-          className="absolute right-4 bottom-[14%] grid size-10 place-items-center rounded-full border-2 border-fg/70 bg-bg/40 text-fg hover:border-fg md:right-12 md:bottom-[22%] md:size-11"
+          className="absolute right-4 bottom-24 z-10 grid size-10 place-items-center rounded-full border-2 border-fg/70 bg-bg/40 text-fg hover:border-fg md:right-12 md:bottom-[calc(9vw+3rem)] md:size-11"
         >
           {muted ? <SpeakerOffIcon /> : <SpeakerIcon />}
         </button>

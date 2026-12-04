@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -56,7 +56,7 @@ export function TopNav() {
           })}
         </ul>
         {/* Mobile/tablet: section chips (Home, Live TV, My List live in the bottom tab bar) */}
-        <ul className="no-scrollbar flex min-w-0 items-center gap-2 overflow-x-auto text-xs md:text-sm lg:hidden">
+        <ul className="no-scrollbar flex min-w-0 items-center gap-1.5 overflow-x-auto text-xs sm:gap-2 md:text-sm lg:hidden">
           {NAV_LINKS.filter((l) =>
             ["/series", "/movies", "/documentaries", "/sports"].includes(l.href),
           ).map((l) => {
@@ -66,11 +66,19 @@ export function TopNav() {
                 <Link
                   href={l.href}
                   aria-current={active ? "page" : undefined}
-                  className={`block rounded-full border px-3 py-1 ${
+                  className={`block rounded-full border px-2.5 py-1 sm:px-3 ${
                     active ? "border-accent text-accent" : "border-line text-fg"
                   }`}
                 >
-                  {l.label}
+                  {/* "Docs" on phones so all chips fit beside the logo at 375px. */}
+                  {l.href === "/documentaries" ? (
+                    <>
+                      <span className="sm:hidden">Docs</span>
+                      <span className="hidden sm:inline">{l.label}</span>
+                    </>
+                  ) : (
+                    l.label
+                  )}
                 </Link>
               </li>
             );

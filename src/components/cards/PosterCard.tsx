@@ -180,7 +180,7 @@ export function PosterCard({
             {card.title}
           </span>
         )}
-        <span className="absolute top-1.5 left-1.5 flex gap-1">
+        <span className="absolute top-1.5 right-1.5 left-1.5 flex min-w-0 gap-1">
           {live ? (
             <LiveBadge />
           ) : card.playable ? (

@@ -11,9 +11,9 @@ export function renderableRows(scope: string): RowInfo[] {
   return getRows(scope).filter((r) => r.type === "rule");
 }
 
+/** Days since 1970 (UTC). performance.* because Date is disallowed while prerendering. */
 function dayIndex(): number {
-  const now = new Date();
-  return Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86_400_000);
+  return Math.floor((performance.timeOrigin + performance.now()) / 86_400_000);
 }
 
 /**

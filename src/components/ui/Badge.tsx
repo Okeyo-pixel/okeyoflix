@@ -1,4 +1,4 @@
-import type { QualityLabel } from "@/lib/types";
+﻿import type { QualityLabel } from "@/lib/types";
 
 const BASE =
   "inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] leading-none font-bold";
@@ -10,7 +10,15 @@ export function FreeBadge() {
 
 /** Catalog-only: the service it streams on in Kenya (e.g. "Netflix"). */
 export function ProviderBadge({ name }: { name: string }) {
-  return <span className={`${BASE} border border-line bg-elevated text-fg`}>{name}</span>;
+  return (
+    <span
+      title={name}
+      // Block-level truncation (not BASE's inline-flex) so long names end in "…".
+      className="block max-w-full min-w-0 truncate rounded border border-line bg-elevated px-1.5 py-0.5 text-[11px] leading-none font-bold text-fg"
+    >
+      {name}
+    </span>
+  );
 }
 
 /** Outlined quality chip (HD / SD). */

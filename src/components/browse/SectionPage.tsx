@@ -65,9 +65,12 @@ export async function SectionPage({
   const hero = pickHero(scope, rows, loadProviders());
   return (
     <div className="pb-8">
-      {/* Header floats over the hero, like Netflix's section pages. */}
-      <div className="absolute inset-x-0 top-16 z-20 md:top-20">{header(true)}</div>
-      {hero ? <Hero title={hero} headingLevel={2} /> : <div className="h-56" />}
+      {/* Header sits over the top of the hero (like Netflix), in flow so it can't collide. */}
+      {hero ? (
+        <Hero title={hero} headingLevel={2} top={header(true)} />
+      ) : (
+        <div className="pt-20 pb-8 md:pt-28">{header(true)}</div>
+      )}
       <div className={hero ? "-mt-16 md:-mt-[9vw]" : ""}>
         <RowList scope={scope} rows={rows} />
       </div>

@@ -51,7 +51,25 @@ db.exec(`
   );
   -- Heavy columns live apart so filters/counts only scan the small rows above.
   CREATE TABLE title_blobs (id TEXT PRIMARY KEY, card TEXT NOT NULL, data BLOB NOT NULL);
-  CREATE TABLE genres (kind TEXT NOT NULL, is_doc INTEGER, genre TEXT NOT NULL, n INTEGER NOT NULL);
+  -- Genre dropdowns. kind '*' = any kind; doc -1 = any, 1 = documentaries only, 0 = none.
+  CREATE TABLE genres (
+    kind TEXT NOT NULL, doc INTEGER NOT NULL, genre TEXT NOT NULL, n INTEGER NOT NULL,
+    PRIMARY KEY (kind, doc, genre)
+  ) WITHOUT ROWID;
+  -- Facet index for filtered grids (NEXT_STEPS.md §2: no full-table scans). One entry per
+  -- (title, facet it matches): 'all', 'g:<genre>', 'free', 'paid', 'hd', 'doc',
+  -- 'd:<decade>', 'l:<length>'. A query walks ONE facet's range in popularity order and
+  -- checks the other filters on the denormalised columns, so it reads only matching titles.
+  CREATE TABLE facets (
+    facet TEXT NOT NULL, kind TEXT NOT NULL, popularity REAL NOT NULL, id TEXT NOT NULL,
+    playable INTEGER NOT NULL, is_doc INTEGER NOT NULL, quality TEXT, decade TEXT,
+    length_bucket TEXT, genres TEXT NOT NULL,
+    PRIMARY KEY (facet, kind, popularity DESC, id)
+  ) WITHOUT ROWID;
+  -- Pre-counted facet sizes: single-filter totals need no row reads at all.
+  CREATE TABLE facet_counts (
+    facet TEXT NOT NULL, kind TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (facet, kind)
+  ) WITHOUT ROWID;
   -- scope = profile id ("maurice") or page id ("page:movies")
   CREATE TABLE rows (
     scope TEXT NOT NULL, pos INTEGER NOT NULL, id TEXT NOT NULL, label TEXT NOT NULL,
@@ -101,15 +119,50 @@ db.transaction((list: Title[]) => {
   }
 })(titles);
 
+// ---------------------------------------------------------------- facets (filtered grids)
+const insFacet = db.prepare("INSERT INTO facets VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+const facetCounts = new Map<string, number>();
+db.transaction(() => {
+  for (const t of titles) {
+    const playable = t.primarySource.type === "external" ? 0 : 1;
+    const keys = [
+      "all",
+      playable ? "free" : "paid",
+      ...t.genres.map((g) => `g:${g}`),
+      ...(t.qualityLabel === "HD" ? ["hd"] : []),
+      ...(t.isDocumentary ? ["doc"] : []),
+      ...(t.decade ? [`d:${t.decade}`] : []),
+      ...(t.lengthBucket ? [`l:${t.lengthBucket}`] : []),
+    ];
+    for (const k of keys) {
+      insFacet.run(
+        k,
+        t.kind,
+        t.popularity,
+        t.id,
+        playable,
+        t.isDocumentary ? 1 : 0,
+        t.qualityLabel,
+        t.decade,
+        t.lengthBucket,
+        `|${t.genres.join("|")}|`,
+      );
+      facetCounts.set(`${k}\t${t.kind}`, (facetCounts.get(`${k}\t${t.kind}`) ?? 0) + 1);
+    }
+  }
+  const insCount = db.prepare("INSERT INTO facet_counts VALUES (?, ?, ?)");
+  for (const [key, n] of facetCounts) insCount.run(...key.split("\t"), n);
+})();
+
 // ---------------------------------------------------------------- genre lists (for dropdowns)
 const insGenre = db.prepare("INSERT INTO genres VALUES (?, ?, ?, ?)");
 db.transaction(() => {
   for (const kind of ["movie", "series", "*"]) {
-    for (const doc of [null, 1, 0]) {
+    for (const doc of [-1, 1, 0]) {
       const counts = new Map<string, number>();
       for (const t of titles) {
         if (kind !== "*" && t.kind !== kind) continue;
-        if (doc !== null && (t.isDocumentary ? 1 : 0) !== doc) continue;
+        if (doc !== -1 && (t.isDocumentary ? 1 : 0) !== doc) continue;
         for (const g of t.genres) counts.set(g, (counts.get(g) ?? 0) + 1);
       }
       for (const [g, n] of counts) if (n >= 10) insGenre.run(kind, doc, g, n);
@@ -173,10 +226,9 @@ db.transaction(() => {
 })();
 
 db.exec(`
-  CREATE INDEX titles_pop ON titles(popularity DESC);
-  CREATE INDEX titles_kind ON titles(kind, playable, popularity DESC);
-  CREATE INDEX titles_doc ON titles(is_doc, playable, popularity DESC);
-  CREATE INDEX titles_year ON titles(year);
+  -- Filtered grids use the facets table; title search moves to FTS5 in Phase 7.
+  CREATE INDEX rows_order ON rows(scope, pos);
+  ANALYZE;
 `);
 db.prepare(
   "INSERT INTO meta VALUES ('exportedAt', ?), ('count', ?), ('rowDisplay', ?), ('seeAllCap', ?)",

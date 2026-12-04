@@ -26,6 +26,9 @@ The full step-by-step plan is in `BUILD_PLAN.md`. Progress is tracked in `PROGRE
 4. **Never skip a checklist item silently.** If something can't be done, say so and why, and log it in `PROGRESS.md` under "Open issues".
 5. **Ask before:** adding any paid service, adding a new dependency that isn't in the plan, changing the data model after Phase 1, or deleting files.
 6. **Keep secrets out of git.** All keys go in `.env.local`; keep `.env.example` updated with placeholder names only.
+7. **All UI work must follow `docs/ui-spec.md`.**
+8. **Re-read `NEXT_STEPS.md` at the start of each phase** (Maurice's standing instructions). Every catalog query must use an index (no full-table scans on page load); `src/lib/catalog.ts` flags scans in development.
+9. **Don't start a dev server** — Maurice runs `npm run dev` on port 3000. For checks, use a production build on another port (e.g. `next start -p 3007`) and stop it afterwards.
 
 ## Legal content rules (hard rules)
 
