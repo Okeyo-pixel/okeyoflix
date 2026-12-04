@@ -2,9 +2,21 @@
 
 ## Current phase
 
-Phase 4 — Home page rows: built (2026-12-04), plus NEXT_STEPS.md §5, §6 and §7 (2026-12-05). Now on NEXT_STEPS §8 (infinite rows, language/kind fix). Phase 5 not started.
+Phase 4 — Home page rows: built (2026-12-04), plus NEXT_STEPS.md §5, §6 and §7 (2026-12-05). §8 (endless rows, language/kind fix) done; now on §9.4 Part A (Live TV / sports channel verification, no UI). Phase 5 not started.
 
 ## Completed
+
+### NEXT_STEPS.md §8 — endless rows, language/kind fix (2026-12-05)
+
+- **Audience (§8.2):** `Profile.audience` in `src/config/profiles.ts` (default: English, plus other languages only when the title streams in Kenya or plays free; excluded kinds: anime, K-drama, kids' animation). `fitsAudience` in `src/lib/rules.ts` applies it to every Maurice/RGee row, main and endless. Tokyo Revengers, Kamisama Kiss, Given, Horimiya, GOAT, Death Note, Crash Landing on You etc. no longer appear. `Taste.avoidGenres` keeps unwanted genres out of their endless rows (RGee: horror, crime, war, westerns, documentaries; Maurice: kids, family, reality, soap, talk).
+- **Endless rows (§8.1):** the export (`scripts/lib/extra-rows.ts`) generates up to 500 extra rows per scope into `extra_rows` (+ items in `row_items` as `x:<id>`). Current counts: Maurice 500, RGee 237, Explore 500, Free 229, Series 429, Movies 500, Documentaries 176.
+  - Maurice/RGee: sub-genre themes (16 each, e.g. "Twisty Time-Travel Stories", "Royal Courts & Power Struggles", "Slow-Burn Romance", "High-School Drama"), "Because you liked <title>" for strong matches, story-keyword rows, decade-within-genre ("90s Thrillers"), "Starring <actor>", kind × genre, genre pairs, decade × kind × genre. All pass the §7.2 quality bar, the audience and a taste match.
+  - Explore/pages: genre × decade, Highly Rated, keyword rows, language rows (Explore only gets non-English rows), kind × genre, Hidden Gems, topics, Free <genre>.
+  - Generators are interleaved so the feed keeps changing character.
+- **Runtime:** `/api/rows` returns the next 5 rows (primary-key reads; a random start offset per page load and fresh sampling = fresh on refresh). `EndlessRows` loads a batch ~1.5 screens before the bottom with skeleton rows, drops titles already on the page and "Not for me" ones (20 cards per endless row), and ends with "You've reached the end — explore more" (Switch to Explore / Free to watch). `LazyRow` now virtualises: rows more than ~2,500px away collapse to an empty block of the same height (images unmount).
+- **Free page:** the endless feed replaces the bottom grid; "Browse everything free" opens the full filterable grid (`/free?all=1`).
+- **Verification (localhost:3000, headless Chrome long-scroll script):** Maurice, RGee, Explore at 1440 and 375, `/free`, `/documentaries`: 35–37 batches each, average batch 55–160 ms after warm-up (no slowdown; later batches faster), max ~650 ms on the dev server, 0 duplicate titles, 0 console errors, live `<img>` count capped at ~370–700. No Next issue badge on any home. Lint, typecheck, build pass.
+- Files: `scripts/lib/extra-rows.ts` (new), `scripts/export-catalog.ts`, `src/app/api/rows/route.ts` (new), `src/components/rows/{EndlessRows (new),LazyRow}.tsx`, `src/components/browse/SectionPage.tsx`, `src/app/page.tsx`, `src/lib/{catalog,feed,rules,types}.ts`, `src/config/profiles.ts`.
 
 ### NEXT_STEPS.md §6 and §7 — sensitive content, recommender profiles (2026-12-05)
 

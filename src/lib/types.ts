@@ -285,11 +285,37 @@ export interface Profile {
    * "captivation" sort. Such profiles get no generic shared rows and no free-first hero.
    */
   taste?: Taste;
+  /** Recommender profiles: languages and kinds of title allowed in every row (§8.2). */
+  audience?: Audience;
+  /** Recommender profiles: sub-genre rows for the endless feed (§8.1). */
+  themes?: Theme[];
+}
+
+/** A sub-genre row: titles with any of the keywords (and, if given, any of the genres). */
+export interface Theme {
+  label: string;
+  keywords: string[];
+  genres?: string[];
+  kind?: TitleKind;
+}
+
+/** Kinds of title a profile can opt out of (Explore shows everything). */
+export type ExcludableKind = "anime" | "k-drama" | "kids-animation";
+
+/** Which titles may appear in a recommender profile's rows (NEXT_STEPS §8.2). */
+export interface Audience {
+  /** Original languages allowed (ISO 639-1, e.g. "en"). */
+  languages: string[];
+  /** Also allow other languages when the title streams in Kenya (or plays free here). */
+  allowKenyaAvailable: boolean;
+  excludeKinds: ExcludableKind[];
 }
 
 /** A profile's tastes: genre and keyword weights (0–1) and seed title names. */
 export interface Taste {
   genres: Record<string, number>;
+  /** Genres this person doesn't want in their feed (endless rows skip any title with one). */
+  avoidGenres?: string[];
   keywords: Record<string, number>;
   seeds: string[];
 }

@@ -116,3 +116,10 @@ Sports content (deferred), accounts/sync (Phase 11), classic TV grouping fixes (
 - **Card art:** posters fill 2:3 frames; rows where most art is 16:9 use wide cards; non-poster art in a 2:3 frame is shown whole on a black matte with the title over a bottom gradient. Every card has a placeholder underneath (gradient, film icon, title) so no frame is ever empty.
 - **Feedback (hover preview; title page in Phase 5):** + My List, thumbs up, thumbs down, "Not for me" (eye-slash). "Not for me" removes the card at once and the title never returns for that profile.
 - **Sensitive content:** image blurred (blur-2xl) under a black/65 cover, eye-slash icon, "Sensitive content — tap to reveal", title kept at the bottom. First tap reveals (session only); hover never opens a preview while covered; never the hero or a row's first card; Play asks "This title contains sensitive content. Continue?". Profile menu switch: "Always show sensitive content" (off by default).
+
+## 9. Endless feed (NEXT_STEPS §8)
+
+- Homes and the Free / Series / Movies / Documentaries pages never run out: after the top rows, batches of ~5 rows load ~1.5 screens before the bottom, with two skeleton rows while loading. Endless rows hold 20 cards; no title repeats on the page.
+- Rows far off-screen collapse to empty blocks of the same height (images unmount).
+- True end: a panel "You've reached the end — explore more" with "Switch to Explore" (lime) and "Free to watch"; the footer follows.
+- Free page: "Browse everything free (full grid with filters)" button under the top rows.

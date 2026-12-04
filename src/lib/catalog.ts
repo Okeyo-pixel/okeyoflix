@@ -473,3 +473,31 @@ export function catalogCount(): number {
   );
   return Number(row?.value ?? 0);
 }
+
+// ------------------------------------------------------------------ endless feed (§8.1)
+
+export interface ExtraRowInfo {
+  id: string;
+  label: string;
+}
+
+/** Number of endless-feed rows for a scope (pre-counted in meta). */
+export function extraRowCount(scope: string): number {
+  const row = run<{ value: string } | undefined>(
+    `extra count ${scope}`,
+    "SELECT value FROM meta WHERE key = ?",
+    [`extra:${scope}`],
+    "get",
+  );
+  return Number(row?.value ?? 0);
+}
+
+/** Endless-feed rows `pos` in [from, from + n): a primary-key range read. */
+export function getExtraRows(scope: string, from: number, n: number): ExtraRowInfo[] {
+  return run<ExtraRowInfo[]>(
+    `extra rows ${scope} ${from}+${n}`,
+    "SELECT id, label FROM extra_rows WHERE scope = ? AND pos >= ? AND pos < ? ORDER BY pos",
+    [scope, from, from + n],
+    "all",
+  );
+}

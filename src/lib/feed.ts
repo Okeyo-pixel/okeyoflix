@@ -60,7 +60,7 @@ function sample(pool: PoolItem[], n: number, used: Set<string>): string[] {
   return samplePool(pool, n, used).map((p) => p.id);
 }
 
-function samplePool(pool: PoolItem[], n: number, used: Set<string>): PoolItem[] {
+export function samplePool(pool: PoolItem[], n: number, used: Set<string>): PoolItem[] {
   const picked = pool
     .map((p, i) => ({ p, i, key: Math.random() ** (1 / Math.max(p.w, 1e-6)) }))
     .filter(({ p }) => !used.has(p.id))

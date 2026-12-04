@@ -1,6 +1,7 @@
 ﻿import { Suspense } from "react";
 import { Hero } from "@/components/hero/Hero";
 import { HomeGate, ProfileSync } from "@/components/profile/HomeGate";
+import { EndlessRows } from "@/components/rows/EndlessRows";
 import { RowList } from "@/components/rows/RowList";
 import { RowSkeleton } from "@/components/ui/Skeleton";
 import { PROFILES } from "@/config/profiles";
@@ -52,6 +53,10 @@ function ProfileHome({ prefs }: { prefs: Prefs }) {
       {hero ? <Hero title={hero} /> : <div className="h-24" />}
       <div className={hero ? "-mt-16 md:-mt-[9vw]" : ""}>
         <RowList scope={profile} feed={feed} />
+        {/* Endless feed (NEXT_STEPS §8.1): more rows as you scroll, no repeats on the page. */}
+        <div className="mt-6 md:mt-8">
+          <EndlessRows scope={profile} shown={feed.flatMap((r) => r.ids)} />
+        </div>
       </div>
     </div>
   );

@@ -1,4 +1,6 @@
 ﻿import { Hero } from "@/components/hero/Hero";
+import Link from "next/link";
+import { EndlessRows } from "@/components/rows/EndlessRows";
 import { RowList } from "@/components/rows/RowList";
 import { PAGES, type PageId } from "@/config/pages";
 import { browseCards, genresFor } from "@/lib/catalog";
@@ -24,7 +26,10 @@ export async function SectionPage({
 }) {
   const spec = PAGES[pageId];
   const path = `/${pageId}`;
-  const filters = parseFilters(await searchParams);
+  const sp = await searchParams;
+  const filters = parseFilters(sp);
+  // Free page: "?all=1" opens the full free grid (the page itself is an endless row feed).
+  const showAll = spec.playable === true && sp.all === "1";
   const prefs = await readPrefs();
   // The Free page is always free-only; elsewhere the profile's "Free only" toggle decides.
   const freeOnly = spec.playable === true || prefs.freeOnly;
@@ -78,7 +83,7 @@ export async function SectionPage({
     );
   };
 
-  if (hasFilters(filters)) {
+  if (hasFilters(filters) || showAll) {
     return (
       <div className="space-y-6 pt-20 md:pt-28">
         {header(false)}
@@ -114,15 +119,21 @@ export async function SectionPage({
       )}
       <div className={hero ? "-mt-16 md:-mt-[9vw]" : ""}>
         <RowList scope={scope} feed={feed} />
+        {infinite && (
+          <p className="px-4 pt-6 md:px-12">
+            <Link
+              href="/free?all=1"
+              className="inline-flex rounded-md border border-line px-4 py-2 text-sm font-semibold text-fg hover:bg-hover"
+            >
+              Browse everything free (full grid with filters)
+            </Link>
+          </p>
+        )}
+        {/* Endless feed (NEXT_STEPS §8.1). */}
+        <div className="mt-6 md:mt-8">
+          <EndlessRows scope={scope} shown={feed.flatMap((r) => r.ids)} />
+        </div>
       </div>
-      {infinite && (
-        <section aria-labelledby="all-free" className="space-y-4 px-4 pt-10 md:px-12">
-          <h2 id="all-free" className="text-lg font-semibold text-fg md:text-xl">
-            Everything free to watch
-          </h2>
-          {infiniteGrid()}
-        </section>
-      )}
     </div>
   );
 }

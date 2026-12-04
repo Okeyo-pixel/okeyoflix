@@ -6,6 +6,7 @@
 > - Sections 1–6: ✅ applied. Do not redo them; just keep them in effect.
 > - Section 7: **in progress.** Finish it without stopping.
 > - Section 8: **next.** Start it right after Section 7.
+> - Section 9: **after Section 8**, do ONLY step 9.4 Part A (research and draft lists for approval). The build (Part B) happens after Phase 6.
 > - Phase 5 must not start until Maurice says "continue".
 
 **Standing actions:**
@@ -182,7 +183,7 @@ Sports content (deferred), accounts/sync (Phase 11), classic TV grouping and Arc
 
 ---
 
-## 8. Infinite scrolling rows + language fix — START AFTER SECTION 7
+## 8. Infinite scrolling rows + language fix — ✅ Done (commit PENDING)
 
 ### 8.1 Endless rows (all profiles, and on the Free, Series, Movies and Documentaries pages)
 - As the user scrolls down, keep loading NEW rows so the page never runs out, like a feed.
@@ -210,4 +211,60 @@ Sports content (deferred), accounts/sync (Phase 11), classic TV grouping and Arc
 - No anime or kids animation in Maurice's or RGee's rows.
 - Playwright check on localhost:3000 at 1440 and 375 px, including a long-scroll test.
 
-**Report back** briefly after Section 8 (summary table, acceptance results, visual-check line, URLs to open), then wait. Do not start Phase 5.
+**Report back** briefly after Section 8 (summary table, acceptance results, visual-check line, URLs to open), then do Section 9.4 Part A. Do not start Phase 5.
+
+---
+
+## 9. Live TV by region + Sports (football, basketball, combat, rugby) — PART A AFTER SECTION 8
+
+Legal rule (unchanged): only official broadcaster or rights-holder streams and channels. No IPTV aggregator lists, no re-upload channels, no unofficial match streams.
+
+### 9.1 Live TV — regions and candidate channels
+Organise Live TV into these regional rows (plus a "Kenya" row first for all profiles). The candidates below must each be **verified** as the broadcaster's own official channel and currently live. Drop any that aren't, and suggest replacements.
+
+| Region | Candidates to verify |
+|---|---|
+| Kenya | Citizen TV, NTV Kenya, KTN News, K24, KBC Channel 1, TV47 |
+| Africa | Africanews, SABC News, eNCA, Channels TV, Arise News, TVC News |
+| Europe | DW News, France 24 (English), Euronews, Sky News, TRT World, GB News |
+| China | CGTN (and any other official English-language CGTN/CCTV live feed) |
+| USA | ABC News Live, NBC News NOW, CBS News 24/7, Bloomberg Television, LiveNOW from FOX, NASA (live) |
+| New York | PIX11, ABC7 New York, NBC New York, CBS News New York (only if they publish official free live streams; many NY locals are app-only, so verify) |
+| World | Al Jazeera English, WION, NDTV 24x7, NHK World-Japan, Arirang, Reuters |
+
+- Sources: official YouTube live embeds, or the broadcaster's own public HLS stream where it publishes one for public use.
+- **Quota-safe status checks:** don't call YouTube search per channel per day (100 units each). Store each channel's known live video ID; check it daily with `videos.list` (1 unit, `liveBroadcastContent` + `regionRestriction`). Only re-discover a channel's live ID with search when its stored ID has ended, and at most weekly.
+- Hide channels that are offline or blocked in Kenya (`regionRestriction` for KE).
+- UI: Live TV page with regional rows of 16:9 cards (logo, channel name, country flag, red "LIVE" dot), plus a "Now watching" player. Live mode: no progress saving, no seek bar for live HLS.
+
+### 9.2 Sports — ONLY these four
+**Football (soccer), basketball, combat sports, rugby.** Nothing else. The earlier 47-channel sports list must be filtered to these four, and other sports dropped.
+
+| Sport | Official channels to verify (examples) |
+|---|---|
+| Football | Premier League, LaLiga, Bundesliga, Serie A, Ligue 1, FIFA, CAF, UEFA (where it publishes highlights), Harambee Stars / FKF if official |
+| Basketball | NBA, EuroLeague, FIBA, Basketball Africa League (BAL) |
+| Combat | UFC, PFL, ONE Championship, Matchroom Boxing, Top Rank, Bellator (if still active), DAZN Boxing |
+| Rugby | World Rugby (incl. HSBC SVNS / Kenya Shujaa), Six Nations, Premiership Rugby, URC, Super Rugby, Springboks/All Blacks official channels |
+
+- Content: official **highlights**, full-match replays where the league publishes them free, sports documentaries, and official free live streams (rare; include only if official).
+- Sports are **exempt from the 20-minute minimum** (highlights are short). Keep a minimum of ~2 minutes to skip shorts and teasers.
+- **Geo-blocking:** many league highlights are blocked in Kenya. Check `regionRestriction` and exclude videos that can't play in KE.
+- Freshness: sports channels refresh **daily** (incremental `playlistItems`, cheap). Newest first.
+- UI: a Sports page with a sport switcher (Football · Basketball · Combat · Rugby). Rows per sport: Latest Highlights, Full Matches & Replays, By League/Promotion (e.g. Premier League, NBA, UFC, SVNS), Documentaries. Landscape 16:9 cards with league logo, date and duration.
+- Live matches: show a small info panel "Watch live in Kenya" per league listing the official Kenyan broadcaster(s). Research these, mark them unverified, and get Maurice's approval before showing them.
+- Sports stay out of Maurice's and RGee's recommender homes unless they later opt in; they live on the Sports page and in Explore.
+
+### 9.3 Data model
+- Use the existing `LiveChannel` type (add `region`, `liveVideoId`, `lastCheckedAt`, `isOnline`, `blockedInKE`).
+- Add `sport` (`football` | `basketball` | `combat` | `rugby`), `league`, `videoKind` (`highlights` | `full-match` | `documentary` | `live`) and `publishedAt` to sports titles.
+
+### 9.4 Order of work
+**Part A — do now (after Section 8), no UI build:**
+1. Verify the Live TV candidates (9.1) and the sports channels (9.2). Produce `data/live-channels.json` and update `data/youtube-sources.json`, with every new entry `approved: false` plus a one-line justification, grouped by region or sport.
+2. Report a short table: verified, dropped (with reason), suggested replacements, and estimated daily YouTube quota use.
+3. Wait for Maurice's approval.
+
+**Part B — after Phase 6 (player) is complete:**
+4. Ingest the approved sports channels, build the Live TV and Sports pages, health checks and daily refresh.
+5. Acceptance: every approved live channel plays in Maurice's browser (Kenya) or is hidden; sports rows only contain the four sports; no geo-blocked videos; zero console errors; Playwright screenshots at 1440 and 375 px.

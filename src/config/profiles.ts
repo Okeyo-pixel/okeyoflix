@@ -1,6 +1,6 @@
 ﻿import { INGEST_CONFIG } from "./ingest.ts";
 import { PROFILE_META } from "./profile-meta.ts";
-import type { Profile, ProfileId, Row, RowRule, Taste } from "../lib/types.ts";
+import type { Audience, Profile, ProfileId, Row, RowRule, Taste, Theme } from "../lib/types.ts";
 
 const LIMIT = INGEST_CONFIG.targetPerRow;
 
@@ -39,8 +39,18 @@ const NOT_FANTASY = ["Fantasy", "Science Fiction", "Sci-Fi & Fantasy"];
 // captivationScore (src/lib/rules.ts). No generic rows, no free-first rule.
 // ---------------------------------------------------------------------------
 
+/**
+ * Who the recommender rows are for (§8.2): English, plus other languages only when the title
+ * streams in Kenya or plays free here. Anime, K-drama and kids' animation stay in Explore.
+ */
+const AUDIENCE: Audience = {
+  languages: ["en"],
+  allowKenyaAvailable: true,
+  excludeKinds: ["anime", "k-drama", "kids-animation"],
+};
+
 /** Quality bar for taste rows (tunable): rating and minimum votes per kind. */
-const QUALITY = { minRating: 7.0, movieVotes: 300, seriesVotes: 200 };
+export const QUALITY = { minRating: 7.0, movieVotes: 300, seriesVotes: 200 };
 /** Hidden gems may have fewer votes, but not a lower rating. */
 const GEM_QUALITY = { minRating: 7.0, movieVotes: 40, seriesVotes: 25, maxVotes: 1500 };
 const ACCLAIMED = { minRating: 8.0, movieVotes: 1000, seriesVotes: 500 };
@@ -76,6 +86,10 @@ interface RecommenderSpec {
   tasteRows: { id: string; label: string; rule: Partial<RowRule> }[];
   /** Seeds that get a "Because you liked <seed>" row. */
   becauseSeeds: string[];
+  /** Per-profile override of the default AUDIENCE (e.g. to opt in to K-drama). */
+  audience?: Audience;
+  /** Extra sub-genre rows for the endless feed (§8.1). */
+  themes: Theme[];
 }
 
 function recommenderRows(spec: RecommenderSpec): Row[] {
@@ -141,6 +155,7 @@ const MAURICE: RecommenderSpec = {
   id: "maurice",
   name: "Maurice",
   taste: {
+    avoidGenres: ["Kids", "Family", "Reality", "Soap", "Talk"],
     genres: {
       Thriller: 0.6,
       Mystery: 0.6,
@@ -260,12 +275,72 @@ const MAURICE: RecommenderSpec = {
     { id: "documentaries", label: "Documentaries", rule: { genres: ["Documentary"] } },
   ],
   becauseSeeds: ["Game of Thrones", "Dark", "Gone Girl"],
+  themes: [
+    { label: "Twisty Time-Travel Stories", keywords: ["time travel", "time loop", "time paradox"] },
+    {
+      label: "Royal Courts & Power Struggles",
+      keywords: [
+        "political intrigue",
+        "kingdom",
+        "royalty",
+        "monarchy",
+        "royal court",
+        "throne",
+        "power struggle",
+      ],
+    },
+    { label: "Serial Killer Thrillers", keywords: ["serial killer", "psychopath", "murderer"] },
+    {
+      label: "Conspiracy Thrillers",
+      keywords: ["conspiracy", "cover-up", "government conspiracy", "whistleblower"],
+    },
+    { label: "Twist Endings", keywords: ["twist ending", "plot twist", "unreliable narrator"] },
+    {
+      label: "Dystopian Futures",
+      keywords: ["dystopia", "post-apocalyptic future", "totalitarianism"],
+    },
+    {
+      label: "Parallel Worlds & Alternate Realities",
+      keywords: ["parallel world", "alternate reality", "multiverse", "alternate history"],
+    },
+    { label: "Heists & Cons", keywords: ["heist", "con artist", "bank robbery", "robbery"] },
+    { label: "Spy Games", keywords: ["spy", "espionage", "secret agent", "cia", "mi6"] },
+    {
+      label: "Vikings, Knights & Medieval Wars",
+      keywords: ["medieval", "vikings", "knight", "middle ages", "england"],
+      genres: ["War & Politics", "History", "Drama", "Action & Adventure", "War"],
+    },
+    {
+      label: "Detective Mysteries",
+      keywords: ["detective", "investigation", "whodunit", "murder mystery"],
+      genres: ["Mystery", "Crime"],
+    },
+    { label: "Survival Stories", keywords: ["survival", "stranded", "wilderness"] },
+    {
+      label: "Mind Games",
+      keywords: ["manipulation", "mind control", "obsession", "psychological"],
+    },
+    {
+      label: "True Crime Documentaries",
+      keywords: ["true crime", "serial killer", "murder"],
+      genres: ["Documentary"],
+    },
+    {
+      label: "Space & Sci-Fi Epics",
+      keywords: ["space", "outer space", "space travel", "alien", "artificial intelligence"],
+    },
+    {
+      label: "Dark Family Secrets",
+      keywords: ["family secrets", "small town", "disappearance", "missing person"],
+    },
+  ],
 };
 
 const RGEE: RecommenderSpec = {
   id: "rgee",
   name: "RGee",
   taste: {
+    avoidGenres: ["Horror", "Crime", "War", "War & Politics", "Western", "Documentary"],
     genres: { Soap: 0.7, Romance: 0.6, Drama: 0.45, Comedy: 0.3, Family: 0.25 },
     keywords: {
       "soap opera": 0.6,
@@ -379,6 +454,75 @@ const RGEE: RecommenderSpec = {
     },
   ],
   becauseSeeds: ["Bridgerton", "Gossip Girl", "To All the Boys I've Loved Before"],
+  themes: [
+    {
+      label: "Slow-Burn Romance",
+      keywords: [
+        "slow burn",
+        "unrequited love",
+        "forbidden love",
+        "love at first sight",
+        "star crossed lovers",
+      ],
+    },
+    {
+      label: "High-School Drama",
+      keywords: ["high school", "high school student", "teenager", "teen drama"],
+    },
+    {
+      label: "Friends to Lovers",
+      keywords: ["friends to lovers", "best friend", "friendship"],
+      genres: ["Romance", "Comedy", "Drama"],
+    },
+    {
+      label: "Royal Romance",
+      keywords: ["royalty", "prince", "princess", "queen", "royal family", "regency"],
+    },
+    { label: "Love Triangles", keywords: ["love triangle", "jealousy", "infidelity", "adultery"] },
+    {
+      label: "Family Sagas",
+      keywords: [
+        "family drama",
+        "family relationships",
+        "siblings",
+        "mother daughter relationship",
+      ],
+    },
+    { label: "Summer Romance", keywords: ["summer", "beach", "summer vacation", "summer love"] },
+    { label: "College Life", keywords: ["college", "university", "campus", "sorority"] },
+    {
+      label: "Period Romance",
+      keywords: ["period drama", "19th century", "costume drama", "victorian england", "regency"],
+    },
+    {
+      label: "Romantic Comedies",
+      keywords: ["romantic comedy", "romcom"],
+      genres: ["Romance", "Comedy"],
+    },
+    {
+      label: "Rich Kids & Scandals",
+      keywords: ["wealth", "rich", "upper class", "scandal", "secret"],
+    },
+    {
+      label: "Coming-of-Age Stories",
+      keywords: ["coming of age", "growing up", "first love", "adolescence"],
+    },
+    { label: "Wedding Season", keywords: ["wedding", "marriage", "bride", "engagement"] },
+    {
+      label: "Small-Town Love",
+      keywords: ["small town", "hometown", "return to hometown"],
+      genres: ["Romance", "Drama"],
+    },
+    {
+      label: "Mean Girls & Popularity",
+      keywords: ["popularity", "bullying", "high school", "prom"],
+    },
+    {
+      label: "Tearjerkers",
+      keywords: ["terminal illness", "grief", "tragic love", "cancer"],
+      genres: ["Romance", "Drama"],
+    },
+  ],
 };
 // ---------------------------------------------------------------------------
 // Explore: every TMDB genre, plus mixed rows
@@ -531,8 +675,20 @@ const EXPLORE_MIXED_ROWS: Row[] = [
 // ---------------------------------------------------------------------------
 
 export const PROFILES: Record<ProfileId, Profile> = {
-  maurice: { ...PROFILE_META.maurice, rows: recommenderRows(MAURICE), taste: MAURICE.taste },
-  rgee: { ...PROFILE_META.rgee, rows: recommenderRows(RGEE), taste: RGEE.taste },
+  maurice: {
+    ...PROFILE_META.maurice,
+    rows: recommenderRows(MAURICE),
+    taste: MAURICE.taste,
+    audience: MAURICE.audience ?? AUDIENCE,
+    themes: MAURICE.themes,
+  },
+  rgee: {
+    ...PROFILE_META.rgee,
+    rows: recommenderRows(RGEE),
+    taste: RGEE.taste,
+    audience: RGEE.audience ?? AUDIENCE,
+    themes: RGEE.themes,
+  },
   explore: {
     ...PROFILE_META.explore,
     rows: [...EXPLORE_MIXED_ROWS, ...EXPLORE_MOVIE_ROWS, ...EXPLORE_TV_ROWS],

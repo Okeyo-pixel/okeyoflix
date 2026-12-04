@@ -1,4 +1,4 @@
-﻿import type { RowRule, Taste, Title } from "./types.ts";
+﻿import type { Audience, ExcludableKind, RowRule, Taste, Title } from "./types.ts";
 
 export interface RuleContext {
   /** Current year, for `minYear: "current"`. */
@@ -12,6 +12,37 @@ export interface RuleContext {
   kenyaIds?: Set<string>;
   /** Recommender profile tastes, for the "captivation" sort. */
   taste?: Taste;
+  /** Recommender profiles: allowed languages and excluded kinds, applied to every row. */
+  audience?: Audience;
+}
+
+/** Anime: Japanese/Chinese animation, or TMDB's "anime" keyword. */
+export function isAnime(t: Title): boolean {
+  if (t.keywords.some((k) => k.toLowerCase() === "anime")) return true;
+  return (
+    t.genres.includes("Animation") && (t.originalLanguage === "ja" || t.originalLanguage === "zh")
+  );
+}
+
+/** Animation for children: animated and Family / Kids. */
+export function isKidsAnimation(t: Title): boolean {
+  return (
+    t.genres.includes("Animation") && (t.genres.includes("Family") || t.genres.includes("Kids"))
+  );
+}
+
+const KIND_TESTS: Record<ExcludableKind, (t: Title) => boolean> = {
+  anime: isAnime,
+  "k-drama": (t) => t.originalLanguage === "ko",
+  "kids-animation": isKidsAnimation,
+};
+
+/** True if a title fits a recommender profile's audience settings (§8.2). */
+export function fitsAudience(t: Title, a: Audience, ctx: RuleContext): boolean {
+  if (a.excludeKinds.some((k) => KIND_TESTS[k](t))) return false;
+  if (t.originalLanguage === null) return isPlayable(t) || !!ctx.kenyaIds?.has(t.id);
+  if (a.languages.includes(t.originalLanguage)) return true;
+  return a.allowKenyaAvailable && (!!ctx.kenyaIds?.has(t.id) || isPlayable(t));
 }
 
 /** True if a title can be played in-site. */
@@ -103,8 +134,13 @@ function matchesOne(t: Title, r: RowRule, ctx: RuleContext): boolean {
 
 /** Does the title satisfy the rule's filters (ignores sort and limit)? */
 export function matchesRule(t: Title, r: RowRule, ctx: RuleContext): boolean {
+  if (ctx.audience && !fitsAudience(t, ctx.audience, ctx)) return false;
+  return matchesRuleInner(t, r, ctx);
+}
+
+function matchesRuleInner(t: Title, r: RowRule, ctx: RuleContext): boolean {
   if (!matchesOne(t, r, ctx)) return false;
-  if (r.any && r.any.length > 0) return r.any.some((sub) => matchesRule(t, sub, ctx));
+  if (r.any && r.any.length > 0) return r.any.some((sub) => matchesRuleInner(t, sub, ctx));
   return true;
 }
 

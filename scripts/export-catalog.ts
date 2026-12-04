@@ -11,11 +11,12 @@ import fs from "node:fs";
 import zlib from "node:zlib";
 import Database from "better-sqlite3";
 import { PAGES } from "../src/config/pages.ts";
-import { PROFILES, SHARED_ROWS } from "../src/config/profiles.ts";
+import { PROFILES, QUALITY, SHARED_ROWS } from "../src/config/profiles.ts";
 import { toCard } from "../src/lib/card.ts";
 import { isPlayable, isSensitive, resolveRule, type RuleContext } from "../src/lib/rules.ts";
 import type { ProvidersByTitle, Row, RowRule, Title } from "../src/lib/types.ts";
 import { allTitles, openDb } from "./lib/db.ts";
+import { browseExtras, recommenderExtras, type ExtraRow } from "./lib/extra-rows.ts";
 
 /** "See all" pages page through at most this many titles per row. */
 const SEE_ALL_CAP = 1000;
@@ -85,7 +86,7 @@ db.exec(`
     type TEXT NOT NULL, total INTEGER NOT NULL, PRIMARY KEY (scope, id)
   );
   -- playable + w (sampling weight: rank, rating, HD) let each request sample a fresh row
-  -- from the first POOL items, optionally free-only, without touching 	itles.
+  -- from the first POOL items, optionally free-only, without touching titles.
   CREATE TABLE row_items (
     scope TEXT NOT NULL, row_id TEXT NOT NULL, pos INTEGER NOT NULL, title_id TEXT NOT NULL,
     playable INTEGER NOT NULL, w REAL NOT NULL, sensitive INTEGER NOT NULL,
@@ -95,6 +96,12 @@ db.exec(`
   CREATE TABLE hero_pool (
     scope TEXT NOT NULL, pos INTEGER NOT NULL, title_id TEXT NOT NULL,
     playable INTEGER NOT NULL, w REAL NOT NULL, PRIMARY KEY (scope, pos)
+  ) WITHOUT ROWID;
+  -- Endless feed (NEXT_STEPS §8.1): extra rows per scope in feed order; their items live in
+  -- row_items under row_id 'x:<id>'. Batches read a pos range (primary key).
+  CREATE TABLE extra_rows (
+    scope TEXT NOT NULL, pos INTEGER NOT NULL, id TEXT NOT NULL, label TEXT NOT NULL,
+    PRIMARY KEY (scope, pos)
   ) WITHOUT ROWID;
   CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 `);
@@ -230,7 +237,7 @@ function writeRule(
   // Recommender homes: only the strongest taste rows (Top Picks, taste rows, "Because you
   // liked"), not the broader "...in Your Genres" rows (NEXT_STEPS §7.2).
   if (RECOMMENDERS.has(scope) && id.endsWith("-yours")) {
-    summary[`/`] = list.length;
+    summary[`${scope}/${id}`] = list.length;
     return;
   }
   const heroes = heroCandidates.get(scope) ?? new Map<string, { t: Title; rank: number }>();
@@ -244,6 +251,26 @@ function writeRule(
   summary[`${scope}/${id}`] = list.length;
 }
 
+const insExtra = db.prepare("INSERT INTO extra_rows VALUES (?, ?, ?, ?)");
+const extraCounts: Record<string, number> = {};
+function writeExtras(scope: string, rows: ExtraRow[]): void {
+  rows.forEach((r, pos) => {
+    insExtra.run(scope, pos, r.id, r.label);
+    r.titles.forEach((t, i) =>
+      insItem.run(
+        scope,
+        `x:${r.id}`,
+        i,
+        t.id,
+        isPlayable(t) ? 1 : 0,
+        weight(t, i),
+        t.isSensitive ? 1 : 0,
+      ),
+    );
+  });
+  extraCounts[scope] = rows.length;
+}
+
 db.transaction(() => {
   // Profiles: own rows first, then shared rows (an id already used is shown once).
   for (const [pid, profile] of Object.entries(PROFILES)) {
@@ -253,7 +280,9 @@ db.transaction(() => {
     const shared = profile.taste
       ? SHARED_ROWS.filter((r) => r.source.type === "personal" || r.source.type === "suggestion")
       : SHARED_ROWS;
-    const profileCtx: RuleContext = profile.taste ? { ...ctx, taste: profile.taste } : ctx;
+    const profileCtx: RuleContext = profile.taste
+      ? { ...ctx, taste: profile.taste, audience: profile.audience }
+      : ctx;
     const rows: Row[] = [...profile.rows, ...shared].filter((r) => {
       if (seen.has(r.id)) return false;
       seen.add(r.id);
@@ -291,6 +320,30 @@ db.transaction(() => {
     }
   }
 
+  // Endless feed rows (§8.1).
+  for (const [pid, profile] of Object.entries(PROFILES)) {
+    const profileCtx: RuleContext = { ...ctx, taste: profile.taste, audience: profile.audience };
+    writeExtras(
+      pid,
+      profile.taste
+        ? recommenderExtras(visible, profile, profileCtx, QUALITY)
+        : browseExtras(visible),
+    );
+  }
+  for (const page of Object.values(PAGES)) {
+    writeExtras(
+      `page:${page.id}`,
+      browseExtras(
+        visible.filter(
+          (t) =>
+            (!page.kind || t.kind === page.kind) &&
+            (page.documentary === undefined || t.isDocumentary === page.documentary) &&
+            (!page.playable || isPlayable(t)),
+        ),
+      ),
+    );
+  }
+
   // Hero pools: prefer free, HD and trailer titles; earlier rank in a row helps too.
   for (const [scope, heroes] of heroCandidates) {
     [...heroes.values()]
@@ -317,6 +370,8 @@ db.exec(`
 db.prepare(
   "INSERT INTO meta VALUES ('exportedAt', ?), ('count', ?), ('rowDisplay', ?), ('seeAllCap', ?)",
 ).run(new Date().toISOString(), String(titles.length), String(ROW_DISPLAY), String(SEE_ALL_CAP));
+const insMeta = db.prepare("INSERT INTO meta VALUES (?, ?)");
+for (const [scope, n] of Object.entries(extraCounts)) insMeta.run(`extra:${scope}`, String(n));
 db.exec("VACUUM");
 db.close();
 fs.renameSync(tmp, out);
@@ -341,3 +396,9 @@ console.log(
   `exported ${titles.length} titles and ${Object.keys(summary).length} rule rows to ${out} (${(fs.statSync(out).size / 1e6).toFixed(1)} MB)`,
 );
 if (small.length) console.log("rows under 30:", small.map(([k, n]) => `${k}=${n}`).join(", "));
+console.log(
+  "endless-feed rows:",
+  Object.entries(extraCounts)
+    .map(([k, n]) => `${k}=${n}`)
+    .join(", "),
+);
