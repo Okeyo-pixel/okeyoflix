@@ -139,7 +139,7 @@ Sports content (deferred), accounts/sync (Phase 11), classic TV grouping and Arc
 
 ---
 
-## 7. Personal recommender profiles — ✅ Done (commit PENDING)
+## 7. Personal recommender profiles — ✅ Done (commit c5b225a)
 
 ### 7.1 Scope
 - EXPLORE profile, the /free page and the "Free only" toggle: **unchanged.**
