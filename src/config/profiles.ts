@@ -1,5 +1,5 @@
-import { INGEST_CONFIG } from "./ingest";
-import type { Profile, ProfileId, Row, RowRule } from "@/lib/types";
+﻿import { INGEST_CONFIG } from "./ingest.ts";
+import type { Profile, ProfileId, Row, RowRule } from "../lib/types.ts";
 
 const LIMIT = INGEST_CONFIG.targetPerRow;
 

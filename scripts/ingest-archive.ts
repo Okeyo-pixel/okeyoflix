@@ -90,6 +90,18 @@ export function pickBestFile(files: ArchiveFile[]): {
   };
 }
 
+/** Policy (b): CC BY-family, CC0 or public-domain mark; otherwise only trusted collections. */
+export function licenceAllowed(license: string, trusted: boolean, year: number | null): boolean {
+  if (trusted) return true;
+  if (/creativecommons\.org\/licenses\/by/.test(license)) return true;
+  // CC0 / public-domain mark are uploader assertions, and works from 1978 on are automatically
+  // copyrighted (a 1978 sitcom marked CC0 was found in the pilot), so those are rejected.
+  if (/creativecommons\.org\/publicdomain\/(mark|zero)/.test(license)) {
+    return year === null || year < 1978;
+  }
+  return false;
+}
+
 interface SearchDoc {
   identifier: string;
   downloads?: number;
@@ -106,7 +118,7 @@ export interface ArchiveStats {
 export async function ingestArchiveCollection(
   db: Db,
   collection: string,
-  opts: { maxAccepted: number; maxExamined: number },
+  opts: { maxAccepted: number; maxExamined: number; deadline: number },
 ): Promise<ArchiveStats> {
   const stats: ArchiveStats = {
     collection,
@@ -133,28 +145,33 @@ export async function ingestArchiveCollection(
   ).n;
   stats.accepted = alreadyAccepted;
 
-  const licenseClause = ARCHIVE_CONFIG.requireLicenseUrl ? " AND licenseurl:*" : "";
-  for (
-    let page = 1;
-    stats.examined < opts.maxExamined && stats.accepted < opts.maxAccepted;
-    page++
+  const trustedCol = (ARCHIVE_CONFIG.trustedCollections as readonly string[]).includes(collection);
+  const licenseClause = ARCHIVE_CONFIG.requireLicenseUrl && !trustedCol ? " AND licenseurl:*" : "";
+  let cursor: string | undefined;
+  while (
+    stats.examined < opts.maxExamined &&
+    stats.accepted < opts.maxAccepted &&
+    Date.now() < opts.deadline
   ) {
-    const u = new URL("https://archive.org/advancedsearch.php");
+    // Cursor-based scrape API: unlike advancedsearch it has no 10,000-result depth limit.
+    const u = new URL("https://archive.org/services/search/v1/scrape");
     u.searchParams.set("q", `collection:${collection} AND mediatype:movies${licenseClause}`);
-    u.searchParams.append("fl[]", "identifier");
-    u.searchParams.append("fl[]", "downloads");
-    u.searchParams.set("sort[]", "downloads desc");
-    u.searchParams.set("rows", "100");
-    u.searchParams.set("page", String(page));
-    u.searchParams.set("output", "json");
+    u.searchParams.set("fields", "identifier,downloads");
+    u.searchParams.set("count", "1000");
+    if (cursor) u.searchParams.set("cursor", cursor);
     counters.archiveRequests++;
-    const res = await fetchJson<{ response: { docs: SearchDoc[] } }>(u);
-    const docs = res.response.docs;
+    const res = await fetchJson<{ items: SearchDoc[]; cursor?: string }>(u);
+    const docs = res.items;
+    cursor = res.cursor;
     if (docs.length === 0) break;
-
     const fresh = docs.filter((d) => !seen.get(d.identifier));
-    await pool(fresh, 6, async (doc) => {
-      if (stats.accepted >= opts.maxAccepted || stats.examined >= opts.maxExamined) return;
+    await pool(fresh, 10, async (doc) => {
+      if (
+        stats.accepted >= opts.maxAccepted ||
+        stats.examined >= opts.maxExamined ||
+        Date.now() > opts.deadline
+      )
+        return;
       stats.examined++;
       let meta: ArchiveMetadata;
       try {
@@ -168,8 +185,12 @@ export async function ingestArchiveCollection(
       if (meta.is_dark || m["access-restricted-item"] === "true")
         return reject(doc.identifier, "restricted");
       const license = m.licenseurl ?? "";
+      const yearStr0 = first(m.year) || first(m.date).slice(0, 4);
+      const year0 = yearStr0 && /^\d{4}$/.test(yearStr0) ? Number(yearStr0) : null;
       const trusted = (ARCHIVE_CONFIG.trustedCollections as readonly string[]).includes(collection);
       if (!license && !trusted) return reject(doc.identifier, "no-licence");
+      if (!licenceAllowed(license, trusted, year0))
+        return reject(doc.identifier, "licence-not-accepted");
       const best = pickBestFile(meta.files ?? []);
       if (!best) return reject(doc.identifier, "no-playable-file");
       if (best.seconds <= 0) return reject(doc.identifier, "no-runtime");
@@ -204,6 +225,7 @@ export async function ingestArchiveCollection(
       save.run(doc.identifier, collection, "accepted", null, JSON.stringify(cand));
       stats.accepted++;
     });
+    if (!cursor) break;
   }
   return stats;
 }

@@ -44,3 +44,7 @@ next-env.d.ts
 # local databases
 /data/*.sqlite
 /data/*.sqlite-*
+
+# shipped catalog: kept out of git until the hosting decision (see PROGRESS.md)
+/data/catalog.db
+/data/catalog.db.tmp

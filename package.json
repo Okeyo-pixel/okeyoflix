@@ -11,6 +11,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "ingest": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/ingest.ts",
+    "export-catalog": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/export-catalog.ts",
     "check-keys": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/check-keys.ts"
   },
   "dependencies": {

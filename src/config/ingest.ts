@@ -1,4 +1,4 @@
-/** Tunables for ingestion (Phase 2). */
+﻿/** Tunables for ingestion (Phase 2). */
 export const INGEST_CONFIG = {
   /** Rows show this many titles; Browse/Search/Genre pages cover the whole catalog. */
   targetPerRow: 40,
@@ -50,12 +50,12 @@ export const ARCHIVE_COLLECTIONS: { id: string; topics: string[]; verify?: boole
 
 export const ARCHIVE_CONFIG = {
   /**
-   * An item is accepted only if it has a licenseurl (CC, public-domain mark, CC0), OR its
-   * collection is in `trustedCollections`. Empty by default: Maurice decides which
-   * collections count as public-domain-by-curation (e.g. prelinger, nasa).
+   * Policy (b): an item is accepted only if its licenseurl is a Creative Commons BY-family
+   * licence, CC0 or the public-domain mark, OR its collection is in `trustedCollections`.
+   * The old uploader-asserted `licenses/publicdomain/` URL is NOT accepted on its own.
    */
   requireLicenseUrl: true,
-  trustedCollections: [] as string[],
+  trustedCollections: ["prelinger", "nasa"] as string[],
 } as const;
 
 /** Other approved direct sources. */

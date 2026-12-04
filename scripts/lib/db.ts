@@ -1,4 +1,4 @@
-import Database from "better-sqlite3";
+﻿import Database from "better-sqlite3";
 import type { Title } from "../../src/lib/types.ts";
 
 export type Db = Database.Database;
@@ -20,6 +20,7 @@ export interface YtVideoRow {
 export function openDb(path: string): Db {
   const db = new Database(path);
   db.pragma("journal_mode = WAL");
+  db.pragma("busy_timeout = 60000");
   db.exec(`
     CREATE TABLE IF NOT EXISTS titles (
       id TEXT PRIMARY KEY, slug TEXT UNIQUE NOT NULL, kind TEXT NOT NULL,
@@ -35,6 +36,11 @@ export function openDb(path: string): Db {
     CREATE TABLE IF NOT EXISTS yt_cursor (
       channel_id TEXT PRIMARY KEY, newest_video_id TEXT, scanned INTEGER NOT NULL DEFAULT 0, updated_at TEXT
     );
+    CREATE TABLE IF NOT EXISTS tmdb_queue (kind TEXT NOT NULL, id INTEGER NOT NULL, PRIMARY KEY (kind, id));
+    CREATE TABLE IF NOT EXISTS tmdb_raw (kind TEXT NOT NULL, id INTEGER NOT NULL, data TEXT NOT NULL, PRIMARY KEY (kind, id));
+    CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS match_cache (key TEXT PRIMARY KEY, data TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS direct_items (id TEXT PRIMARY KEY, provider TEXT NOT NULL, data TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS archive_items (
       identifier TEXT PRIMARY KEY, collection TEXT NOT NULL, status TEXT NOT NULL,
       reason TEXT, data TEXT

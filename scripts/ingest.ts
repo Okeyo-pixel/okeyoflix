@@ -1,23 +1,29 @@
 ﻿/**
- * Ingestion orchestrator.
- *   npm run ingest -- --pilot            small end-to-end sample (default caps ~500 titles)
- * Stages: YouTube (approved channels) -> Archive collections -> TMDB matching -> merge -> validate.
- * State lives in SQLite so every stage is resumable and incremental.
+ * Ingestion orchestrator (resumable, quota-budgeted).
+ *   npm run ingest -- --pilot                     small end-to-end sample (data/pilot.sqlite)
+ *   npm run ingest                                full run (data/catalog.sqlite), all stages
+ *   npm run ingest -- --stage tmdb,youtube        only some stages: tmdb, youtube, archive, direct, merge
+ *   npm run ingest -- --max-minutes 45            stop cleanly after N minutes; re-run to resume
+ * State lives in SQLite, so every stage is incremental.
  */
 import fs from "node:fs";
 import type {
   Episode,
   MatchReviewEntry,
   PlaybackSource,
+  ProvidersByTitle,
   QualityLabel,
   Title,
   YouTubeChannelGroup,
 } from "../src/lib/types.ts";
-import { INGEST_CONFIG, YOUTUBE_CONFIG } from "../src/config/ingest.ts";
+import { ARCHIVE_COLLECTIONS, INGEST_CONFIG, YOUTUBE_CONFIG } from "../src/config/ingest.ts";
+import { PROFILES, SHARED_ROWS } from "../src/config/profiles.ts";
 import { decadeOf, lengthBucketOf, orderSources, qualityOfSources } from "../src/lib/derive.ts";
+import { resolveRule } from "../src/lib/rules.ts";
 import { allTitles, openDb, upsertTitle } from "./lib/db.ts";
-import { IMG_BACKDROP, IMG_POSTER, movieDetails, searchMovie } from "./lib/tmdb.ts";
-import type { TmdbMovieDetails } from "./lib/tmdb.ts";
+import type { Db } from "./lib/db.ts";
+import { IMG_BACKDROP, IMG_POSTER, fetchRaw, search } from "./lib/tmdb.ts";
+import type { RawTmdb } from "./lib/tmdb.ts";
 import {
   cleanTitle,
   counters,
@@ -32,6 +38,10 @@ import {
 import { ingestYoutube, loadApprovedChannels } from "./ingest-youtube.ts";
 import { ingestArchiveCollection, loadAcceptedArchive } from "./ingest-archive.ts";
 import type { ArchiveCandidate, ArchiveStats } from "./ingest-archive.ts";
+import { ingestTmdb, loadAllRaw } from "./ingest-tmdb.ts";
+import { ingestDirect, loadDirect } from "./ingest-direct.ts";
+import { groupSeries } from "./group-series.ts";
+import type { SeriesGroup } from "./group-series.ts";
 
 const PILOT_CHANNELS = [
   "dwdocumentary",
@@ -45,10 +55,8 @@ const PILOT_CHANNELS = [
   "novapbs",
   "frontline",
 ];
-const PILOT_COLLECTIONS = [
-  { id: "feature_films", docs: false },
-  { id: "fadimandocumentaries", docs: true },
-];
+const PILOT_COLLECTIONS = ["feature_films", "fadimandocumentaries"];
+const DOC_COLLECTIONS = new Set(["fadimandocumentaries", "bbs_documentary"]);
 
 const GROUP_TOPICS: Record<YouTubeChannelGroup, string[]> = {
   documentary: ["documentary"],
@@ -61,9 +69,9 @@ const GROUP_TOPICS: Record<YouTubeChannelGroup, string[]> = {
 };
 const DOC_GROUPS = new Set<YouTubeChannelGroup>(["documentary", "science", "archive"]);
 
-interface Cand {
+export interface Cand {
   key: string;
-  origin: "youtube" | "archive";
+  origin: "youtube" | "archive" | "direct";
   rawTitle: string;
   clean: string;
   year: number | null;
@@ -77,12 +85,13 @@ interface Cand {
   collections: string[];
   source: PlaybackSource;
   publishedAt?: string;
+  language?: string | null;
 }
 
 interface MatchResult {
   status: "accepted" | "review" | "none";
   confidence: number;
-  tmdb: TmdbMovieDetails | null;
+  tmdb: RawTmdb | null;
   reason: string;
 }
 
@@ -93,7 +102,7 @@ function better(a: Cand, b: Cand): Cand {
   return a.popularity >= b.popularity ? a : b;
 }
 
-/** Keeps only the best copy among candidates with the same normalised title + year. */
+/** Keeps only the best copy among candidates with the same normalised title + year (parts stay separate). */
 function dedupe(cands: Cand[]): { kept: Cand[]; dropped: number } {
   const map = new Map<string, Cand>();
   for (const c of cands) {
@@ -104,18 +113,25 @@ function dedupe(cands: Cand[]): { kept: Cand[]; dropped: number } {
   return { kept: [...map.values()], dropped: cands.length - map.size };
 }
 
-const detailsCache = new Map<number, TmdbMovieDetails>();
+function titleKey(kind: "movie" | "tv", id: number): string {
+  return `${kind}:${id}`;
+}
 
-async function matchCandidate(c: Cand): Promise<MatchResult> {
+async function matchCandidate(
+  db: Db,
+  rawMap: Map<string, RawTmdb>,
+  region: string,
+  c: Cand,
+): Promise<MatchResult> {
   if (c.clean.length < 3)
     return { status: "none", confidence: 0, tmdb: null, reason: "title too short" };
-  let hits = await searchMovie(c.clean, c.year);
-  if (hits.length === 0 && c.year !== null) hits = await searchMovie(c.clean, null);
+  let hits = await search("movie", c.clean, c.year);
+  if (hits.length === 0 && c.year !== null) hits = await search("movie", c.clean, null);
   let best: { id: number; sim: number; pop: number } | null = null;
   for (const h of hits) {
     const sim = Math.max(
-      dice(c.clean, cleanTitle(h.title)),
-      dice(c.clean, cleanTitle(h.original_title)),
+      dice(c.clean, cleanTitle(h.title ?? "")),
+      dice(c.clean, cleanTitle(h.original_title ?? "")),
     );
     if (sim >= 0.8 && (!best || sim > best.sim || (sim === best.sim && h.popularity > best.pop))) {
       best = { id: h.id, sim, pop: h.popularity };
@@ -123,14 +139,19 @@ async function matchCandidate(c: Cand): Promise<MatchResult> {
   }
   if (!best) return { status: "none", confidence: 0, tmdb: null, reason: "no similar TMDB title" };
 
-  let d = detailsCache.get(best.id);
+  let d = rawMap.get(titleKey("movie", best.id));
   if (!d) {
-    d = await movieDetails(best.id);
-    detailsCache.set(best.id, d);
+    d = await fetchRaw("movie", best.id, region);
+    rawMap.set(titleKey("movie", best.id), d);
+    db.prepare("INSERT OR REPLACE INTO tmdb_raw (kind, id, data) VALUES (?, ?, ?)").run(
+      "movie",
+      best.id,
+      JSON.stringify(d),
+    );
   }
-  const tmdbYear = d.release_date ? Number(d.release_date.slice(0, 4)) : null;
-  // Year evidence. With no year in the title, a recent upload (published within a year of the TMDB
-  // release) is weak support; anything else can never reach auto-accept and goes to review.
+  const tmdbYear = d.releaseDate ? Number(d.releaseDate.slice(0, 4)) : null;
+  // Year evidence. With no year in the title, a recent upload (published within a year of the
+  // TMDB release) is weak support; anything else can never reach auto-accept and goes to review.
   let yearFactor = 0.85;
   if (c.year !== null && tmdbYear !== null) {
     const diff = Math.abs(c.year - tmdbYear);
@@ -157,10 +178,6 @@ async function matchCandidate(c: Cand): Promise<MatchResult> {
   return { status, confidence, tmdb: d, reason };
 }
 
-function ytSource(c: Cand): PlaybackSource {
-  return c.source;
-}
-
 function uniqueSlug(base: string, used: Set<string>): string {
   let s = base;
   for (let i = 2; used.has(s); i++) s = `${base}-${i}`;
@@ -168,104 +185,199 @@ function uniqueSlug(base: string, used: Set<string>): string {
   return s;
 }
 
-function buildTitle(
-  id: string,
-  slug: string,
-  members: Cand[],
-  tmdb: TmdbMovieDetails | null,
-  docByChannel: boolean,
-): Title {
-  const head = members[0];
-  const year = tmdb?.release_date ? Number(tmdb.release_date.slice(0, 4)) : head.year;
-  const runtime = tmdb?.runtime || head.runtimeMin;
-  const genres = tmdb ? tmdb.genres.map((g) => g.name) : docByChannel ? ["Documentary"] : [];
-  const sources = orderSources(members.map(ytSource)).slice(0, 3);
-  const isDoc = genres.includes("Documentary") || members.some((m) => m.isDoc);
-  const kind = "movie" as const;
-  const episodes: Episode[] = [];
-  const poster = tmdb?.poster_path ? IMG_POSTER + tmdb.poster_path : head.thumb;
+function fromRaw(raw: RawTmdb, slug: string, members: Cand[]): Title {
+  const kind = raw.kind === "movie" ? "movie" : "series";
+  const year = raw.releaseDate ? Number(raw.releaseDate.slice(0, 4)) : null;
+  const first = members[0];
+  // For playable titles the file that actually plays is the source of truth for runtime.
+  const runtime = first?.runtimeMin || raw.runtime || null;
+  const sources = orderSources(members.map((m) => m.source)).slice(0, 3);
+  const genres = raw.genres;
   return {
-    id,
+    id: `tmdb-${raw.kind}-${raw.id}`,
     slug,
     kind,
-    title: tmdb?.title ?? head.rawTitle.split("|")[0].trim(),
+    title: raw.title,
     year,
-    releaseDate: tmdb?.release_date || null,
-    originalLanguage: tmdb?.original_language ?? null,
-    overview: tmdb?.overview || head.description,
-    posterUrl: poster || null,
-    backdropUrl: tmdb?.backdrop_path ? IMG_BACKDROP + tmdb.backdrop_path : head.thumb || null,
+    releaseDate: raw.releaseDate,
+    originalLanguage: raw.language,
+    overview: raw.overview || first?.description || "",
+    posterUrl: raw.poster ? IMG_POSTER + raw.poster : (first?.thumb ?? null),
+    backdropUrl: raw.backdrop ? IMG_BACKDROP + raw.backdrop : (first?.thumb ?? null),
     genres,
-    keywords: tmdb ? tmdb.keywords.keywords.map((k) => k.name) : [],
-    runtimeMinutes: runtime || null,
-    seasons: null,
-    rating: tmdb && tmdb.vote_count > 0 ? Math.round(tmdb.vote_average * 10) / 10 : null,
-    voteCount: tmdb?.vote_count ?? 0,
-    popularity:
-      tmdb?.popularity ?? Math.round(Math.max(...members.map((m) => m.popularity)) * 100) / 100,
-    trendingRank: null,
-    tmdbId: tmdb?.id ?? null,
-    tmdbRecommendationIds: tmdb
-      ? tmdb.recommendations.results.map((r) => `tmdb-movie-${r.id}`)
-      : [],
-    source: tmdb ? "tmdb" : head.origin,
-    isDocumentary: isDoc,
+    keywords: raw.keywords,
+    runtimeMinutes: runtime,
+    seasons: raw.seasons,
+    rating: raw.rating,
+    voteCount: raw.voteCount,
+    popularity: raw.popularity,
+    trendingRank: raw.trendingRank,
+    tmdbId: raw.id,
+    tmdbRecommendationIds: raw.recs.map((id) => `tmdb-${raw.kind}-${id}`),
+    source: "tmdb",
+    isDocumentary: genres.includes("Documentary") || members.some((m) => m.isDoc),
     topics: [...new Set(members.flatMap((m) => m.topics))],
     collections: [...new Set(members.flatMap((m) => m.collections))],
-    episodes,
+    episodes: [] as Episode[],
     decade: decadeOf(year),
-    lengthBucket: lengthBucketOf(kind, runtime || null, null),
+    lengthBucket: lengthBucketOf(kind, runtime, raw.seasons),
     qualityLabel: qualityOfSources(sources),
     sources,
     primarySource: sources[0],
   };
 }
 
+function standalone(c: Cand, slug: string, id: string): Title {
+  const sources = orderSources([c.source]);
+  const year = c.year;
+  return {
+    id,
+    slug,
+    kind: "movie",
+    title: c.rawTitle.split("|")[0].trim(),
+    year,
+    releaseDate: null,
+    originalLanguage: c.language ?? null,
+    overview: c.description,
+    posterUrl: c.thumb || null,
+    backdropUrl: c.thumb || null,
+    genres: c.isDoc ? ["Documentary"] : [],
+    keywords: [],
+    runtimeMinutes: c.runtimeMin || null,
+    seasons: null,
+    rating: null,
+    voteCount: 0,
+    popularity: Math.round(c.popularity * 100) / 100,
+    trendingRank: null,
+    tmdbId: null,
+    tmdbRecommendationIds: [],
+    source:
+      c.origin === "youtube"
+        ? "youtube"
+        : c.source.type === "direct"
+          ? c.source.provider
+          : "archive",
+    isDocumentary: c.isDoc,
+    topics: c.topics,
+    collections: c.collections,
+    episodes: [],
+    decade: decadeOf(year),
+    lengthBucket: lengthBucketOf("movie", c.runtimeMin || null, null),
+    qualityLabel: qualityOfSources(sources),
+    sources,
+    primarySource: sources[0],
+  };
+}
+
+function seriesTitle(g: SeriesGroup, slug: string): Title {
+  const eps = g.episodes;
+  const seasons = Math.max(...eps.map((e) => e.season));
+  const primary = eps[0].primarySource;
+  return {
+    id: `archive-series-${slugify(g.name)}`,
+    slug,
+    kind: "series",
+    title: g.name,
+    year: g.year,
+    releaseDate: null,
+    originalLanguage: null,
+    overview: g.description,
+    posterUrl: g.thumb,
+    backdropUrl: g.thumb,
+    genres: g.isDoc ? ["Documentary"] : [],
+    keywords: [],
+    runtimeMinutes: eps[0]?.runtimeMinutes ?? null,
+    seasons,
+    rating: null,
+    voteCount: 0,
+    popularity: Math.round(g.popularity * 100) / 100,
+    trendingRank: null,
+    tmdbId: null,
+    tmdbRecommendationIds: [],
+    source: "archive",
+    isDocumentary: g.isDoc,
+    topics: ["classic", "tv"],
+    collections: g.collections,
+    episodes: eps,
+    decade: decadeOf(g.year),
+    lengthBucket: lengthBucketOf("series", null, seasons),
+    qualityLabel: qualityOfSources(eps.flatMap((e) => e.sources)),
+    sources: [primary],
+    primarySource: primary,
+  };
+}
+
 async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2));
   const pilot = args.pilot === true;
-  if (!pilot) {
-    console.log(
-      "Full ingestion is not enabled yet. Run the pilot first: npm run ingest -- --pilot",
-    );
-    return;
-  }
   const t0 = Date.now();
-  const maxTitles = Number(args["max-titles"] ?? 500);
-  const ytCap = Number(args["yt-cap"] ?? 100);
-  const dbPath = String(args.db ?? "data/pilot.sqlite");
+  const maxMinutes = Number(args["max-minutes"] ?? (pilot ? 30 : 600));
+  const deadline = t0 + maxMinutes * 60_000;
+  const stages = new Set(
+    String(
+      args.stage ?? (pilot ? "youtube,archive,merge" : "tmdb,youtube,archive,direct,merge"),
+    ).split(","),
+  );
+  const dbPath = String(args.db ?? (pilot ? "data/pilot.sqlite" : "data/catalog.sqlite"));
+  const region = process.env.WATCH_REGION ?? "KE";
+  const maxTitles = Number(args["max-titles"] ?? (pilot ? 500 : Infinity));
+  const ytCap = Number(args["yt-cap"] ?? (pilot ? 100 : YOUTUBE_CONFIG.maxVideosPerChannel));
   const db = openDb(dbPath);
   const problems: string[] = [];
-
-  // ---- Stage 1: YouTube
   const approved = loadApprovedChannels();
-  const channels = PILOT_CHANNELS.map((h) => approved.find((c) => c.handle === h)).filter(
-    (c): c is NonNullable<typeof c> => c !== undefined,
-  );
-  if (channels.length !== PILOT_CHANNELS.length)
-    problems.push("some pilot channels are not approved/found");
-  console.log(`[1/4] YouTube: ${channels.length} approved channels, newest ${ytCap} uploads each`);
-  await ingestYoutube(db, {
-    channels,
-    maxPerChannel: ytCap,
-    quotaBudget: YOUTUBE_CONFIG.dailyQuotaBudget,
-  });
-  const ytUnits = counters.youtubeUnits;
 
-  // ---- Stage 2: Archive
-  const archiveStats: ArchiveStats[] = [];
-  console.log(`[2/4] Internet Archive: ${PILOT_COLLECTIONS.map((c) => c.id).join(", ")}`);
-  for (const col of PILOT_COLLECTIONS) {
-    const s = await ingestArchiveCollection(db, col.id, { maxAccepted: 150, maxExamined: 400 });
-    archiveStats.push(s);
-    console.log(
-      `  ${col.id}: examined ${s.examined}, accepted ${s.accepted}, rejected ${JSON.stringify(s.rejected)}`,
+  let channels = approved.filter((c) => c.group !== "sports");
+  if (pilot) {
+    channels = PILOT_CHANNELS.map((h) => approved.find((c) => c.handle === h)).filter(
+      (c): c is NonNullable<typeof c> => c !== undefined,
     );
   }
+  const collections = pilot
+    ? PILOT_COLLECTIONS
+    : ARCHIVE_COLLECTIONS.filter((c) => !c.verify && !c.topics.includes("sports")).map((c) => c.id);
 
-  // ---- Build candidates
+  if (stages.has("tmdb")) {
+    console.log("[tmdb] genre sweeps, keywords, seeds, trending, details + KE providers");
+    await ingestTmdb(db, { region, pagesPerSort: Number(args["tmdb-pages"] ?? 8), deadline });
+  }
+  if (stages.has("youtube")) {
+    console.log(`[youtube] ${channels.length} approved channels, newest ${ytCap} uploads each`);
+    await ingestYoutube(db, {
+      channels,
+      maxPerChannel: ytCap,
+      quotaBudget: YOUTUBE_CONFIG.dailyQuotaBudget,
+    });
+    console.log(`  YouTube quota used this run: ${counters.youtubeUnits} units`);
+  }
+  const archiveStats: ArchiveStats[] = [];
+  if (stages.has("archive")) {
+    console.log(`[archive] ${collections.join(", ")}`);
+    for (const id of collections) {
+      if (Date.now() > deadline) break;
+      const s = await ingestArchiveCollection(db, id, {
+        maxAccepted: pilot ? 150 : 1e9,
+        maxExamined: pilot ? 400 : Number(args["archive-examine"] ?? 6000),
+        deadline,
+      });
+      archiveStats.push(s);
+      console.log(
+        `  ${id}: examined ${s.examined}, accepted ${s.accepted}, rejected ${JSON.stringify(s.rejected)}`,
+      );
+    }
+  }
+  if (stages.has("direct") && !pilot) {
+    console.log("[direct] Wikimedia Commons long-form video");
+    await ingestDirect(db, { deadline });
+  }
+  if (!stages.has("merge")) {
+    console.log("stages done (no merge)", counters, `${Math.round((Date.now() - t0) / 1000)}s`);
+    return;
+  }
+
+  // ------------------------------------------------------------------ merge
+  console.log("[merge] building candidates");
   const groupByChannel = new Map(approved.map((c) => [c.channelId, c.group]));
-  const pilotIds = new Set(channels.map((c) => c.channelId));
+  const chanIds = new Set(channels.map((c) => c.channelId));
   const ytRows = (
     db.prepare("SELECT * FROM yt_videos WHERE keep = 1").all() as {
       video_id: string;
@@ -278,7 +390,7 @@ async function main(): Promise<void> {
       view_count: number;
       thumb: string;
     }[]
-  ).filter((r) => pilotIds.has(r.channel_id));
+  ).filter((r) => chanIds.has(r.channel_id));
   const ytCands: Cand[] = ytRows.map((r) => {
     const group = groupByChannel.get(r.channel_id) as YouTubeChannelGroup;
     const q: QualityLabel = r.definition === "hd" ? "HD" : "SD";
@@ -300,8 +412,12 @@ async function main(): Promise<void> {
       source: { type: "youtube", videoId: r.video_id, channelId: r.channel_id, qualityLabel: q },
     };
   });
-  const docCollections = new Set(PILOT_COLLECTIONS.filter((c) => c.docs).map((c) => c.id));
-  const arCands: Cand[] = loadAcceptedArchive(db).map((a: ArchiveCandidate) => ({
+
+  const archive = loadAcceptedArchive(db).filter((a) => collections.includes(a.collection));
+  const grouped = groupSeries(archive.filter((a) => a.collection === "classic_tv"));
+  const leftover = new Set(grouped.leftover);
+  const nonTv = archive.filter((a) => a.collection !== "classic_tv" || leftover.has(a.identifier));
+  const arCands: Cand[] = nonTv.map((a: ArchiveCandidate) => ({
     key: `ia:${a.identifier}`,
     origin: "archive",
     rawTitle: a.title,
@@ -312,8 +428,10 @@ async function main(): Promise<void> {
     popularity: a.downloads / 1e4,
     description: a.description,
     thumb: a.thumb,
-    isDoc: docCollections.has(a.collection),
-    topics: docCollections.has(a.collection) ? ["documentary"] : ["classic"],
+    isDoc: DOC_COLLECTIONS.has(a.collection),
+    topics: DOC_COLLECTIONS.has(a.collection)
+      ? ["documentary"]
+      : (ARCHIVE_COLLECTIONS.find((c) => c.id === a.collection)?.topics ?? ["classic"]),
     collections: [a.collection],
     source: {
       type: "archive",
@@ -325,57 +443,100 @@ async function main(): Promise<void> {
       license: a.license,
     },
   }));
+  const dirCands: Cand[] = pilot ? [] : loadDirect(db);
 
   const ytD = dedupe(ytCands);
   const arD = dedupe(arCands);
-  // Pilot cap: ~60% YouTube (most-viewed first), rest Archive.
-  const ytKept = ytD.kept
-    .sort((a, b) => b.popularity - a.popularity)
-    .slice(0, Math.round(maxTitles * 0.6));
-  const arKept = arD.kept
-    .sort((a, b) => b.popularity - a.popularity)
-    .slice(0, maxTitles - ytKept.length);
-  const cands = [...ytKept, ...arKept];
+  const dirD = dedupe(dirCands);
+  let cands: Cand[];
+  if (Number.isFinite(maxTitles)) {
+    const ytKept = ytD.kept
+      .sort((a, b) => b.popularity - a.popularity)
+      .slice(0, Math.round(maxTitles * 0.6));
+    cands = [
+      ...ytKept,
+      ...arD.kept.sort((a, b) => b.popularity - a.popularity).slice(0, maxTitles - ytKept.length),
+    ];
+  } else cands = [...ytD.kept, ...arD.kept, ...dirD.kept];
   console.log(
-    `[3/4] TMDB matching: ${cands.length} candidates (YouTube ${ytKept.length}, Archive ${arKept.length}; ` +
-      `${ytD.dropped + arD.dropped} duplicate copies dropped)`,
+    `[merge] TMDB matching ${cands.length} candidates (YouTube ${ytD.kept.length}, Archive ${arD.kept.length}, direct ${dirD.kept.length})`,
   );
 
-  // ---- Stage 3: match
-  const results = await pool(cands, 5, async (c, i) => {
-    if (i > 0 && i % 100 === 0) console.log(`  matched ${i}/${cands.length}`);
+  const rawMap = new Map(loadAllRaw(db).map((r) => [titleKey(r.kind, r.id), r]));
+  // Match cache: a candidate is re-matched only if it is new or its cleaned title/year changed,
+  // so weekly refreshes only pay for new uploads.
+  const getCached = db.prepare("SELECT data FROM match_cache WHERE key = ?");
+  const putCached = db.prepare("INSERT OR REPLACE INTO match_cache (key, data) VALUES (?, ?)");
+  let cacheHits = 0;
+  const results = await pool(cands, 6, async (c, i) => {
+    if (i > 0 && i % 500 === 0) console.log(`  matched ${i}/${cands.length}`);
+    const sig = `${c.clean}|${c.year ?? ""}|${c.runtimeMin}`;
+    const hit = getCached.get(c.key) as { data: string } | undefined;
+    if (hit) {
+      const m = JSON.parse(hit.data) as {
+        sig: string;
+        status: MatchResult["status"];
+        confidence: number;
+        tmdbId: number | null;
+        reason: string;
+      };
+      if (m.sig === sig) {
+        let tmdb = m.tmdbId !== null ? (rawMap.get(titleKey("movie", m.tmdbId)) ?? null) : null;
+        if (m.tmdbId !== null && !tmdb) {
+          tmdb = await fetchRaw("movie", m.tmdbId, region);
+          rawMap.set(titleKey("movie", m.tmdbId), tmdb);
+        }
+        cacheHits++;
+        return {
+          status: m.status,
+          confidence: m.confidence,
+          tmdb,
+          reason: m.reason,
+        } as MatchResult;
+      }
+    }
     try {
-      return await matchCandidate(c);
+      const r = await matchCandidate(db, rawMap, region, c);
+      putCached.run(
+        c.key,
+        JSON.stringify({
+          sig,
+          status: r.status,
+          confidence: r.confidence,
+          tmdbId: r.tmdb?.id ?? null,
+          reason: r.reason,
+        }),
+      );
+      return r;
     } catch (err) {
       problems.push(`match failed for "${c.rawTitle}": ${String(err).slice(0, 80)}`);
       return { status: "none", confidence: 0, tmdb: null, reason: "error" } as MatchResult;
     }
   });
 
-  // ---- Stage 4: merge
-  console.log("[4/4] Merging into catalog");
-  db.exec("DELETE FROM titles");
+  console.log("[merge] building titles");
   const used = new Set<string>();
-  const groups = new Map<number, { tmdb: TmdbMovieDetails; members: Cand[] }>();
-  const standalone: Cand[] = [];
+  const byRaw = new Map<string, Cand[]>();
+  const loose: Cand[] = [];
   const review: MatchReviewEntry[] = [];
   cands.forEach((c, i) => {
     const r = results[i];
     if (r.status === "accepted" && r.tmdb && partTag(c.rawTitle) === "") {
-      const g = groups.get(r.tmdb.id) ?? { tmdb: r.tmdb, members: [] };
-      g.members.push(c);
-      groups.set(r.tmdb.id, g);
+      const k = titleKey("movie", r.tmdb.id);
+      byRaw.set(k, [...(byRaw.get(k) ?? []), c]);
       return;
     }
-    standalone.push(c);
+    loose.push(c);
     if (
       (r.status === "review" || (r.status === "accepted" && partTag(c.rawTitle) !== "")) &&
       r.tmdb
     ) {
       review.push({
-        ...(c.origin === "youtube"
-          ? { youtubeVideoId: (c.source as { videoId: string }).videoId }
-          : { archiveIdentifier: (c.source as { identifier: string }).identifier }),
+        ...(c.source.type === "youtube"
+          ? { youtubeVideoId: c.source.videoId }
+          : c.source.type === "archive"
+            ? { archiveIdentifier: c.source.identifier }
+            : {}),
         candidateTitleId: `tmdb-movie-${r.tmdb.id}`,
         reason: `"${c.rawTitle}" vs "${r.tmdb.title}": ${r.reason}${partTag(c.rawTitle) ? " (multi-part upload, not auto-merged)" : ""}`,
         confidence: r.confidence,
@@ -383,96 +544,152 @@ async function main(): Promise<void> {
     }
   });
 
+  db.exec("DELETE FROM titles");
   const titles: Title[] = [];
-  for (const [tmdbId, g] of groups) {
-    // Keep at most the best YouTube copy and the best Archive copy per TMDB title.
-    const bestYt = g.members
+  const providers: ProvidersByTitle = {};
+  for (const raw of rawMap.values()) {
+    if (!raw.poster && !raw.overview) continue;
+    const members = byRaw.get(titleKey(raw.kind, raw.id)) ?? [];
+    const bestYt = members
       .filter((m) => m.origin === "youtube")
       .reduce<Cand | null>((a, m) => (a ? better(a, m) : m), null);
-    const bestIa = g.members
-      .filter((m) => m.origin === "archive")
+    const bestIa = members
+      .filter((m) => m.origin !== "youtube")
       .reduce<Cand | null>((a, m) => (a ? better(a, m) : m), null);
-    const members = [bestYt, bestIa].filter((m): m is Cand => m !== null);
-    const slug = uniqueSlug(`${slugify(g.tmdb.title)}-${g.tmdb.release_date.slice(0, 4)}`, used);
-    titles.push(buildTitle(`tmdb-movie-${tmdbId}`, slug, members, g.tmdb, false));
+    const chosen = [bestYt, bestIa].filter((m): m is Cand => m !== null);
+    const yr = raw.releaseDate?.slice(0, 4) ?? "";
+    const slug = uniqueSlug(
+      `${slugify(raw.title)}${yr ? "-" + yr : ""}${raw.kind === "tv" ? "-tv" : ""}`,
+      used,
+    );
+    const t = fromRaw(raw, slug, chosen);
+    titles.push(t);
+    if (t.primarySource.type === "external" && raw.providers.length > 0)
+      providers[t.id] = raw.providers;
   }
-  for (const c of standalone) {
+  for (const c of loose) {
     const id =
-      c.origin === "youtube"
-        ? `youtube-${(c.source as { videoId: string }).videoId}`
-        : `archive-${(c.source as { identifier: string }).identifier}`;
+      c.source.type === "youtube"
+        ? `youtube-${c.source.videoId}`
+        : c.source.type === "archive"
+          ? `archive-${c.source.identifier}`
+          : `direct-${c.key}`;
     const slug = uniqueSlug(
       `${slugify(c.rawTitle.split("|")[0])}${c.year ? "-" + c.year : ""}`,
       used,
     );
-    titles.push(buildTitle(id, slug, [c], null, c.isDoc));
+    titles.push(standalone(c, slug, id));
+  }
+  for (const g of grouped.series) {
+    const slug = uniqueSlug(`${slugify(g.name)}${g.year ? "-" + g.year : ""}`, used);
+    titles.push(seriesTitle(g, slug));
   }
   db.transaction(() => titles.forEach((t) => upsertTitle(db, t)))();
   fs.writeFileSync("data/match-review.json", JSON.stringify(review, null, 2));
+  if (!pilot) fs.writeFileSync("data/providers.json", JSON.stringify(providers));
 
-  // ---- Validation
+  // ------------------------------------------------------------ validation
   const approvedIds = new Set(approved.map((c) => c.channelId));
   const slugs = new Set<string>();
   let bad = 0;
   const fail = (msg: string): void => {
     bad++;
-    problems.push(msg);
+    if (problems.length < 30) problems.push(msg);
   };
-  for (const t of allTitles(db)) {
+  const all = allTitles(db);
+  for (const t of all) {
     if (slugs.has(t.slug)) fail(`duplicate slug ${t.slug}`);
     slugs.add(t.slug);
-    if (
-      t.primarySource !== t.sources[0] &&
-      JSON.stringify(t.primarySource) !== JSON.stringify(t.sources[0])
-    )
-      bad++;
+    if (JSON.stringify(t.primarySource) !== JSON.stringify(t.sources[0]))
+      fail(`primarySource mismatch ${t.id}`);
     for (const s of t.sources) {
       if (s.type === "youtube" && !approvedIds.has(s.channelId))
         fail(`unapproved channel on ${t.id}`);
       if ((s.type === "archive" || s.type === "direct") && !s.license)
         fail(`no licence on ${t.id}`);
-      if (s.type !== "external" && s.qualityLabel === "Low" && !INGEST_CONFIG.includeLowQuality)
+      if (s.type !== "external" && s.qualityLabel === "Low" && !INGEST_CONFIG.includeLowQuality) {
         fail(`Low quality on ${t.id}`);
+      }
     }
     if (
+      t.kind === "movie" &&
       t.sources[0].type !== "external" &&
       (t.runtimeMinutes ?? 0) < INGEST_CONFIG.minFeatureMinutes
-    )
+    ) {
       fail(`short runtime ${t.id}`);
+    }
   }
 
-  // ---- Report
-  const secs = Math.round((Date.now() - t0) / 1000);
-  const all = allTitles(db);
+  // ----------------------------------------------------------------- report
   const count = <K extends string>(f: (t: Title) => K): Record<string, number> => {
     const o: Record<string, number> = {};
     for (const t of all) o[f(t)] = (o[f(t)] ?? 0) + 1;
     return o;
   };
+  const seedSimilar = JSON.parse(
+    (
+      db.prepare("SELECT value FROM kv WHERE key = 'seedSimilar'").get() as
+        { value: string } | undefined
+    )?.value ?? "{}",
+  ) as Record<string, string[]>;
+  const ctx = { currentYear: new Date().getFullYear(), seedSimilar };
+  const rowSizes: Record<string, Record<string, number>> = {};
+  for (const [pid, p] of Object.entries(PROFILES)) {
+    rowSizes[pid] = {};
+    for (const row of [...p.rows, ...SHARED_ROWS]) {
+      if (row.source.type === "rule")
+        rowSizes[pid][row.id] = resolveRule(all, row.source.rule, ctx, 1e9).length;
+    }
+  }
+  const smallRows = Object.entries(rowSizes).flatMap(([pid, rows]) =>
+    Object.entries(rows)
+      .filter(([, n]) => n < 30)
+      .map(([id, n]) => `${pid}/${id}=${n}`),
+  );
   const matchCounts = { accepted: 0, review: 0, none: 0 };
   results.forEach((r) => matchCounts[r.status]++);
+  const playable = all.filter((t) => t.primarySource.type !== "external");
   const report = {
     titles: all.length,
+    catalogOnly: all.length - playable.length,
+    playable: playable.length,
+    playableDocumentaries: playable.filter((t) => t.isDocumentary).length,
+    byKind: count((t) => t.kind),
     primarySource: count((t) => t.primarySource.type),
-    withBothYoutubeAndArchive: all.filter((t) => t.sources.length > 1).length,
-    quality: count((t) => t.qualityLabel ?? "none"),
-    documentaries: all.filter((t) => t.isDocumentary).length,
-    tmdbEnriched: all.filter((t) => t.tmdbId !== null).length,
+    withMultipleSources: all.filter((t) => t.sources.length > 1).length,
+    quality: count((t) => t.qualityLabel ?? "catalog-only"),
+    seriesWithEpisodes: all.filter((t) => t.episodes.length > 0).length,
+    episodes: all.reduce((n, t) => n + t.episodes.length, 0),
+    withKenyaProviders: Object.keys(providers).length,
     matching: matchCounts,
+    matchCacheHits: cacheHits,
     uncertainMatchesLogged: review.length,
-    duplicatesDropped: { youtube: ytD.dropped, archive: arD.dropped },
-    archive: archiveStats,
+    duplicatesDropped: { youtube: ytD.dropped, archive: arD.dropped, direct: dirD.dropped },
+    archive: archiveStats.map((s) => ({
+      c: s.collection,
+      examined: s.examined,
+      accepted: s.accepted,
+      rejected: s.rejected,
+    })),
+    rowsUnder30: smallRows,
     quotaAndRequests: {
-      youtubeUnits: ytUnits,
+      youtubeUnits: counters.youtubeUnits,
       tmdbRequests: counters.tmdbRequests,
       archiveRequests: counters.archiveRequests,
     },
-    seconds: secs,
+    seconds: Math.round((Date.now() - t0) / 1000),
     validationFailures: bad,
     problems: problems.slice(0, 20),
   };
-  fs.writeFileSync("data/pilot-report.json", JSON.stringify(report, null, 2));
-  console.log("\n=== PILOT REPORT ===");
+  fs.writeFileSync(
+    pilot ? "data/pilot-report.json" : "data/ingest-report.json",
+    JSON.stringify(report, null, 2),
+  );
+  fs.writeFileSync(
+    pilot ? "data/pilot-rows.json" : "data/ingest-rows.json",
+    JSON.stringify(rowSizes, null, 2),
+  );
+  console.log("\n=== REPORT ===");
   console.log(JSON.stringify(report, null, 2));
 }
 

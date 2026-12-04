@@ -1,8 +1,10 @@
+import type { WatchProvider, WatchProviderKind } from "../../src/lib/types.ts";
 import { counters, fetchJson } from "./util.ts";
 
 const BASE = "https://api.themoviedb.org/3";
 export const IMG_POSTER = "https://image.tmdb.org/t/p/w500";
 export const IMG_BACKDROP = "https://image.tmdb.org/t/p/w1280";
+const IMG_LOGO = "https://image.tmdb.org/t/p/w92";
 
 function headers(): Record<string, string> {
   const token = process.env.TMDB_API_READ_TOKEN;
@@ -10,45 +12,167 @@ function headers(): Record<string, string> {
   return { Authorization: `Bearer ${token}`, accept: "application/json" };
 }
 
-async function get<T>(path: string, params: Record<string, string> = {}): Promise<T> {
+export async function tmdbGet<T>(path: string, params: Record<string, string> = {}): Promise<T> {
   const u = new URL(BASE + path);
   for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
   counters.tmdbRequests++;
   return fetchJson<T>(u, { headers: headers() });
 }
 
-export interface TmdbSearchHit {
-  id: number;
-  title: string;
-  original_title: string;
-  release_date?: string;
-  popularity: number;
-}
+export type TmdbKind = "movie" | "tv";
 
-export interface TmdbMovieDetails {
+/** Compact record stored per TMDB title (movie or tv). */
+export interface RawTmdb {
+  kind: TmdbKind;
   id: number;
   title: string;
   overview: string;
-  release_date: string;
+  releaseDate: string | null;
   runtime: number | null;
+  seasons: number | null;
+  language: string | null;
+  rating: number | null;
+  voteCount: number;
+  popularity: number;
+  poster: string | null;
+  backdrop: string | null;
+  genres: string[];
+  keywords: string[];
+  recs: number[];
+  providers: WatchProvider[];
+  trendingRank: number | null;
+}
+
+interface RawDetails {
+  id: number;
+  title?: string;
+  name?: string;
+  overview: string;
+  release_date?: string;
+  first_air_date?: string;
+  runtime?: number | null;
+  episode_run_time?: number[];
+  number_of_seasons?: number;
+  original_language: string;
   vote_average: number;
   vote_count: number;
   popularity: number;
-  original_language: string;
   poster_path: string | null;
   backdrop_path: string | null;
-  genres: { id: number; name: string }[];
-  keywords: { keywords: { id: number; name: string }[] };
-  recommendations: { results: { id: number }[] };
+  genres: { name: string }[];
+  keywords?: { keywords?: { name: string }[]; results?: { name: string }[] };
+  recommendations?: { results: { id: number }[] };
+  "watch/providers"?: {
+    results?: Record<
+      string,
+      {
+        link: string;
+        flatrate?: { provider_name: string; logo_path: string | null }[];
+        rent?: { provider_name: string; logo_path: string | null }[];
+        buy?: { provider_name: string; logo_path: string | null }[];
+        free?: { provider_name: string; logo_path: string | null }[];
+        ads?: { provider_name: string; logo_path: string | null }[];
+      }
+    >;
+  };
 }
 
-export async function searchMovie(query: string, year: number | null): Promise<TmdbSearchHit[]> {
+const PROVIDER_KINDS: WatchProviderKind[] = ["flatrate", "free", "ads", "rent", "buy"];
+
+export async function fetchRaw(kind: TmdbKind, id: number, region: string): Promise<RawTmdb> {
+  const d = await tmdbGet<RawDetails>(`/${kind}/${id}`, {
+    append_to_response: "keywords,recommendations,watch/providers",
+  });
+  const rp = d["watch/providers"]?.results?.[region];
+  const providers: WatchProvider[] = [];
+  if (rp) {
+    for (const k of PROVIDER_KINDS) {
+      for (const p of rp[k] ?? []) {
+        providers.push({
+          name: p.provider_name,
+          logoUrl: p.logo_path ? IMG_LOGO + p.logo_path : null,
+          link: rp.link,
+          kind: k,
+        });
+      }
+    }
+  }
+  const date = (kind === "movie" ? d.release_date : d.first_air_date) || null;
+  return {
+    kind,
+    id: d.id,
+    title: (kind === "movie" ? d.title : d.name) ?? "",
+    overview: d.overview ?? "",
+    releaseDate: date,
+    runtime: kind === "movie" ? d.runtime || null : (d.episode_run_time?.[0] ?? null),
+    seasons: kind === "tv" ? (d.number_of_seasons ?? null) : null,
+    language: d.original_language ?? null,
+    rating: d.vote_count > 0 ? Math.round(d.vote_average * 10) / 10 : null,
+    voteCount: d.vote_count,
+    popularity: d.popularity,
+    poster: d.poster_path,
+    backdrop: d.backdrop_path,
+    genres: d.genres.map((g) => g.name),
+    keywords: (d.keywords?.keywords ?? d.keywords?.results ?? []).map((k) => k.name),
+    recs: (d.recommendations?.results ?? []).map((r) => r.id),
+    providers,
+    trendingRank: null,
+  };
+}
+
+export interface SearchHit {
+  id: number;
+  title?: string;
+  name?: string;
+  original_title?: string;
+  original_name?: string;
+  release_date?: string;
+  first_air_date?: string;
+  popularity: number;
+  media_type?: string;
+}
+
+export async function search(
+  kind: TmdbKind,
+  query: string,
+  year: number | null,
+): Promise<SearchHit[]> {
   const params: Record<string, string> = { query, include_adult: "false" };
-  if (year !== null) params.year = String(year);
-  const r = await get<{ results: TmdbSearchHit[] }>("/search/movie", params);
+  if (year !== null) params[kind === "movie" ? "year" : "first_air_date_year"] = String(year);
+  const r = await tmdbGet<{ results: SearchHit[] }>(`/search/${kind}`, params);
   return r.results.slice(0, 5);
 }
 
-export function movieDetails(id: number): Promise<TmdbMovieDetails> {
-  return get<TmdbMovieDetails>(`/movie/${id}`, { append_to_response: "keywords,recommendations" });
+export async function genreMap(kind: TmdbKind): Promise<Record<string, number>> {
+  const r = await tmdbGet<{ genres: { id: number; name: string }[] }>(`/genre/${kind}/list`);
+  return Object.fromEntries(r.genres.map((g) => [g.name, g.id]));
+}
+
+export async function keywordId(name: string): Promise<number | null> {
+  const r = await tmdbGet<{ results: { id: number; name: string }[] }>("/search/keyword", {
+    query: name,
+  });
+  const exact = r.results.find((k) => k.name.toLowerCase() === name.toLowerCase());
+  return (exact ?? r.results[0])?.id ?? null;
+}
+
+export async function discoverIds(
+  kind: TmdbKind,
+  params: Record<string, string>,
+  pages: number,
+): Promise<number[]> {
+  const ids: number[] = [];
+  for (let page = 1; page <= pages; page++) {
+    const r = await tmdbGet<{ results: { id: number }[]; total_pages: number }>(
+      `/discover/${kind}`,
+      {
+        include_adult: "false",
+        page: String(page),
+        ...params,
+      },
+    );
+    ids.push(...r.results.map((x) => x.id));
+    if (page >= r.total_pages) break;
+  }
+  return ids;
 }

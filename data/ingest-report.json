@@ -1,0 +1,54 @@
+{
+  "titles": 55169,
+  "catalogOnly": 15090,
+  "playable": 40079,
+  "playableDocumentaries": 23996,
+  "byKind": {
+    "movie": 49385,
+    "series": 5784
+  },
+  "primarySource": {
+    "external": 15090,
+    "archive": 7393,
+    "direct": 343,
+    "youtube": 32343
+  },
+  "withMultipleSources": 83,
+  "quality": {
+    "catalog-only": 15090,
+    "SD": 8605,
+    "HD": 31474
+  },
+  "seriesWithEpisodes": 12,
+  "episodes": 67,
+  "withKenyaProviders": 2644,
+  "matching": {
+    "accepted": 2249,
+    "review": 2218,
+    "none": 35715
+  },
+  "matchCacheHits": 40182,
+  "uncertainMatchesLogged": 2222,
+  "duplicatesDropped": {
+    "youtube": 3378,
+    "archive": 702,
+    "direct": 4
+  },
+  "archive": [],
+  "rowsUnder30": [
+    "maurice/sports=0",
+    "maurice/sports-documentaries=0",
+    "rgee/sports=0",
+    "rgee/sports-documentaries=0",
+    "explore/sports=0",
+    "explore/sports-documentaries=0"
+  ],
+  "quotaAndRequests": {
+    "youtubeUnits": 0,
+    "tmdbRequests": 0,
+    "archiveRequests": 0
+  },
+  "seconds": 14,
+  "validationFailures": 0,
+  "problems": []
+}

@@ -2,12 +2,25 @@
 
 ## Current phase
 
-Phase 2 — Ingestion: PILOT done and reported. Waiting for Maurice's approval before the full run.
+Phase 2 — Ingestion: FULL RUN done and reported (2026-12-04). Waiting for Maurice before Phase 3.
 
 ## Completed
 
 - Phase 0: complete. `npm run check-keys` reports OK for TMDB and YouTube (verified).
 - Phase 1: data model + three profiles APPROVED by Maurice. Revision 3 (scope expansion) complete; waiting on channel approvals.
+- Phase 2: pilot approved; full ingestion complete.
+
+### Phase 2 — full ingestion (2026-12-04)
+
+- **Result:** 55,169 titles (40,079 playable in-site, 15,090 catalog-only with KE provider links where TMDB has them). 49,385 movies/videos, 5,784 series. 23,996 playable documentaries. Quality: 31,474 HD, 8,605 SD, 0 Low. 2,644 titles have Kenya providers. 0 validation failures.
+- **Primary source:** YouTube 32,343 · Archive 7,393 · Wikimedia 343 · external 15,090. 83 titles have more than one source (YouTube + Archive fallback now proven on real data).
+- **Inputs:** YouTube read 162,900 uploads from 100 approved channels and kept 35,721 (20 min or longer, embeddable, public). Archive accepted 8,256 (feature_films 3,276, prelinger 2,199, nasa 2,207, classic_tv 471, others 103). Wikimedia accepted 317 of 1,928 examined. TMDB holds 12,581 detail records.
+- **Matching:** 40,182 candidates; 2,249 auto-accepted, 2,218 sent to review (`data/match-review.json`), 35,715 standalone (mostly YouTube documentaries with no TMDB entry, as expected). Duplicates dropped: YouTube 3,378, Archive 702, direct 4.
+- **Cost:** about 6,500 YouTube units (estimated from 162,900 uploads at 50 per call, two calls per page; within one day's 8,500 budget; the YouTube stage now logs its own unit count per run), about 64,000 TMDB requests in total, about 30,000 Archive requests. Wall time about 4 h across stages.
+- **Idempotent/resumable:** each stage stops at `--max-minutes` and resumes from SQLite state. A repeat merge took 14 s (40,182/40,182 match-cache hits, 0 API calls).
+- **New files:** `scripts/ingest-tmdb.ts`, `ingest-direct.ts` (Wikimedia), `group-series.ts`, `export-catalog.ts` (`npm run export-catalog`), `status.ts`, `inspect.ts`, `reset-tmdb-queries.ts`, `src/lib/rules.ts`, `src/lib/catalog.ts` (browse/search/paginate over the full catalog).
+- **Fixes during the run:** Archive advancedsearch fails past 10,000 results (HTTP 507), so it now uses the cursor-based scrape API. Wikimedia rate limits (HTTP 429) are handled with pacing and backoff. Trusted collections skip the licenseurl search filter (NASA went from 199 to 2,207). Playable titles take runtime from the file, not TMDB. A match cache was added. The CC0/PD-mark year safeguard (described under Decisions) was added.
+- **Storage:** the working DB `data/catalog.sqlite` (330 MB, all API caches) stays gitignored. The site reads a slim export `data/catalog.db` (titles only, brotli-compressed JSON, 56 MB), which is gitignored until the hosting decision (see Open issues).
 
 ### Phase 1 — revision 3 (scope expansion: catalog size, Live TV, Sports)
 
@@ -84,7 +97,20 @@ plus the create-next-app scaffold.
 - "Hidden gems" `maxPopularity: 30` is a guess on TMDB's popularity scale; tune after the first ingest.
 - Shared row order: Continue Watching, Top Picks, Because You Watched, My List, Trending, Free to Watch, Documentaries (hidden when empty; duplicates by id shown once). Profile rows come first.
 
+### Phase 2 decisions
+
+- Archive licence policy (b) applied: CC BY-family, CC0 or PD-mark accepted; the old `licenses/publicdomain/` URL alone is rejected; `prelinger` and `nasa` are trusted collections. **Extra safeguard:** CC0/PD-mark items dated 1978 or later are rejected, because works from that year onward are automatically copyrighted.
+- Uncertain matches are left unmerged (standalone titles) and logged for review.
+- Hidden Gems cutoff left at 30 for now (no row fell short).
+- Blender open movies are all under 20 min, so they yield 0 under the feature-length rule.
+
 ## Open issues
+
+- **Catalog hosting (decision needed):** `data/catalog.db` is 56 MB. Committing it works (under GitHub's 100 MB limit) but adds about 56 MB to git history on every refresh. Alternatives: Git LFS, or a hosted DB later (Supabase, the optional phase).
+- **Series grouping is weak:** classic_tv produced only 12 series / 67 episodes; most of the 471 items lack episode markers and remain standalone titles. Improve in a later pass (title-based grouping).
+- **2,218 uncertain matches** in `data/match-review.json` are unreviewed (no harm; they stay standalone).
+- **Content mix:** the "documentary" count includes long news/talk uploads from broadcaster channels (e.g. Al Jazeera, K24, US National Archives lectures). Rows sort by popularity, so impact is limited; per-channel topic tags could refine this.
+- **Sports rows are empty** (sports deferred by decision): `sports` and `sports-documentaries` show 0 in all three profiles. Every other row of every profile has at least 30 titles.
 
 - **Maurice to approve channels** in `data/youtube-sources.json` (125 proposed) and `data/live-channels.json` (28 draft).
 - **YouTube quota:** all 147 channels hold about 4.4M videos; a full scan would take weeks of quota. Plan: cap 2,000 newest uploads per channel plus a daily budget (see the estimate in the revision-3 report). A free quota-increase request may be wanted later.
