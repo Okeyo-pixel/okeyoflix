@@ -1,221 +1,1328 @@
 {
-  "_comment": "Curated, hand-edited. Ingestion ONLY reads channels with approved=true. Channel ids were verified against the YouTube Data API on 2026-12-04. Nothing is approved until Maurice says so.",
+  "_comment": "Curated, hand-edited. Ingestion ONLY reads channels with approved=true. Channel ids verified against the YouTube Data API on 2026-12-04 (id exists, name/country/size match); the API does not expose the verified-badge, so 'official' rests on the justification given. Groups: documentary, studio-film, classic-film, archive, africa, science, sports.",
   "channels": [
     {
       "name": "DW Documentary",
       "handle": "dwdocumentary",
       "channelId": "UCW39zufHfsuGgpLviKh297Q",
-      "category": "documentary",
-      "tier": "recommended",
-      "approved": false,
+      "group": "documentary",
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "German public broadcaster, official full documentaries"
     },
     {
       "name": "Al Jazeera English",
       "handle": "aljazeeraenglish",
       "channelId": "UCNye-wNBqNL5ZzHSJj3l8Bg",
-      "category": "documentary",
-      "tier": "recommended",
-      "approved": false,
+      "group": "documentary",
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Broadcaster; mostly news, but docs are mixed in. Duration filter (>=20 min) applies"
     },
     {
       "name": "BBC Earth",
       "handle": "bbcearth",
       "channelId": "UCwmZiChSryoWQCZMIQezgTg",
-      "category": "documentary",
-      "tier": "recommended",
-      "approved": false,
+      "group": "documentary",
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Official; nature. Many uploads are short clips, so the >=20 min filter matters"
     },
     {
       "name": "BBC Select",
       "handle": "BBCSelect",
       "channelId": "UCMTx_OGd-g4dVvhRKVUu9aQ",
-      "category": "documentary",
-      "tier": "recommended",
-      "approved": false,
+      "group": "documentary",
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Official BBC documentary channel"
     },
     {
       "name": "PBS",
       "handle": "PBS",
       "channelId": "UCgyeJxD05YnoDquRMNBfBqw",
-      "category": "documentary",
-      "tier": "recommended",
-      "approved": false,
+      "group": "documentary",
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Official US public broadcaster"
     },
     {
       "name": "FRONTLINE PBS | Official",
       "handle": "frontline",
       "channelId": "UC3ScyryU9Oy9Wse3a8OAmYQ",
-      "category": "documentary",
-      "tier": "recommended",
-      "approved": false,
+      "group": "documentary",
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Official; full investigative documentaries"
     },
     {
       "name": "NOVA PBS Official",
       "handle": "novapbs",
       "channelId": "UCjHz5SVHeMT0AViCYZvsGDA",
-      "category": "documentary",
-      "tier": "recommended",
-      "approved": false,
+      "group": "documentary",
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Official; science documentaries"
     },
     {
       "name": "Smithsonian Channel",
       "handle": "SmithsonianChannel",
       "channelId": "UCWqPRUsJlZaDp-PVbqEch9g",
-      "category": "documentary",
-      "tier": "recommended",
-      "approved": false,
+      "group": "documentary",
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Official; history, science, nature"
     },
     {
       "name": "NASA",
       "handle": "NASA",
       "channelId": "UCLA_DiR1FfKNvjuUpBHmylQ",
-      "category": "documentary",
-      "tier": "recommended",
-      "approved": false,
+      "group": "science",
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "US government; public-domain content"
     },
     {
       "name": "National Geographic",
       "handle": "NatGeo",
       "channelId": "UCpVm7bg6pXKo1Pr6k5kxG9A",
-      "category": "documentary",
-      "tier": "recommended",
-      "approved": false,
+      "group": "documentary",
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Official; mix of full episodes and clips"
     },
     {
       "name": "VICE",
       "handle": "VICE",
       "channelId": "UCn8zNIfYAQNdrFRrr8oibKw",
-      "category": "documentary",
-      "tier": "recommended",
-      "approved": false,
+      "group": "documentary",
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Official; documentary-style reports"
     },
     {
       "name": "ARTE",
       "handle": "arte",
       "channelId": "UCwI-JbGNsojunnHbFAc0M4Q",
-      "category": "documentary",
-      "tier": "recommended",
-      "approved": false,
+      "group": "documentary",
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Franco-German public broadcaster; check language of uploads"
     },
     {
       "name": "vpro documentary",
       "handle": "vprodocumentary",
       "channelId": "UC9sXw4ZdPEIp6bYGvLW-_iA",
-      "category": "documentary",
-      "tier": "recommended",
-      "approved": false,
+      "group": "documentary",
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Dutch public broadcaster; English-subtitled documentaries"
     },
     {
       "name": "CBC Docs",
       "handle": "CBCDocs",
       "channelId": "UCsEbwT3FHpAey6prlu7tNhw",
-      "category": "documentary",
-      "tier": "recommended",
-      "approved": false,
+      "group": "documentary",
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Canadian public broadcaster"
     },
     {
       "name": "Channel 4",
       "handle": "Channel4",
       "channelId": "UCiZ47iCEOmqsyZU_6XP9ekg",
-      "category": "documentary",
-      "tier": "recommended",
-      "approved": false,
+      "group": "documentary",
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "UK broadcaster; mixed content, documentary filter needed"
     },
     {
       "name": "HISTORY",
       "handle": "history",
       "channelId": "UC9MAhZQQd9egwWCxrwSIsJQ",
-      "category": "documentary",
-      "tier": "recommended",
-      "approved": false,
+      "group": "documentary",
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Official TV network channel"
     },
     {
       "name": "DW Africa",
       "handle": "DWAfrica",
       "channelId": "UCRtIFvovmIXu9vQ69Tmcbow",
-      "category": "documentary",
-      "tier": "recommended",
-      "approved": false,
+      "group": "africa",
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Official DW; Africa-focused, relevant for Kenya"
     },
     {
       "name": "Journeyman Pictures",
       "handle": "journeyman",
       "channelId": "UCM2YmsRUeIbRkqjgNm0eTGQ",
-      "category": "documentary",
-      "tier": "review",
-      "approved": false,
+      "group": "documentary",
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Independent documentary distributor; appears to publish its own catalogue. Please confirm"
     },
     {
       "name": "Timeline - World History Documentaries",
       "handle": "TimelineChannel",
       "channelId": "UC88lvyJe7aHZmcvzvubDFRg",
-      "category": "documentary",
-      "tier": "review",
-      "approved": false,
+      "group": "documentary",
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Licensed-catalogue channel, not a broadcaster. Please confirm"
     },
     {
       "name": "Real Stories",
       "handle": "RealStories",
       "channelId": "UCu4XcDBdnZkV6-5z2f16M0g",
-      "category": "documentary",
-      "tier": "review",
-      "approved": false,
+      "group": "documentary",
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Licensed-catalogue channel, not a broadcaster. Please confirm"
     },
     {
       "name": "Free Documentary",
       "handle": "FreeDocumentary",
       "channelId": "UCijcd0GR0fkxCAZwkiuWqtQ",
-      "category": "documentary",
-      "tier": "review",
+      "group": "documentary",
       "approved": false,
-      "note": "Unsure of rights status for every upload. Left unapproved; your call"
+      "approvedBy": null,
+      "note": "Operated by Quintus Studios GmbH (Berlin), a channel operator/distributor that mostly licenses factual content from distributors (e.g. ZDF Enterprises, All3Media, Autentic) plus some own productions. Awaiting Maurice's decision."
     },
     {
       "name": "Popcornflix",
       "handle": "Popcornflix",
       "channelId": "UCVFYikepF-avelvuIaQ_lHA",
-      "category": "film",
-      "tier": "review",
-      "approved": false,
+      "group": "studio-film",
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Ad-supported free movie channel run by the rights holder. Please confirm it is still official"
     },
     {
       "name": "The Film Detective",
       "handle": "TheFilmDetective",
       "channelId": "UCWNH6WeWgwMaWbO_5VfhiTQ",
-      "category": "film",
-      "tier": "review",
-      "approved": false,
+      "group": "classic-film",
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-04)",
       "note": "Classic / public-domain film restorations. Please confirm"
     },
     {
-      "name": "Kino Lorber",
-      "handle": "KinoLorber",
-      "channelId": "UCtlPYzQ188v4gHQ5VyikNiw",
-      "category": "film",
-      "tier": "review",
+      "name": "Channel 5",
+      "handle": "Channel5",
+      "channelId": "UC1XSYJz0tzqNONTlIoRpqog",
+      "group": "documentary",
       "approved": false,
-      "note": "Mostly trailers; probably low yield. Likely skip"
+      "approvedBy": null,
+      "note": "UK broadcaster Channel 5; full episodes and documentaries"
+    },
+    {
+      "name": "Sky HISTORY UK",
+      "handle": "SkyHistoryUK",
+      "channelId": "UC4TVRLL9qjUOsY9ewUZ9sJA",
+      "group": "documentary",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Sky HISTORY UK official channel"
+    },
+    {
+      "name": "The Guardian",
+      "handle": "TheGuardian",
+      "channelId": "UCHpw8xwDNhU9gdohEcJu4aA",
+      "group": "documentary",
+      "approved": false,
+      "approvedBy": null,
+      "note": "The Guardian's official documentary output"
+    },
+    {
+      "name": "ZDF",
+      "handle": "ZDF",
+      "channelId": "UC_EnhS-vNDc6Eo9nyQHC2YQ",
+      "group": "documentary",
+      "approved": false,
+      "approvedBy": null,
+      "note": "German public broadcaster ZDF; Dokus"
+    },
+    {
+      "name": "France TV",
+      "handle": "francetv",
+      "channelId": "UCh4o9ioiqbUveUrCLP8Wv6A",
+      "group": "documentary",
+      "approved": false,
+      "approvedBy": null,
+      "note": "France Télévisions official channel (French-language)"
+    },
+    {
+      "name": "RTÉ - IRELAND’S NATIONAL PUBLIC SERVICE MEDIA",
+      "handle": "RTE",
+      "channelId": "UCGnlgHCdAsCNeAdNRTbS4hg",
+      "group": "documentary",
+      "approved": false,
+      "approvedBy": null,
+      "note": "RTÉ, Ireland's public broadcaster"
+    },
+    {
+      "name": "DW Planet A",
+      "handle": "DWPlanetA",
+      "channelId": "UCb72Gn5LXaLEcsOuPKGfQOg",
+      "group": "documentary",
+      "approved": false,
+      "approvedBy": null,
+      "note": "DW Planet A; official Deutsche Welle environment documentaries"
+    },
+    {
+      "name": "DW Travel",
+      "handle": "DWTravel",
+      "channelId": "UCAjA4SbeRNqig8NdNszDBsA",
+      "group": "documentary",
+      "approved": false,
+      "approvedBy": null,
+      "note": "DW Travel; official Deutsche Welle"
+    },
+    {
+      "name": "DW Shift",
+      "handle": "DWShift",
+      "channelId": "UCB4x7sPXy30bRblHS9QNEQQ",
+      "group": "documentary",
+      "approved": false,
+      "approvedBy": null,
+      "note": "DW Shift; official Deutsche Welle tech documentaries"
+    },
+    {
+      "name": "Discovery",
+      "handle": "Discovery",
+      "channelId": "UCqOoboPm3uhY_YXhvhmL-WA",
+      "group": "documentary",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Discovery official channel"
+    },
+    {
+      "name": "Science Channel",
+      "handle": "ScienceChannel",
+      "channelId": "UCvJiYiBUbw4tmpRSZT2r1Hw",
+      "group": "documentary",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Science Channel official"
+    },
+    {
+      "name": "Animal Planet",
+      "handle": "AnimalPlanet",
+      "channelId": "UCkEBDbzLyH-LbB2FgMoSMaQ",
+      "group": "documentary",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Animal Planet official"
+    },
+    {
+      "name": "Investigation Discovery",
+      "handle": "investigationdiscovery",
+      "channelId": "UC08wrceRCWhajGG4udhETww",
+      "group": "documentary",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Investigation Discovery official"
+    },
+    {
+      "name": "TLC",
+      "handle": "tlc",
+      "channelId": "UCqf2gzmKtH3PaAbt-qgFFsw",
+      "group": "documentary",
+      "approved": false,
+      "approvedBy": null,
+      "note": "TLC official"
+    },
+    {
+      "name": "A&E",
+      "handle": "aetv",
+      "channelId": "UCNIFiHaLZkYASaWDdkC1njg",
+      "group": "documentary",
+      "approved": false,
+      "approvedBy": null,
+      "note": "A&E official (true-crime and biography docs)"
+    },
+    {
+      "name": "Travel Channel",
+      "handle": "travelchannel",
+      "channelId": "UCJUAqHnkDX15IvFoXIGTm2A",
+      "group": "documentary",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Travel Channel official"
+    },
+    {
+      "name": "American Experience | PBS",
+      "handle": "AmericanExperiencePBS",
+      "channelId": "UC5zrlRzhT_cFI9zT6uQSijg",
+      "group": "documentary",
+      "approved": false,
+      "approvedBy": null,
+      "note": "PBS American Experience; official history documentaries"
+    },
+    {
+      "name": "Independent Lens",
+      "handle": "IndependentLens",
+      "channelId": "UCnDUknWztWaLs7motsqGwPg",
+      "group": "documentary",
+      "approved": false,
+      "approvedBy": null,
+      "note": "PBS Independent Lens; official"
+    },
+    {
+      "name": "WORLD",
+      "handle": "worldchannel",
+      "channelId": "UC1Rd6TW8lAbC68e5-Q9cKuA",
+      "group": "documentary",
+      "approved": false,
+      "approvedBy": null,
+      "note": "WORLD Channel (PBS); official"
+    },
+    {
+      "name": "GBH",
+      "handle": "gbh",
+      "channelId": "UChfkklCUjjk-dKZEMPWlIjA",
+      "group": "documentary",
+      "approved": false,
+      "approvedBy": null,
+      "note": "GBH, major US public media producer"
+    },
+    {
+      "name": "The New Yorker",
+      "handle": "newyorker",
+      "channelId": "UCsD-Qms-AkXDrsU962OicLw",
+      "group": "documentary",
+      "approved": false,
+      "approvedBy": null,
+      "note": "The New Yorker's official documentary output"
+    },
+    {
+      "name": "MagellanTV",
+      "handle": "MagellanTV",
+      "channelId": "UC62NeTy6Ocd5Jmh_963mLFg",
+      "group": "documentary",
+      "approved": false,
+      "approvedBy": null,
+      "note": "MagellanTV, documentary streaming service; official promos plus some full docs (review)"
+    },
+    {
+      "name": "NHK WORLD-JAPAN",
+      "handle": "NHKWORLDJAPAN",
+      "channelId": "UCSPEjw8F2nQDtmUKPFNF7_A",
+      "group": "documentary",
+      "approved": false,
+      "approvedBy": null,
+      "note": "NHK WORLD-JAPAN, Japan's international public broadcaster"
+    },
+    {
+      "name": "CNA Insider",
+      "handle": "CNAInsider",
+      "channelId": "UC_Lnb8ZHqqgLbp-7hltuT9w",
+      "group": "documentary",
+      "approved": false,
+      "approvedBy": null,
+      "note": "CNA Insider (Singapore, Mediacorp); official documentaries"
+    },
+    {
+      "name": "CGTN Documentary",
+      "handle": "CGTNDocumentary",
+      "channelId": "UCq2Cg1w0sfmo_HcxbUMsXqA",
+      "group": "documentary",
+      "approved": false,
+      "approvedBy": null,
+      "note": "CGTN Documentary; Chinese state broadcaster (state-run: say if you want it excluded)"
+    },
+    {
+      "name": "TRT Documentary",
+      "handle": "TRTDocumentary",
+      "channelId": "UCZxotEVVFDruLgXqan9ALAg",
+      "group": "documentary",
+      "approved": false,
+      "approvedBy": null,
+      "note": "TRT Documentary; Turkish public broadcaster"
+    },
+    {
+      "name": "TRT World",
+      "handle": "TRTWorld",
+      "channelId": "UC7fWeaHhqgM4Ry-RMpM2YYw",
+      "group": "documentary",
+      "approved": false,
+      "approvedBy": null,
+      "note": "TRT World; Turkish public broadcaster (state-run)"
+    },
+    {
+      "name": "KBS WORLD TV",
+      "handle": "KBSWORLDTV",
+      "channelId": "UC5BMQOsAB8hKUyHu9KI6yig",
+      "group": "documentary",
+      "approved": false,
+      "approvedBy": null,
+      "note": "KBS WORLD, Korea's public broadcaster"
+    },
+    {
+      "name": "Al Jazeera Documentary الجزيرة الوثائقية",
+      "handle": "AlJazeeraDocumentary",
+      "channelId": "UC0LSnqrwqtMwl2YwfUpO66g",
+      "group": "documentary",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Al Jazeera Documentary (Arabic-language, Qatar)"
+    },
+    {
+      "name": "ABC Australia",
+      "handle": "ABCaustralia",
+      "channelId": "UC5iLnYoF4Ryb63YdGD9RfWQ",
+      "group": "documentary",
+      "approved": false,
+      "approvedBy": null,
+      "note": "ABC Australia, national public broadcaster"
+    },
+    {
+      "name": "SBS On Demand",
+      "handle": "SBSOnDemand",
+      "channelId": "UCupDOc54HJbIPtgLjhABOZw",
+      "group": "documentary",
+      "approved": false,
+      "approvedBy": null,
+      "note": "SBS On Demand, Australian public broadcaster"
+    },
+    {
+      "name": "ABC Science",
+      "handle": "ABCScience",
+      "channelId": "UCR_kFbcwWy1cKLCkmcMf4lg",
+      "group": "science",
+      "approved": false,
+      "approvedBy": null,
+      "note": "ABC Science (Australia); official"
+    },
+    {
+      "name": "NFB",
+      "handle": "NFB",
+      "channelId": "UCeihXBww7ckKsKDF3JX13gA",
+      "group": "documentary",
+      "approved": false,
+      "approvedBy": null,
+      "note": "National Film Board of Canada; official, 7,000+ titles"
+    },
+    {
+      "name": "TVO Docs",
+      "handle": "TVO",
+      "channelId": "UCerKNh8xgFXstLdgVlikaxQ",
+      "group": "documentary",
+      "approved": false,
+      "approvedBy": null,
+      "note": "TVO Docs; Ontario public broadcaster, free documentaries"
+    },
+    {
+      "name": "TVNZ (Television New Zealand)",
+      "handle": "TVNZ",
+      "channelId": "UCix2g3-xnnNpirbMhAnCgcQ",
+      "group": "documentary",
+      "approved": false,
+      "approvedBy": null,
+      "note": "TVNZ, New Zealand public broadcaster"
+    },
+    {
+      "name": "FilmRise Movies",
+      "handle": "FilmRiseMovies",
+      "channelId": "UC8IHAQMuiJdY6ALuhG7iU8Q",
+      "group": "studio-film",
+      "approved": false,
+      "approvedBy": null,
+      "note": "FilmRise Movies; rights-holder/distributor, ad-supported full movies"
+    },
+    {
+      "name": "FilmRise Documentaries",
+      "handle": "FilmRiseDocumentaries",
+      "channelId": "UCcsja3nlq2R1belenHR0j0Q",
+      "group": "studio-film",
+      "approved": false,
+      "approvedBy": null,
+      "note": "FilmRise Documentaries; rights-holder/distributor"
+    },
+    {
+      "name": "Troma Entertainment",
+      "handle": "TromaEntertainment",
+      "channelId": "UC4O0LNYmaOczcSMHA_FE1Mw",
+      "group": "studio-film",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Troma Entertainment; the studio's own official channel"
+    },
+    {
+      "name": "Full Moon Features",
+      "handle": "FullMoonFeatures",
+      "channelId": "UCHi9aY-Fv7rvllbCCA78W3Q",
+      "group": "studio-film",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Full Moon Features; studio's own official channel"
+    },
+    {
+      "name": "British Pathé",
+      "handle": "britishpathe",
+      "channelId": "UCGp4u0WHLsK8OAxnvwiTyhA",
+      "group": "archive",
+      "approved": false,
+      "approvedBy": null,
+      "note": "British Pathé; owner of the newsreel archive"
+    },
+    {
+      "name": "PeriscopeFilm",
+      "handle": "PeriscopeFilm",
+      "channelId": "UCddem5RlB3bQe99wyY49g0g",
+      "group": "archive",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Periscope Film; archival film library (licensor)"
+    },
+    {
+      "name": "US National Archives",
+      "handle": "usnationalarchives",
+      "channelId": "UCnAsiniI4DF7vAAe7omWWFQ",
+      "group": "archive",
+      "approved": false,
+      "approvedBy": null,
+      "note": "US National Archives; government, public-domain film"
+    },
+    {
+      "name": "The National Archives UK",
+      "handle": "TheNationalArchivesUK",
+      "channelId": "UCUuzebc1yADDJEnOLA5P9xw",
+      "group": "archive",
+      "approved": false,
+      "approvedBy": null,
+      "note": "UK National Archives; official"
+    },
+    {
+      "name": "AP Archive",
+      "handle": "APArchive",
+      "channelId": "UCHTK-2W11Vh1V4uwofOfR4w",
+      "group": "archive",
+      "approved": false,
+      "approvedBy": null,
+      "note": "AP Archive; owner of the footage (mostly clips: the 20-minute filter applies)"
+    },
+    {
+      "name": "Imperial War Museums",
+      "handle": "ImperialWarMuseums",
+      "channelId": "UC3uAjWoLZ4bSi6qI9SjALxA",
+      "group": "archive",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Imperial War Museums; owner of the film collection"
+    },
+    {
+      "name": "K24TV",
+      "handle": "k24tv",
+      "channelId": "UCt3SE-Mvs3WwP7UW-PiFdqQ",
+      "group": "africa",
+      "approved": false,
+      "approvedBy": null,
+      "note": "K24 TV, Kenyan broadcaster"
+    },
+    {
+      "name": "TV47 Kenya",
+      "handle": "TV47Kenya",
+      "channelId": "UC_zA9UIWE1fB-jfFk_DBSYw",
+      "group": "africa",
+      "approved": false,
+      "approvedBy": null,
+      "note": "TV47 Kenya, Kenyan broadcaster"
+    },
+    {
+      "name": "Switch TV",
+      "handle": "SwitchTVKenya",
+      "channelId": "UCUhrpGr_luwUzVaxiW5Jkhw",
+      "group": "africa",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Switch TV, Kenyan broadcaster"
+    },
+    {
+      "name": "KTN Entertainment",
+      "handle": "KTNHome",
+      "channelId": "UCkWr5PLM8hp8M4WNIkjpKsQ",
+      "group": "africa",
+      "approved": false,
+      "approvedBy": null,
+      "note": "KTN Home/Entertainment (Standard Group, Kenya)"
+    },
+    {
+      "name": "Citizen TV Kenya",
+      "handle": "kenyacitizentv",
+      "channelId": "UChBQgieUidXV1CmDxSdRm3g",
+      "group": "africa",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Citizen TV Kenya (Royal Media Services); main channel"
+    },
+    {
+      "name": "NTV Kenya",
+      "handle": "ntvkenyaonline",
+      "channelId": "UCqBJ47FjJcl61fmSbcadAVg",
+      "group": "africa",
+      "approved": false,
+      "approvedBy": null,
+      "note": "NTV Kenya (Nation Media Group)"
+    },
+    {
+      "name": "KTN News Kenya",
+      "handle": "ktnnews_kenya",
+      "channelId": "UCKVsdeoHExltrWMuK0hOWmg",
+      "group": "africa",
+      "approved": false,
+      "approvedBy": null,
+      "note": "KTN News Kenya (Standard Group)"
+    },
+    {
+      "name": "KBC Channel 1",
+      "handle": "kbcchannel1news",
+      "channelId": "UCypNjM5hP1qcUqQZe57jNfg",
+      "group": "africa",
+      "approved": false,
+      "approvedBy": null,
+      "note": "KBC Channel 1, Kenya Broadcasting Corporation (state broadcaster)"
+    },
+    {
+      "name": "KBC Channel 1 TV Shows",
+      "handle": "kbcchannel1tvshows",
+      "channelId": "UCegApUZsuaWaXYf5g9W8Mzw",
+      "group": "africa",
+      "approved": false,
+      "approvedBy": null,
+      "note": "KBC Channel 1 TV Shows; official KBC channel"
+    },
+    {
+      "name": "KBC Sports",
+      "handle": "sportskbc",
+      "channelId": "UCY3sN-i-2viO56HVrW_MH8g",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "KBC Sports; Kenya's state broadcaster"
+    },
+    {
+      "name": "Inooro TV",
+      "handle": "inoorotvkenya",
+      "channelId": "UCZlNMLTVNxzwB0axilK-rDw",
+      "group": "africa",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Inooro TV (Royal Media Services), Kikuyu-language"
+    },
+    {
+      "name": "Maisha Magic East",
+      "handle": "maishamagicloko",
+      "channelId": "UCpOa_fVx0-V2wmEw79zdZTg",
+      "group": "africa",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Maisha Magic East (MultiChoice); Kenyan drama and entertainment"
+    },
+    {
+      "name": "africanews",
+      "handle": "africanews",
+      "channelId": "UC1_E8NeF5QHY2dtdLRBCCLA",
+      "group": "africa",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Africanews (Euronews group)"
+    },
+    {
+      "name": "CGTN Africa",
+      "handle": "CGTNAfrica",
+      "channelId": "UCMeYPU1YfXjxsUa6QXWsfjg",
+      "group": "africa",
+      "approved": false,
+      "approvedBy": null,
+      "note": "CGTN Africa (Nairobi hub; state broadcaster)"
+    },
+    {
+      "name": "TRT Afrika",
+      "handle": "TRTAfrika",
+      "channelId": "UC0yLX6hpcYhAU3iVjhwD5-A",
+      "group": "africa",
+      "approved": false,
+      "approvedBy": null,
+      "note": "TRT Afrika (Turkish public broadcaster)"
+    },
+    {
+      "name": "BBC News Africa",
+      "handle": "BBCAfrica",
+      "channelId": "UCvhPRRiwI1_p4OBsY0yz6mg",
+      "group": "africa",
+      "approved": false,
+      "approvedBy": null,
+      "note": "BBC News Africa"
+    },
+    {
+      "name": "VOA Africa",
+      "handle": "VOAAfrica",
+      "channelId": "UC_wEFPo0aHFIAhkB7SC7PVw",
+      "group": "africa",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Voice of America Africa (US government)"
+    },
+    {
+      "name": "SABC News",
+      "handle": "SABCDigitalNews",
+      "channelId": "UC8yH-uI81UUtEMDsowQyx1g",
+      "group": "africa",
+      "approved": false,
+      "approvedBy": null,
+      "note": "SABC News (South African public broadcaster)"
+    },
+    {
+      "name": "SABC",
+      "handle": "SABC",
+      "channelId": "UCHENUm6Z3ty8xPayJ5kNc5g",
+      "group": "africa",
+      "approved": false,
+      "approvedBy": null,
+      "note": "SABC main channel"
+    },
+    {
+      "name": "Channels Television",
+      "handle": "ChannelsTelevision",
+      "channelId": "UCEXGDNclvmg6RW0vipJYsTQ",
+      "group": "africa",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Channels Television (Nigeria)"
+    },
+    {
+      "name": "NTVUganda",
+      "handle": "NTVUganda",
+      "channelId": "UCwga1dPCqBddbtq5KYRii2g",
+      "group": "africa",
+      "approved": false,
+      "approvedBy": null,
+      "note": "NTV Uganda"
+    },
+    {
+      "name": "Arise News",
+      "handle": "ARISENewsChannel",
+      "channelId": "UCyEJX-kSj0kOOCS7Qlq2G7g",
+      "group": "africa",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Arise News (Nigeria/UK)"
+    },
+    {
+      "name": "NASA Jet Propulsion Laboratory",
+      "handle": "NASAJPL",
+      "channelId": "UCryGec9PdUCLjpJW2mgCuLw",
+      "group": "science",
+      "approved": false,
+      "approvedBy": null,
+      "note": "NASA Jet Propulsion Laboratory; US government"
+    },
+    {
+      "name": "NASA Goddard",
+      "handle": "NASAGoddard",
+      "channelId": "UCAY-SMFNfynqz1bdoaV8BeQ",
+      "group": "science",
+      "approved": false,
+      "approvedBy": null,
+      "note": "NASA Goddard; US government"
+    },
+    {
+      "name": "NASA's Kennedy Space Center",
+      "handle": "NASAKennedy",
+      "channelId": "UCjJtr2fFcUp6yljzJOzpHUg",
+      "group": "science",
+      "approved": false,
+      "approvedBy": null,
+      "note": "NASA Kennedy Space Center; US government"
+    },
+    {
+      "name": "European Space Agency, ESA",
+      "handle": "EuropeanSpaceAgency",
+      "channelId": "UCIBaDdAbGlFDeS33shmlD0A",
+      "group": "science",
+      "approved": false,
+      "approvedBy": null,
+      "note": "European Space Agency official"
+    },
+    {
+      "name": "SpaceX",
+      "handle": "SpaceX",
+      "channelId": "UCtI0Hodo5o5dUb67FeUjDeA",
+      "group": "science",
+      "approved": false,
+      "approvedBy": null,
+      "note": "SpaceX official (launch webcasts)"
+    },
+    {
+      "name": "CERN",
+      "handle": "CERN",
+      "channelId": "UCrHXK2A9JtiexqwHuWGeSMg",
+      "group": "science",
+      "approved": false,
+      "approvedBy": null,
+      "note": "CERN official"
+    },
+    {
+      "name": "SETI Institute",
+      "handle": "SETIInstitute",
+      "channelId": "UCzQdkHKOTVT_chwgDcau4sg",
+      "group": "science",
+      "approved": false,
+      "approvedBy": null,
+      "note": "SETI Institute official"
+    },
+    {
+      "name": "Smithsonian",
+      "handle": "smithsonian",
+      "channelId": "UCYm9MWccmz9n2yyMx9vRrXg",
+      "group": "science",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Smithsonian Institution official"
+    },
+    {
+      "name": "New Scientist",
+      "handle": "newscientist",
+      "channelId": "UCt5OA3LingpZBeEyPYmputQ",
+      "group": "science",
+      "approved": false,
+      "approvedBy": null,
+      "note": "New Scientist official"
+    },
+    {
+      "name": "The Royal Institution",
+      "handle": "theroyalinstitution",
+      "channelId": "UCYeF244yNGuFefuFKqxIAXw",
+      "group": "science",
+      "approved": false,
+      "approvedBy": null,
+      "note": "The Royal Institution official"
+    },
+    {
+      "name": "WWF International",
+      "handle": "WWF",
+      "channelId": "UC5MDIy3yhWDrx0MyDo4QmYg",
+      "group": "science",
+      "approved": false,
+      "approvedBy": null,
+      "note": "WWF International official"
+    },
+    {
+      "name": "Olympic Games",
+      "handle": "Olympics",
+      "channelId": "UCTl3QQTvqHFjurroKxexy2Q",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Olympic Games, official IOC channel"
+    },
+    {
+      "name": "World Athletics",
+      "handle": "WorldAthletics",
+      "channelId": "UCQk7fWv15ChjMJLCRVmtApw",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "World Athletics, official"
+    },
+    {
+      "name": "FIFA",
+      "handle": "FIFA",
+      "channelId": "UCpcTrCXblq78GZrTUTLWeBw",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "FIFA, official"
+    },
+    {
+      "name": "UEFA",
+      "handle": "UEFA",
+      "channelId": "UCyGa1YEx9ST66rYrJTGIKOw",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "UEFA, official"
+    },
+    {
+      "name": "Premier League",
+      "handle": "premierleague",
+      "channelId": "UCG5qGWdu8nIRZqJ_GgDwQ-w",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Premier League, official (highlights)"
+    },
+    {
+      "name": "LALIGA EA SPORTS",
+      "handle": "LaLiga",
+      "channelId": "UCTv-XvfzLX3i4IGWAm4sbmA",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "LALIGA, official"
+    },
+    {
+      "name": "Bundesliga",
+      "handle": "bundesliga",
+      "channelId": "UC6UL29enLNe4mqwTfAyeNuw",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Bundesliga, official"
+    },
+    {
+      "name": "Serie A",
+      "handle": "SerieA",
+      "channelId": "UCBJeMCIeLQos7wacox4hmLQ",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Serie A, official"
+    },
+    {
+      "name": "Ligue 1 McDonald’s",
+      "handle": "ligue1",
+      "channelId": "UCQsH5XtIc9hONE1BQjucM0g",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Ligue 1, official"
+    },
+    {
+      "name": "Major League Soccer",
+      "handle": "mls",
+      "channelId": "UCSZbXT5TLLW_i-5W8FZpFsg",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Major League Soccer, official"
+    },
+    {
+      "name": "Concacaf",
+      "handle": "CONCACAF",
+      "channelId": "UCqn7r-so0mBLaJTtTms9dAQ",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Concacaf, official"
+    },
+    {
+      "name": "CONMEBOL",
+      "handle": "CONMEBOL",
+      "channelId": "UCzU8-lZlRfkV3nj0RzAZdrQ",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "CONMEBOL, official"
+    },
+    {
+      "name": "NBA",
+      "handle": "NBA",
+      "channelId": "UCWJ2lWNubArHWmf3FIHbfcQ",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "NBA, official"
+    },
+    {
+      "name": "NFL",
+      "handle": "NFL",
+      "channelId": "UCDVYQ4Zhbm3S2dlz7P1GBDg",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "NFL, official"
+    },
+    {
+      "name": "MLB",
+      "handle": "mlb",
+      "channelId": "UCoLrcjPV5PbUrUyXq5mjc_A",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "MLB, official"
+    },
+    {
+      "name": "NHL",
+      "handle": "NHL",
+      "channelId": "UCqFMzb-4AUf6WAIbl132QKA",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "NHL, official"
+    },
+    {
+      "name": "WWE",
+      "handle": "WWE",
+      "channelId": "UCJ5v_MCY6GNUBTO8-D3XoAg",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "WWE, official (full matches and shows)"
+    },
+    {
+      "name": "UFC",
+      "handle": "UFC",
+      "channelId": "UCvgfXK4nTYKudb0rFR6noLA",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "UFC, official (free fights)"
+    },
+    {
+      "name": "FORMULA 1",
+      "handle": "Formula1",
+      "channelId": "UCB_qr75-ydFVKSF9Dmo6izg",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "FORMULA 1, official"
+    },
+    {
+      "name": "Formula E",
+      "handle": "FIAFormulaE",
+      "channelId": "UC-DuRqsBQOEk_5o1q4Ze-Fg",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Formula E, official"
+    },
+    {
+      "name": "MotoGP",
+      "handle": "motogp",
+      "channelId": "UC8pYaQzbBBXg9GIOHRvTmDQ",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "MotoGP, official"
+    },
+    {
+      "name": "FIA World Rally Championship",
+      "handle": "wrc",
+      "channelId": "UC5G6kTnHXDz0WIBC2VGBOqg",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "FIA World Rally Championship, official"
+    },
+    {
+      "name": "World Rugby",
+      "handle": "worldrugby",
+      "channelId": "UCE28rwYoaV7jvU6GVzdu_GQ",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "World Rugby, official"
+    },
+    {
+      "name": "ICC",
+      "handle": "icc",
+      "channelId": "UCt2JXOLNxqry7B_4rRZME3Q",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "International Cricket Council, official"
+    },
+    {
+      "name": "cricket.com.au",
+      "handle": "cricketcomau",
+      "channelId": "UCkBY0aHJP9BwjZLDYxAQrKg",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Cricket Australia, official"
+    },
+    {
+      "name": "Tour de France",
+      "handle": "LeTourDeFrance",
+      "channelId": "UCSpycUnuU0IVF7gGIhGojhg",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Tour de France, official"
+    },
+    {
+      "name": "Wimbledon",
+      "handle": "Wimbledon",
+      "channelId": "UCNa8NxMgSm7m4Ii9d4QGk1Q",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Wimbledon, official"
+    },
+    {
+      "name": "ATP Tour",
+      "handle": "ATPTour",
+      "channelId": "UCY_5h5zaSwN7Or4kIJDYNXA",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "ATP Tour, official"
+    },
+    {
+      "name": "WTA",
+      "handle": "WTA",
+      "channelId": "UCaBIVVpHjq6j3tSyxwTE-8Q",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "WTA, official"
+    },
+    {
+      "name": "PGA Tour",
+      "handle": "pgatour",
+      "channelId": "UCKwGZZMrhNYKzucCtTPY2Nw",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "PGA Tour, official"
+    },
+    {
+      "name": "DP World Tour",
+      "handle": "dpworldtour",
+      "channelId": "UCvZwbZt6YZQ4wj_7qyjPDZw",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "DP World Tour, official"
+    },
+    {
+      "name": "LPGA",
+      "handle": "lpga",
+      "channelId": "UCWZbPo5_riXyCFDyaMl2yRA",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "LPGA, official"
+    },
+    {
+      "name": "World Surf League",
+      "handle": "wsl",
+      "channelId": "UChuLeaTGRcfzo0UjL-2qSbQ",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "World Surf League, official"
+    },
+    {
+      "name": "Red Bull",
+      "handle": "RedBull",
+      "channelId": "UCblfuW_4rakIf2h6aqANefA",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Red Bull; rights-holder of its own sports films and events"
+    },
+    {
+      "name": "Red Bull Motorsports",
+      "handle": "RedBullMotorsports",
+      "channelId": "UC0mJA1lqKjB4Qaaa2PNf0zg",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Red Bull Motorsports, official"
+    },
+    {
+      "name": "Matchroom Boxing",
+      "handle": "matchroomboxing",
+      "channelId": "UC7LReVje9aPB4B6XAsXX8WQ",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Matchroom Boxing, official promoter"
+    },
+    {
+      "name": "Bare Knuckle Fighting Championship",
+      "handle": "BKFC",
+      "channelId": "UCEeMsInLdrUbIkbEcNm7g-A",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Bare Knuckle FC, official"
+    },
+    {
+      "name": "PFL MMA",
+      "handle": "PFLMMA",
+      "channelId": "UCPrONRG9hO1f-OrxW-WH-xg",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "PFL MMA, official"
+    },
+    {
+      "name": "ONE Championship",
+      "handle": "onechampionship",
+      "channelId": "UCiormkBf3jm6mfb7k0yPbKA",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "ONE Championship, official"
+    },
+    {
+      "name": "FIBA Basketball",
+      "handle": "FIBA",
+      "channelId": "UCtInrnU3QbWqFGsdKT1GZtg",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "FIBA, official"
+    },
+    {
+      "name": "EUROLEAGUE BASKETBALL",
+      "handle": "euroleague",
+      "channelId": "UCGr3nR_XH9r6E5b09ZJAT9w",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "EuroLeague Basketball, official"
+    },
+    {
+      "name": "World Aquatics",
+      "handle": "worldaquatics",
+      "channelId": "UCZko_COpTM4_d2kPrxZfzFg",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "World Aquatics, official"
+    },
+    {
+      "name": "Volleyball World",
+      "handle": "volleyballworld",
+      "channelId": "UCNMg6XDhRZI2QzL4pWOvP_w",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Volleyball World, official"
+    },
+    {
+      "name": "ESPN FC",
+      "handle": "ESPNFC",
+      "channelId": "UC6c1z7bA__85CIWZ_jpCK-Q",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "ESPN FC, official broadcaster channel"
+    },
+    {
+      "name": "beIN SPORTS",
+      "handle": "beINSPORTS",
+      "channelId": "UCJUCcJUeh0Cz2xyKwkw5Q1w",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "beIN SPORTS, official broadcaster channel"
+    },
+    {
+      "name": "Top Rank Boxing",
+      "handle": "toprank",
+      "channelId": "UCbzRzJNHx7ZLlJML9BjZQVQ",
+      "group": "sports",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Top Rank Boxing, official promoter"
     }
   ]
 }

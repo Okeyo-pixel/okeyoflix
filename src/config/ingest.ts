@@ -1,8 +1,8 @@
 /** Tunables for ingestion (Phase 2). */
 export const INGEST_CONFIG = {
-  /** Target titles per row. */
+  /** Rows show this many titles; Browse/Search/Genre pages cover the whole catalog. */
   targetPerRow: 40,
-  /** Include Archive files below 480p ("Low"). Off by default. */
+  /** Include sources below 480p ("Low"). Off by default. */
   includeLowQuality: false,
   /** Skip film/documentary items shorter than this (minutes). */
   minFeatureMinutes: 20,
@@ -11,4 +11,51 @@ export const INGEST_CONFIG = {
   /** Matches at or above this confidence are accepted; between review and accept go to match-review.json. */
   matchAcceptConfidence: 0.9,
   matchReviewConfidence: 0.6,
+  /** Switch catalog storage from JSON to SQLite (better-sqlite3) above this many titles. */
+  sqliteThreshold: 5000,
 } as const;
+
+export const YOUTUBE_CONFIG = {
+  /** API quota is 10,000 units/day. Stop a run at this many units and resume the next day. */
+  dailyQuotaBudget: 8500,
+  /** Max newest uploads read per channel (playlistItems + videos.list = 2 units per 50 videos). */
+  maxVideosPerChannel: 2000,
+  /** Only videos at least this long become titles. */
+  minVideoMinutes: 20,
+  /** YouTube API policy: stored API data must be refreshed within 30 days. Refresh weekly. */
+  refreshEveryDays: 7,
+  /** Videos with status.embeddable=false are never ingested. */
+  requireEmbeddable: true,
+} as const;
+
+/**
+ * Internet Archive collections to ingest in full (subject to the quality/licence rules).
+ * Collection identifiers must be confirmed against archive.org at Phase 2 start; the
+ * ones marked `verify` returned 0 results in a Phase 1 probe and need the right id.
+ */
+export const ARCHIVE_COLLECTIONS: { id: string; topics: string[]; verify?: boolean }[] = [
+  { id: "feature_films", topics: ["film"] },
+  { id: "classic_tv", topics: ["classic", "tv"] },
+  { id: "prelinger", topics: ["classic", "archive"] },
+  { id: "silent_films", topics: ["classic", "silent"] },
+  { id: "SciFi_Horror", topics: ["classic", "film"] },
+  { id: "animationandcartoons", topics: ["animation"] },
+  { id: "sports", topics: ["sports"] },
+  { id: "nasa", topics: ["science", "space"] },
+  { id: "film_noir", topics: ["classic", "film"], verify: true },
+  { id: "documentaries", topics: ["documentary"], verify: true },
+  { id: "us_national_archives", topics: ["archive", "history"], verify: true },
+];
+
+export const ARCHIVE_CONFIG = {
+  /**
+   * An item is accepted only if it has a licenseurl (CC, public-domain mark, CC0), OR its
+   * collection is in `trustedCollections`. Empty by default: Maurice decides which
+   * collections count as public-domain-by-curation (e.g. prelinger, nasa).
+   */
+  requireLicenseUrl: true,
+  trustedCollections: [] as string[],
+} as const;
+
+/** Other approved direct sources. */
+export const DIRECT_SOURCES = ["wikimedia", "nasa", "blender"] as const;

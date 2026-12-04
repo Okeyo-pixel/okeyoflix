@@ -387,6 +387,20 @@ export const SHARED_ROWS: Row[] = [
     "shared",
     rule({ playable: true, sort: "popularity" }),
   ),
+  { id: "live-tv", label: "Live TV", profile: "shared", source: { type: "live" } },
+  // Replays, highlights and sports documentaries. Most live matches are NOT free (see Phase 5/9).
+  ruleRow(
+    "sports",
+    "Sports: Replays & Highlights",
+    "shared",
+    rule({ topics: ["sports"], playable: true, sort: "newest" }),
+  ),
+  ruleRow(
+    "sports-documentaries",
+    "Sports Documentaries",
+    "shared",
+    rule({ topics: ["sports"], genres: ["Documentary"], sort: "popularity" }),
+  ),
   ruleRow(
     "documentaries",
     "Documentaries",

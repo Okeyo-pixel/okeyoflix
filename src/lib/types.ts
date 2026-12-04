@@ -10,7 +10,7 @@ export type RowProfile = ProfileId | "shared";
 export type TitleKind = "movie" | "series";
 
 /** Where a title's metadata originally came from. */
-export type TitleSource = "tmdb" | "archive" | "youtube";
+export type TitleSource = "tmdb" | "archive" | "youtube" | "wikimedia" | "nasa" | "blender";
 
 /** "HD" >= 720p, "SD" 480–719p, "Low" < 480p. */
 export type QualityLabel = "HD" | "SD" | "Low";
@@ -51,7 +51,34 @@ export type PlaybackSource =
       /** Licence URL or text recorded from the item's metadata (required to be present). */
       license: string;
     }
+  | {
+      /** Direct file from another approved public source (Wikimedia Commons, NASA, Blender). */
+      type: "direct";
+      provider: "wikimedia" | "nasa" | "blender";
+      fileUrl: string;
+      /** e.g. "video/mp4", "video/webm". */
+      mimeType: string;
+      videoHeight: number;
+      qualityLabel: QualityLabel;
+      license: string;
+      /** Page the file came from, for attribution. */
+      attributionUrl: string;
+    }
   | { type: "external" };
+
+/** One episode of a series that plays in-site (e.g. a classic TV show on the Archive). */
+export interface Episode {
+  id: string;
+  season: number;
+  episode: number;
+  title: string;
+  overview: string;
+  /** ISO date or null. */
+  airDate: string | null;
+  runtimeMinutes: number | null;
+  sources: PlaybackSource[];
+  primarySource: PlaybackSource;
+}
 
 // ---------------------------------------------------------------------------
 // Titles
@@ -91,6 +118,15 @@ export interface Title {
   tmdbRecommendationIds: string[];
   source: TitleSource;
   isDocumentary: boolean;
+  /**
+   * Cross-cutting topics, e.g. "sports", "news", "africa", "science", "classic".
+   * Set at ingestion from the source channel/collection group.
+   */
+  topics: string[];
+  /** Archive collection ids the item came from (e.g. "feature_films", "classic_tv"). */
+  collections: string[];
+  /** Series that play in-site only; empty for movies and catalog-only series. */
+  episodes: Episode[];
 
   // --- Computed at ingestion (see src/lib/derive.ts) ---
   decade: Decade | null;
@@ -136,6 +172,10 @@ export interface RowRule {
   genreMode?: "all" | "any";
   /** Matches if the title has at least one of these keywords. */
   keywords?: string[];
+  /** Matches if the title has at least one of these topics (e.g. ["sports"]). */
+  topics?: string[];
+  /** Matches if the title came from at least one of these Archive collections. */
+  collections?: string[];
   decade?: Decade[];
   lengthBucket?: LengthBucket[];
   originalLanguage?: string;
@@ -167,7 +207,9 @@ export type RowSourceSpec =
   /** Computed in the browser from localStorage (Phase 8). */
   | { type: "personal"; list: "continue-watching" | "my-list" }
   /** Computed in the browser by src/lib/suggest.ts (Phase 8). */
-  | { type: "suggestion"; kind: "because-you-watched" | "top-picks" };
+  | { type: "suggestion"; kind: "because-you-watched" | "top-picks" }
+  /** Live channels (data/live-channels.json), online ones only; optional category filter. */
+  | { type: "live"; category?: LiveCategory };
 
 /** A row definition. Rule rows are resolved against titles.json at build/request time. */
 export interface Row {
@@ -198,16 +240,67 @@ export interface Profile {
 // Data files for ingestion
 // ---------------------------------------------------------------------------
 
+export type YouTubeChannelGroup =
+  "documentary" | "studio-film" | "classic-film" | "archive" | "africa" | "science" | "sports";
+
 /** Entry in data/youtube-sources.json. Only approved=true channels are ingested. */
 export interface YouTubeChannelSource {
   name: string;
   handle: string;
   channelId: string;
-  category: "documentary" | "film";
-  tier: "recommended" | "review";
+  group: YouTubeChannelGroup;
   approved: boolean;
+  /** Who approved it and when, e.g. "Maurice (2026-12-04)". */
+  approvedBy: string | null;
+  /** One-line justification (why this channel is official / a rights-holder). */
   note: string;
 }
+
+// ---------------------------------------------------------------------------
+// Live TV
+// ---------------------------------------------------------------------------
+
+export type LiveCategory =
+  "news" | "documentary-science" | "sports" | "kenya-africa" | "entertainment";
+
+interface LiveChannelBase {
+  id: string;
+  name: string;
+  logoUrl: string | null;
+  category: LiveCategory;
+  /** ISO 3166-1 alpha-2 (broadcaster's country). */
+  country: string;
+  /** ISO 639-1, or "en/sw" style for several. */
+  language: string;
+  /** Only approved channels are shown. */
+  approved: boolean;
+  /** false for event-driven channels (NASA, Olympics) that are often offline. */
+  expectedAlwaysOn: boolean;
+  /** ISO timestamp of the last health check, or null if never checked. */
+  lastCheckedAt: string | null;
+  /** null = never checked. Offline channels are hidden. */
+  isOnline: boolean | null;
+  note: string;
+}
+
+/**
+ * Live channels come only from the broadcaster itself:
+ * - youtube-live: the broadcaster's official YouTube live stream, embedded via
+ *   https://www.youtube.com/embed/live_stream?channel=<channelId> (or a resolved videoId).
+ * - official-hls: an HLS URL the broadcaster publishes for public use on its own site.
+ * Never third-party IPTV lists.
+ */
+export type LiveChannel = LiveChannelBase &
+  (
+    | { source: "youtube-live"; channelId: string; videoId: string | null; url: null }
+    | {
+        source: "official-hls";
+        url: string;
+        publisherPageUrl: string;
+        channelId: null;
+        videoId: null;
+      }
+  );
 
 /** Entry in data/match-review.json: an uncertain YouTube/Archive/TMDB match for Maurice to check. */
 export interface MatchReviewEntry {

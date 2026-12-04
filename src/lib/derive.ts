@@ -39,6 +39,7 @@ export function lengthBucketOf(
 const SOURCE_PRIORITY: Record<PlaybackSource["type"], number> = {
   youtube: 0,
   archive: 1,
+  direct: 1,
   external: 2,
 };
 

@@ -92,25 +92,28 @@ Acceptance:
 
 ## Phase 2 — Content ingestion scripts
 
-**Goal:** build the catalog as local JSON from legal sources, with YouTube and Archive both available per title.
+**Goal:** build the largest legal catalog we can from TMDB, YouTube (approved channels), the Internet Archive and other approved public sources. Ingestion is batched, shows progress, and resumes after failure.
 
 Tasks:
 
-- [ ] `scripts/ingest-tmdb.ts` — derive the catalog pool from the row rules in `profiles.ts` (genre names → ids via `/genre/list`, keywords via `/search/keyword`, seeds via `/search`, never hard-coded ids). Run `/discover` (by popularity and by rating, several pages), `/recommendations` + `/similar` for seeds, and `/trending`. Store keywords, `tmdbRecommendationIds`, `trendingRank`, popularity, vote count, language, release date. Fetch watch providers for region `KE` for every catalog-only title. Cover all 18 movie and 14 TV genres plus the Explore mixed rows (~40 titles each).
-- [ ] `scripts/ingest-youtube.ts` — read `data/youtube-sources.json` and use **only `approved: true`** channels. For each, read the channel's **uploads playlist** via `playlistItems` (about 1 unit per 50 videos) and `videos` for duration/definition. **Never use `search.list`** (100 units each). Cache everything in `data/youtube-cache.json` and only fetch new uploads on re-runs. Keep videos ≥ 20 minutes.
-- [ ] `scripts/ingest-archive.ts` — Internet Archive Advanced Search (`mediatype:movies`) for documentaries, nature, science, history, space, public-domain features, film noir, classic thrillers, classic romance. Per item choose the best file: **original h.264 MP4 > highest resolution > highest bitrate**; avoid "512Kb MPEG4" derivatives unless they are the only option. Record height, bitrate, quality label and licence.
-- [ ] Archive quality rules (config in `src/config/ingest.ts`): skip `Low` quality unless `includeLowQuality`; skip items under 20 minutes for film/documentary rows; skip missing/unclear licence; keep only the best copy of duplicates.
-- [ ] `scripts/match.ts` — match YouTube videos and Archive items to TMDB titles **locally** by normalised title + year (+ runtime within ±10%). Accept at confidence ≥ 0.9; write 0.6–0.9 matches to `data/match-review.json` for Maurice instead of guessing. YouTube-only titles (e.g. modern documentaries) stay as their own titles.
-- [ ] Merge: build each `Title`, compute `decade`, `lengthBucket`, `qualityLabel`, order `sources` (approved YouTube first, Archive as fallback, else `external`), set `primarySource`.
-- [ ] `scripts/ingest.ts` runs everything and writes `data/titles.json` and `data/providers.json`. Log counts per source, per row, items skipped and why.
-- [ ] Get Maurice's approval of `data/youtube-sources.json` (draft already created in Phase 1 review) before any YouTube ingestion runs.
+- [ ] **Storage:** start on SQLite (`better-sqlite3`, **new dependency, approved by Maurice with the >5,000-title rule; expected size is far above that**) behind a storage-agnostic `src/lib/catalog.ts` interface. Tell Maurice when the switch happens. Export a JSON snapshot is optional.
+- [ ] `scripts/ingest-tmdb.ts` — derive the catalog pool from the row rules in `profiles.ts` (genre names → ids via `/genre/list`, keywords via `/search/keyword`, seeds via `/search`; never hard-coded ids). For each of the 18 movie and 14 TV genres run `/discover` sorted by popularity and by rating over many pages, plus `/recommendations`, `/similar` for seeds and `/trending`. Store keywords, `tmdbRecommendationIds`, `trendingRank`, popularity, vote count, language, release date. Fetch KE watch providers for every catalog-only title. Respect TMDB rate limits; resumable per query/page.
+- [ ] `scripts/ingest-youtube.ts` — read `data/youtube-sources.json`, **only `approved: true`** channels. Per channel read the uploads playlist (`playlistItems`) and `videos.list` with `contentDetails,status` (duration, definition, `embeddable`). **Never `search.list`.** Keep videos ≥ 20 min and `embeddable`. **Incremental:** `data/youtube-cache.json` stores the newest video id per channel; refreshes read only newer uploads. First run capped at `maxVideosPerChannel` newest uploads and a `dailyQuotaBudget`; it stops at the budget and resumes next day. Log quota used.
+- [ ] `scripts/ingest-archive.ts` — ingest **whole collections** listed in `ARCHIVE_COLLECTIONS` (feature_films, classic_tv, prelinger, silent_films, SciFi_Horror, animationandcartoons, sports, nasa, plus film_noir / documentaries / national-archives once their real ids are confirmed). Per item choose the best file: **original h.264 MP4 > highest resolution > highest bitrate**; avoid "512Kb MPEG4" derivatives unless they are the only option. Apply the rules: skip `Low` unless `includeLowQuality`; skip < 20 min for film/documentary rows; skip missing/unclear licence (needs `licenseurl`, or a collection Maurice has put in `trustedCollections`); keep only the best copy of duplicates. Page through collections in batches with a progress line and a cursor file, so a crash resumes.
+- [ ] `scripts/ingest-direct.ts` — Wikimedia Commons long-form video (≥ 20 min, per-file licence recorded, attribution URL kept), NASA video (images-api, public domain), Blender open movies (CC-BY). Stored as `direct` sources.
+- [ ] `scripts/group-series.ts` — group classic TV episodes into series with seasons/episodes (title/identifier patterns, `S01E02`, dates), producing `Title.episodes`. Unclear groupings stay as single titles and are logged.
+- [ ] `scripts/match.ts` — match YouTube/Archive/direct items to TMDB titles **locally** by normalised title + year (+ runtime within ±10%). Accept at confidence ≥ 0.9; write 0.6–0.9 to `data/match-review.json`. YouTube-only titles (modern documentaries, sports) remain their own titles with `topics` from the channel group.
+- [ ] Merge: build each `Title`, compute `decade`, `lengthBucket`, `qualityLabel`, order `sources` (approved YouTube first, Archive/direct fallback, else `external`), set `primarySource`.
+- [ ] `scripts/ingest.ts` runs everything in order, with per-stage progress and a final summary (counts per source, per row, per group, skipped and why, quota used).
+- [ ] Live channels: `scripts/check-live.ts` (see Phase 6b).
 
 Acceptance:
 
-- `npm run ingest` completes without crashing and is safe to re-run (idempotent; YouTube is incremental via the cache).
+- `npm run ingest` completes without crashing, is safe to re-run (idempotent), and can be interrupted and resumed.
 - At least 200 playable documentaries and at least 30 titles in every row of every profile.
-- No `youtube` source from a channel that is not approved; no `archive` source without licence info.
-- Total YouTube quota used per full run is logged and stays well under 10,000 units.
+- No `youtube` source from an unapproved channel; no `archive`/`direct` source without licence info (or trusted collection); no non-embeddable YouTube video.
+- Browse/search data layer returns the full catalog (not just the ~40 shown per row).
+- Quota used per run is logged and stays under the daily budget.
 
 ---
 
@@ -146,6 +149,7 @@ Tasks:
 - [ ] Badge on each card: **Free** (plays here) or the provider logo, plus an **HD/SD** quality badge for playable titles.
 - [ ] Series, Movies and Documentaries pages reusing the row components, each filterable by genre, decade, length, quality (HD only) and "Free to watch".
 - [ ] A **Genres** menu in the nav linking to one browse page per genre.
+- [ ] Home rows for **Live TV** (links to `/live`, Phase 6b) and **Sports** (replays, highlights, sports documentaries). Rows still show ~40 titles; each row has a "See all" link to a paginated page covering the full catalog.
 
 Acceptance:
 
@@ -166,6 +170,7 @@ Tasks:
 - [ ] If playable: a big **Play** button.
 - [ ] If catalog-only: a **Where to watch in Kenya** panel with provider logos and links, grouped by subscription / rent / buy / free.
 - [ ] "More like this" row.
+- [ ] Sports: for major leagues show "Where to watch in Kenya" and state clearly that most live matches are **not** free. TMDB has no league/provider data for sports, so this uses a small hand-curated `data/sports-where-to-watch.json` that Maurice must verify (open issue until then).
 - [ ] Add to / remove from My List.
 - [ ] Static generation for catalog pages with sensible revalidation.
 
@@ -183,7 +188,7 @@ Acceptance:
 Tasks:
 
 - [ ] `/watch/[slug]`: full-screen-friendly player page.
-- [ ] Play `primarySource` first. Archive: HTML5 `<video>` with the direct MP4 (hls.js only if an HLS stream is available). YouTube: official iframe embed via the IFrame Player API so progress can be tracked.
+- [ ] Play `primarySource` first. Archive and `direct` (Wikimedia/NASA/Blender) sources: HTML5 `<video>` with the MP4/WebM (hls.js only if an HLS stream is available). Series with `episodes[]` play per episode with a next-episode control. YouTube: official iframe embed via the IFrame Player API so progress can be tracked.
 - [ ] **Automatic fallback:** if the current source errors (video removed, embedding disabled, file missing, timeout), switch to the next entry in `sources` and show a small "Playing backup source" note. If all sources fail, show the error state.
 - [ ] Save progress every ~10 s and on pause or exit; resume prompt ("Resume from 12:34?"). Progress is per title, regardless of which source played.
 - [ ] Graceful error state ("This video is unavailable — back to title").
@@ -198,21 +203,44 @@ Acceptance:
 
 ---
 
-## Phase 7 — Search and browse
+## Phase 6b — Live TV
 
-**Goal:** find anything fast.
+**Goal:** a Live TV section with free-to-air channels from legal sources only.
 
 Tasks:
 
-- [ ] `/search` with instant results (client-side index over `titles.json`, e.g. Fuse.js).
-- [ ] Filters: kind (movie / series / documentary), genre, decade, length bucket, language, **quality (HD only)**, **Free to watch only**, provider.
-- [ ] Browse-by-genre pages using the same filters.
+- [ ] `data/live-channels.json` with `LiveChannel` entries, only `approved: true` shown. Sources: broadcasters' own official YouTube live streams (embed via `live_stream?channel=<channelId>`), and broadcasters' own officially published public HLS streams (URL plus the broadcaster page that publishes it). **Never** third-party IPTV aggregator lists or any stream not published by the broadcaster.
+- [ ] Categories: News, Documentary/Science, Sports, Kenya & Africa, Entertainment.
+- [ ] `scripts/check-live.ts` health check: marks `isOnline` and `lastCheckedAt`; offline channels are hidden. Budget: a YouTube live lookup (`search.list eventType=live`) costs 100 units, so the check runs at most once or twice a day within the quota budget; HLS channels are checked by fetching the manifest.
+- [ ] `/live` page (grid by category) and a "Live TV" home row; channel logos from the channel's own thumbnail.
+- [ ] Player live mode: no progress saving, no seek bar for live HLS (hls.js, only where the stream is officially published); YouTube live uses the embed.
+- [ ] Sports note on `/live` and sports pages: most live matches are **not** free; link to the "Where to watch in Kenya" panel.
+
+Acceptance:
+
+- Every visible channel passes the health check; an offline channel disappears from the grid.
+- Live playback saves no progress and shows no seek bar for HLS.
+- Each channel is traceable to the broadcaster's own page or channel.
+
+---
+
+## Phase 7 — Search and browse
+
+**Goal:** find anything fast across the FULL catalog (tens of thousands of titles).
+
+Tasks:
+
+- [ ] `/search` with instant results. At this scale an in-browser index is too large: use server-side search over the catalog DB (SQLite FTS5) behind an API route, with client-side debouncing; keep results under 100 ms.
+- [ ] Filters: kind (movie / series / documentary), genre, topic (e.g. Sports), decade, length bucket, language, **quality (HD only)**, **Free to watch only**, provider.
+- [ ] Browse and genre pages cover the whole catalog with pagination or virtualised lists (no unbounded lists).
+- [ ] Netflix-style Genres menu, Movies page, Series page, Sports page and Documentaries page using the same filters.
 - [ ] Empty states and "did you mean" for no results.
 
 Acceptance:
 
-- Search returns results in < 100 ms locally for the full catalog.
+- Search returns results in < 100 ms against the full catalog.
 - Filters combine correctly, including HD only + Free to watch.
+- Deep pages of any genre are reachable (not limited to ~40).
 
 ---
 
