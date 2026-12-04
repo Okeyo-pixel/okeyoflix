@@ -1,4 +1,4 @@
-# BUILD_PLAN.md — Step-by-Step Build Plan
+﻿# BUILD_PLAN.md — Step-by-Step Build Plan
 
 Work through these phases **in order**, one at a time, following the rules in `CLAUDE.md`. Each phase ends with a checkpoint: verify, update `PROGRESS.md`, commit, report, and wait for "continue".
 
@@ -121,11 +121,13 @@ Acceptance:
 
 **Goal:** the Netflix feel, with no content yet.
 
+_UI/UX: follow [`docs/ui-spec.md`](docs/ui-spec.md) (tokens, typography, nav, profile picker). **First deliverable:** a dev-only `/design` route showing all tokens, buttons, badges, a poster card in default/hover/focus states and a sample row, for Maurice's approval before other pages are built. Nav links: Home, Series, Movies, Documentaries, Live TV, Sports, My List, search, avatar menu; mobile uses a bottom tab bar (Home, Search, Live TV, My List, Profile) instead of a hamburger menu._
+
 Tasks:
 
 - [ ] Global layout: dark theme, top nav (logo, Home, Series, Movies, Documentaries, My List, Search, profile avatar).
 - [ ] `/` shows a "Who's watching?" profile picker with three profiles (Maurice, RGee, Explore); the choice is saved in localStorage, and the avatar menu allows switching.
-- [ ] Responsive nav (hamburger menu on mobile).
+- [ ] Responsive nav (bottom tab bar on mobile, per the UI spec).
 - [ ] Footer with TMDB and JustWatch attribution and a short "About the content" note explaining what plays in-site vs. what links out.
 - [ ] Loading skeletons and a friendly 404 page.
 
@@ -139,6 +141,8 @@ Acceptance:
 ## Phase 4 — Home page rows
 
 **Goal:** personalised, rule-based home pages for three profiles, plus Netflix-style browsing.
+
+_UI/UX: follow [`docs/ui-spec.md`](docs/ui-spec.md) §3 Hero and Rows (page-scrolling rows with chevrons and page dashes, delayed hover preview that expands inward at the edges, Top 10 row, badges, lazy rows, skeletons)._
 
 Tasks:
 
@@ -164,6 +168,8 @@ Acceptance:
 
 **Goal:** a "More info" page for every title.
 
+_UI/UX: follow [`docs/ui-spec.md`](docs/ui-spec.md) §3 Title detail: the detail view is a centred modal over the page with its own URL `/title/[slug]` (a full page on direct load/refresh)._
+
 Tasks:
 
 - [ ] `/title/[slug]`: backdrop, poster, year, runtime or seasons, genres, rating, overview, cast (TMDB), trailer (official YouTube trailer if TMDB has one).
@@ -184,6 +190,8 @@ Acceptance:
 ## Phase 6 — Video player
 
 **Goal:** smooth playback from multiple sources, with automatic fallback.
+
+_UI/UX: follow [`docs/ui-spec.md`](docs/ui-spec.md) §3 Player (auto-hiding controls, lime scrubber, next-episode countdown)._
 
 Tasks:
 
@@ -207,6 +215,8 @@ Acceptance:
 
 **Goal:** a Live TV section with free-to-air channels from legal sources only.
 
+_UI/UX: follow [`docs/ui-spec.md`](docs/ui-spec.md) (16:9 thumbnails, LIVE badge)._
+
 Tasks:
 
 - [ ] `data/live-channels.json` with `LiveChannel` entries, only `approved: true` shown. Sources: broadcasters' own official YouTube live streams (embed via `live_stream?channel=<channelId>`), and broadcasters' own officially published public HLS streams (URL plus the broadcaster page that publishes it). **Never** third-party IPTV aggregator lists or any stream not published by the broadcaster.
@@ -228,6 +238,8 @@ Acceptance:
 
 **Goal:** find anything fast across the FULL catalog (tens of thousands of titles).
 
+_UI/UX: follow [`docs/ui-spec.md`](docs/ui-spec.md) §3 Browse and search (genre dropdown, filter chips, as-you-type grid, popular-titles empty state)._
+
 Tasks:
 
 - [ ] `/search` with instant results. At this scale an in-browser index is too large: use server-side search over the catalog DB (SQLite FTS5) behind an API route, with client-side debouncing; keep results under 100 ms.
@@ -247,6 +259,8 @@ Acceptance:
 ## Phase 8 — My List, Continue Watching and suggestions
 
 **Goal:** a personal watch history per profile, and suggestions built from it.
+
+_UI/UX: follow [`docs/ui-spec.md`](docs/ui-spec.md) (Continue Watching lime progress bar; match % in card previews comes from `suggest.ts`)._
 
 Tasks:
 
@@ -272,6 +286,8 @@ Acceptance:
 ## Phase 9 — Polish, QA and legal page
 
 **Goal:** production quality.
+
+_UI/UX: follow [`docs/ui-spec.md`](docs/ui-spec.md) §3 Accessibility and Motion (keyboard row navigation, Esc closes modals, lime focus ring, reduced motion, WCAG AA for every token pair)._
 
 Tasks:
 
