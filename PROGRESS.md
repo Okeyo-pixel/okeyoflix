@@ -2,9 +2,17 @@
 
 ## Current phase
 
-Phase 4 — Home page rows: built (2026-12-04), plus NEXT_STEPS.md §5, §6 and §7 (2026-12-05). §8 (endless rows, language/kind fix) done; now on §9.4 Part A (Live TV / sports channel verification, no UI). Phase 5 not started.
+Phase 4 — Home page rows: built (2026-12-04), plus NEXT_STEPS.md §5, §6 and §7 (2026-12-05). §8 done; §9.4 Part A (Live TV and sports channel verification) done and waiting for Maurice's approval. Part B waits for Phase 6. Phase 5 not started.
 
 ## Completed
+
+### NEXT_STEPS.md §9.4 Part A — Live TV and sports channel verification (2026-12-05)
+
+- **Method:** `npm run verify-channels` (`scripts/verify-channels.ts`) checks each candidate with the YouTube Data API: channel identity (title, handle, subscribers), live now (`search.list eventType=live`), embeddable, Kenya `regionRestriction`; for sports, the latest 50 uploads (how many are ≥ 2 min, embeddable and playable in KE). Evidence: `data/channel-audit.json`. Three handle guesses hit unrelated channels (eNCA, CAF, URC) and were corrected by search. ~5,200 units used once.
+- **Live TV (`data/live-channels.json`):** 36 channels kept, all `approved: false`, each with region, `liveVideoId`, `isOnline`, `blockedInKE`, `lastCheckedAt` and a one-line justification. 28 were live at the check, none blocked in Kenya. Official but not live at the check (re-check in Part B): Citizen TV, KBC Channel 1, Inooro TV, SABC News, eNCA, CGTN Africa, NTV Uganda, ESA (events only). Dropped (in the file's `dropped` list): PIX11, NBC New York, CBS New York (no YouTube live; app-only), Reuters (no continuous live), Arirang (no live), CGTN America (not live; CGTN covers China). NDTV has no stable 24/7 stream (rotating shows/events).
+- **Sports (`data/youtube-sources.json`):** sports group now only football (14), basketball (4), combat (8), rugby (7) = 32 channels after dropping beIN SPORTS (44/50 blocked in KE) and Kenya Rugby Union (no official active channel). Each entry has `sport`, `league`, `approved: false` and its evidence (e.g. "18/50 latest uploads usable in KE"). 25 other-sport channels from the old list were removed (listed in `sportsAudit.removedOtherSports`).
+- **Data model (§9.3, requested by Maurice):** `LiveChannel` gains optional `region`, `liveVideoId`, `blockedInKE`; `YouTubeChannelSource` gains `sport`, `league`; new `Sport` and `LiveRegion` types. Sports-title fields (`videoKind`, `publishedAt`, …) come with Part B ingestion.
+- **Estimated daily quota (Part B):** live check `videos.list` for all stored live ids = 1 unit; live re-discovery `search` only when a stored id ended, at most weekly per channel ≈ 0–500 units (typically ~100–200); sports incremental refresh 32 × (playlistItems 1 + videos.list 1) ≈ 64 units. Total ≈ 70–250 units/day typical, < 600 worst case (of 10,000).
 
 ### NEXT_STEPS.md §8 — endless rows, language/kind fix (2026-12-05)
 

@@ -215,7 +215,7 @@ Sports content (deferred), accounts/sync (Phase 11), classic TV grouping and Arc
 
 ---
 
-## 9. Live TV by region + Sports (football, basketball, combat, rugby) — PART A AFTER SECTION 8
+## 9. Live TV by region + Sports (football, basketball, combat, rugby) — Part A ✅ Done (commit PENDING), waiting for approval; Part B after Phase 6
 
 Legal rule (unchanged): only official broadcaster or rights-holder streams and channels. No IPTV aggregator lists, no re-upload channels, no unofficial match streams.
 

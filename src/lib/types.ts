@@ -328,11 +328,18 @@ export type YouTubeChannelGroup =
   "documentary" | "studio-film" | "classic-film" | "archive" | "africa" | "science" | "sports";
 
 /** Entry in data/youtube-sources.json. Only approved=true channels are ingested. */
+/** The only sports on the site (NEXT_STEPS §9.2). */
+export type Sport = "football" | "basketball" | "combat" | "rugby";
+
 export interface YouTubeChannelSource {
   name: string;
   handle: string;
   channelId: string;
   group: YouTubeChannelGroup;
+  /** Sports channels (NEXT_STEPS §9.2): football, basketball, combat or rugby only. */
+  sport?: Sport;
+  /** League / promotion shown in Sports rows, e.g. "Premier League", "UFC", "HSBC SVNS". */
+  league?: string;
   approved: boolean;
   /** Who approved it and when, e.g. "Maurice (2026-12-04)". */
   approvedBy: string | null;
@@ -352,11 +359,23 @@ export interface YouTubeChannelSource {
 export type LiveCategory =
   "news" | "documentary-science" | "sports" | "kenya-africa" | "entertainment";
 
+/** Live TV rows (NEXT_STEPS §9.1); Kenya first for every profile. */
+export type LiveRegion = "kenya" | "africa" | "europe" | "china" | "usa" | "new-york" | "world";
+
 interface LiveChannelBase {
   id: string;
   name: string;
   logoUrl: string | null;
   category: LiveCategory;
+  /** §9.3: regional row on the Live TV page. */
+  region?: LiveRegion;
+  /**
+   * §9.3: the channel's current 24/7 live video id, re-checked daily with videos.list
+   * (1 unit). Re-discovered with search (100 units) only when it has ended, at most weekly.
+   */
+  liveVideoId?: string | null;
+  /** §9.3: the live video's regionRestriction excludes Kenya (hidden when true). */
+  blockedInKE?: boolean;
   /** ISO 3166-1 alpha-2 (broadcaster's country). */
   country: string;
   /** ISO 639-1, or "en/sw" style for several. */

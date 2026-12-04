@@ -706,15 +706,6 @@
       "note": "KBC Channel 1 TV Shows; official KBC channel"
     },
     {
-      "name": "KBC Sports",
-      "handle": "sportskbc",
-      "channelId": "UCY3sN-i-2viO56HVrW_MH8g",
-      "group": "sports",
-      "approved": false,
-      "approvedBy": null,
-      "note": "KBC Sports; Kenya's state broadcaster"
-    },
-    {
       "name": "Inooro TV",
       "handle": "inoorotvkenya",
       "channelId": "UCZlNMLTVNxzwB0axilK-rDw",
@@ -930,418 +921,400 @@
       "note": "WWF International official"
     },
     {
-      "name": "Olympic Games",
-      "handle": "Olympics",
-      "channelId": "UCTl3QQTvqHFjurroKxexy2Q",
-      "group": "sports",
-      "approved": false,
-      "approvedBy": null,
-      "note": "Olympic Games, official IOC channel"
-    },
-    {
-      "name": "World Athletics",
-      "handle": "WorldAthletics",
-      "channelId": "UCQk7fWv15ChjMJLCRVmtApw",
-      "group": "sports",
-      "approved": false,
-      "approvedBy": null,
-      "note": "World Athletics, official"
-    },
-    {
-      "name": "FIFA",
-      "handle": "FIFA",
-      "channelId": "UCpcTrCXblq78GZrTUTLWeBw",
-      "group": "sports",
-      "approved": false,
-      "approvedBy": null,
-      "note": "FIFA, official"
-    },
-    {
-      "name": "UEFA",
-      "handle": "UEFA",
-      "channelId": "UCyGa1YEx9ST66rYrJTGIKOw",
-      "group": "sports",
-      "approved": false,
-      "approvedBy": null,
-      "note": "UEFA, official"
-    },
-    {
       "name": "Premier League",
       "handle": "premierleague",
       "channelId": "UCG5qGWdu8nIRZqJ_GgDwQ-w",
       "group": "sports",
+      "sport": "football",
+      "league": "Premier League",
       "approved": false,
       "approvedBy": null,
-      "note": "Premier League, official (highlights)"
+      "note": "Verified 2026-12-04: official Premier League channel (10.3M subs); 18/50 latest uploads usable in KE (>=2 min, embeddable, not geo-blocked), newest 2026-12-04."
     },
     {
       "name": "LALIGA EA SPORTS",
-      "handle": "LaLiga",
+      "handle": "laliga",
       "channelId": "UCTv-XvfzLX3i4IGWAm4sbmA",
       "group": "sports",
+      "sport": "football",
+      "league": "LaLiga",
       "approved": false,
       "approvedBy": null,
-      "note": "LALIGA, official"
+      "note": "Verified 2026-12-04: official LaLiga channel (15.4M subs); 19/50 latest uploads usable in KE (>=2 min, embeddable, not geo-blocked), newest 2026-12-04."
     },
     {
       "name": "Bundesliga",
       "handle": "bundesliga",
       "channelId": "UC6UL29enLNe4mqwTfAyeNuw",
       "group": "sports",
+      "sport": "football",
+      "league": "Bundesliga",
       "approved": false,
       "approvedBy": null,
-      "note": "Bundesliga, official"
+      "note": "Verified 2026-12-04: official Bundesliga channel (5.9M subs); 10/50 latest uploads usable in KE (>=2 min, embeddable, not geo-blocked), newest 2026-12-04. Low yield: 28 not embeddable, 15 blocked in KE."
     },
     {
       "name": "Serie A",
-      "handle": "SerieA",
+      "handle": "seriea",
       "channelId": "UCBJeMCIeLQos7wacox4hmLQ",
       "group": "sports",
+      "sport": "football",
+      "league": "Serie A",
       "approved": false,
       "approvedBy": null,
-      "note": "Serie A, official"
+      "note": "Verified 2026-12-04: official Serie A channel (10.4M subs); 22/50 latest uploads usable in KE (>=2 min, embeddable, not geo-blocked), newest 2026-12-04. 13 of 50 blocked in KE."
     },
     {
       "name": "Ligue 1 McDonald’s",
       "handle": "ligue1",
       "channelId": "UCQsH5XtIc9hONE1BQjucM0g",
       "group": "sports",
+      "sport": "football",
+      "league": "Ligue 1",
       "approved": false,
       "approvedBy": null,
-      "note": "Ligue 1, official"
+      "note": "Verified 2026-12-04: official Ligue 1 channel (3.4M subs); 20/50 latest uploads usable in KE (>=2 min, embeddable, not geo-blocked), newest 2026-12-04."
+    },
+    {
+      "name": "FIFA",
+      "handle": "fifa",
+      "channelId": "UCpcTrCXblq78GZrTUTLWeBw",
+      "group": "sports",
+      "sport": "football",
+      "league": "FIFA",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Verified 2026-12-04: official FIFA channel (36.1M subs); 35/50 latest uploads usable in KE (>=2 min, embeddable, not geo-blocked), newest 2026-12-04."
+    },
+    {
+      "name": "UEFA",
+      "handle": "uefa",
+      "channelId": "UCyGa1YEx9ST66rYrJTGIKOw",
+      "group": "sports",
+      "sport": "football",
+      "league": "UEFA",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Verified 2026-12-04: official UEFA channel (7.4M subs); 10/50 latest uploads usable in KE (>=2 min, embeddable, not geo-blocked), newest 2026-12-04."
+    },
+    {
+      "name": "CAF TV",
+      "handle": "caf_tv",
+      "channelId": "UCr5K057x3mHroPHsNk9OiwA",
+      "group": "sports",
+      "sport": "football",
+      "league": "CAF",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Verified 2026-12-04: official CAF channel (2.7M subs); 22/50 latest uploads usable in KE (>=2 min, embeddable, not geo-blocked), newest 2026-12-04."
+    },
+    {
+      "name": "FKF TV",
+      "handle": "footballkenyafederation",
+      "channelId": "UC1ftALcyqQ5zRLMqfOvM5Uw",
+      "group": "sports",
+      "sport": "football",
+      "league": "FKF / Harambee Stars",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Verified 2026-12-04: official FKF / Harambee Stars channel (47k subs); 48/50 latest uploads usable in KE (>=2 min, embeddable, not geo-blocked), newest 2026-12-01. FKF TV, the federation's own channel (47k subs); please confirm it's official."
     },
     {
       "name": "Major League Soccer",
       "handle": "mls",
       "channelId": "UCSZbXT5TLLW_i-5W8FZpFsg",
       "group": "sports",
+      "sport": "football",
+      "league": "MLS",
       "approved": false,
       "approvedBy": null,
-      "note": "Major League Soccer, official"
+      "note": "Verified 2026-12-04: official MLS channel (2.4M subs); 10/50 latest uploads usable in KE (>=2 min, embeddable, not geo-blocked), newest 2026-12-04."
     },
     {
       "name": "Concacaf",
-      "handle": "CONCACAF",
+      "handle": "concacaf",
       "channelId": "UCqn7r-so0mBLaJTtTms9dAQ",
       "group": "sports",
+      "sport": "football",
+      "league": "Concacaf",
       "approved": false,
       "approvedBy": null,
-      "note": "Concacaf, official"
+      "note": "Verified 2026-12-04: official Concacaf channel (1.4M subs); 15/50 latest uploads usable in KE (>=2 min, embeddable, not geo-blocked), newest 2026-12-04."
     },
     {
       "name": "CONMEBOL",
-      "handle": "CONMEBOL",
+      "handle": "conmebol",
       "channelId": "UCzU8-lZlRfkV3nj0RzAZdrQ",
       "group": "sports",
+      "sport": "football",
+      "league": "CONMEBOL",
       "approved": false,
       "approvedBy": null,
-      "note": "CONMEBOL, official"
+      "note": "Verified 2026-12-04: official CONMEBOL channel (2.5M subs); 6/50 latest uploads usable in KE (>=2 min, embeddable, not geo-blocked), newest 2026-12-04. Low yield: mostly Shorts."
+    },
+    {
+      "name": "ESPN FC",
+      "handle": "espnfc",
+      "channelId": "UC6c1z7bA__85CIWZ_jpCK-Q",
+      "group": "sports",
+      "sport": "football",
+      "league": "ESPN FC",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Verified 2026-12-04: official ESPN FC channel (5.4M subs); 29/50 latest uploads usable in KE (>=2 min, embeddable, not geo-blocked), newest 2026-12-04. Broadcaster's own analysis shows (not match highlights); 11 blocked in KE."
     },
     {
       "name": "NBA",
-      "handle": "NBA",
+      "handle": "nba",
       "channelId": "UCWJ2lWNubArHWmf3FIHbfcQ",
       "group": "sports",
+      "sport": "basketball",
+      "league": "NBA",
       "approved": false,
       "approvedBy": null,
-      "note": "NBA, official"
-    },
-    {
-      "name": "NFL",
-      "handle": "NFL",
-      "channelId": "UCDVYQ4Zhbm3S2dlz7P1GBDg",
-      "group": "sports",
-      "approved": false,
-      "approvedBy": null,
-      "note": "NFL, official"
-    },
-    {
-      "name": "MLB",
-      "handle": "mlb",
-      "channelId": "UCoLrcjPV5PbUrUyXq5mjc_A",
-      "group": "sports",
-      "approved": false,
-      "approvedBy": null,
-      "note": "MLB, official"
-    },
-    {
-      "name": "NHL",
-      "handle": "NHL",
-      "channelId": "UCqFMzb-4AUf6WAIbl132QKA",
-      "group": "sports",
-      "approved": false,
-      "approvedBy": null,
-      "note": "NHL, official"
-    },
-    {
-      "name": "WWE",
-      "handle": "WWE",
-      "channelId": "UCJ5v_MCY6GNUBTO8-D3XoAg",
-      "group": "sports",
-      "approved": false,
-      "approvedBy": null,
-      "note": "WWE, official (full matches and shows)"
-    },
-    {
-      "name": "UFC",
-      "handle": "UFC",
-      "channelId": "UCvgfXK4nTYKudb0rFR6noLA",
-      "group": "sports",
-      "approved": false,
-      "approvedBy": null,
-      "note": "UFC, official (free fights)"
-    },
-    {
-      "name": "FORMULA 1",
-      "handle": "Formula1",
-      "channelId": "UCB_qr75-ydFVKSF9Dmo6izg",
-      "group": "sports",
-      "approved": false,
-      "approvedBy": null,
-      "note": "FORMULA 1, official"
-    },
-    {
-      "name": "Formula E",
-      "handle": "FIAFormulaE",
-      "channelId": "UC-DuRqsBQOEk_5o1q4Ze-Fg",
-      "group": "sports",
-      "approved": false,
-      "approvedBy": null,
-      "note": "Formula E, official"
-    },
-    {
-      "name": "MotoGP",
-      "handle": "motogp",
-      "channelId": "UC8pYaQzbBBXg9GIOHRvTmDQ",
-      "group": "sports",
-      "approved": false,
-      "approvedBy": null,
-      "note": "MotoGP, official"
-    },
-    {
-      "name": "FIA World Rally Championship",
-      "handle": "wrc",
-      "channelId": "UC5G6kTnHXDz0WIBC2VGBOqg",
-      "group": "sports",
-      "approved": false,
-      "approvedBy": null,
-      "note": "FIA World Rally Championship, official"
-    },
-    {
-      "name": "World Rugby",
-      "handle": "worldrugby",
-      "channelId": "UCE28rwYoaV7jvU6GVzdu_GQ",
-      "group": "sports",
-      "approved": false,
-      "approvedBy": null,
-      "note": "World Rugby, official"
-    },
-    {
-      "name": "ICC",
-      "handle": "icc",
-      "channelId": "UCt2JXOLNxqry7B_4rRZME3Q",
-      "group": "sports",
-      "approved": false,
-      "approvedBy": null,
-      "note": "International Cricket Council, official"
-    },
-    {
-      "name": "cricket.com.au",
-      "handle": "cricketcomau",
-      "channelId": "UCkBY0aHJP9BwjZLDYxAQrKg",
-      "group": "sports",
-      "approved": false,
-      "approvedBy": null,
-      "note": "Cricket Australia, official"
-    },
-    {
-      "name": "Tour de France",
-      "handle": "LeTourDeFrance",
-      "channelId": "UCSpycUnuU0IVF7gGIhGojhg",
-      "group": "sports",
-      "approved": false,
-      "approvedBy": null,
-      "note": "Tour de France, official"
-    },
-    {
-      "name": "Wimbledon",
-      "handle": "Wimbledon",
-      "channelId": "UCNa8NxMgSm7m4Ii9d4QGk1Q",
-      "group": "sports",
-      "approved": false,
-      "approvedBy": null,
-      "note": "Wimbledon, official"
-    },
-    {
-      "name": "ATP Tour",
-      "handle": "ATPTour",
-      "channelId": "UCY_5h5zaSwN7Or4kIJDYNXA",
-      "group": "sports",
-      "approved": false,
-      "approvedBy": null,
-      "note": "ATP Tour, official"
-    },
-    {
-      "name": "WTA",
-      "handle": "WTA",
-      "channelId": "UCaBIVVpHjq6j3tSyxwTE-8Q",
-      "group": "sports",
-      "approved": false,
-      "approvedBy": null,
-      "note": "WTA, official"
-    },
-    {
-      "name": "PGA Tour",
-      "handle": "pgatour",
-      "channelId": "UCKwGZZMrhNYKzucCtTPY2Nw",
-      "group": "sports",
-      "approved": false,
-      "approvedBy": null,
-      "note": "PGA Tour, official"
-    },
-    {
-      "name": "DP World Tour",
-      "handle": "dpworldtour",
-      "channelId": "UCvZwbZt6YZQ4wj_7qyjPDZw",
-      "group": "sports",
-      "approved": false,
-      "approvedBy": null,
-      "note": "DP World Tour, official"
-    },
-    {
-      "name": "LPGA",
-      "handle": "lpga",
-      "channelId": "UCWZbPo5_riXyCFDyaMl2yRA",
-      "group": "sports",
-      "approved": false,
-      "approvedBy": null,
-      "note": "LPGA, official"
-    },
-    {
-      "name": "World Surf League",
-      "handle": "wsl",
-      "channelId": "UChuLeaTGRcfzo0UjL-2qSbQ",
-      "group": "sports",
-      "approved": false,
-      "approvedBy": null,
-      "note": "World Surf League, official"
-    },
-    {
-      "name": "Red Bull",
-      "handle": "RedBull",
-      "channelId": "UCblfuW_4rakIf2h6aqANefA",
-      "group": "sports",
-      "approved": false,
-      "approvedBy": null,
-      "note": "Red Bull; rights-holder of its own sports films and events"
-    },
-    {
-      "name": "Red Bull Motorsports",
-      "handle": "RedBullMotorsports",
-      "channelId": "UC0mJA1lqKjB4Qaaa2PNf0zg",
-      "group": "sports",
-      "approved": false,
-      "approvedBy": null,
-      "note": "Red Bull Motorsports, official"
-    },
-    {
-      "name": "Matchroom Boxing",
-      "handle": "matchroomboxing",
-      "channelId": "UC7LReVje9aPB4B6XAsXX8WQ",
-      "group": "sports",
-      "approved": false,
-      "approvedBy": null,
-      "note": "Matchroom Boxing, official promoter"
-    },
-    {
-      "name": "Bare Knuckle Fighting Championship",
-      "handle": "BKFC",
-      "channelId": "UCEeMsInLdrUbIkbEcNm7g-A",
-      "group": "sports",
-      "approved": false,
-      "approvedBy": null,
-      "note": "Bare Knuckle FC, official"
-    },
-    {
-      "name": "PFL MMA",
-      "handle": "PFLMMA",
-      "channelId": "UCPrONRG9hO1f-OrxW-WH-xg",
-      "group": "sports",
-      "approved": false,
-      "approvedBy": null,
-      "note": "PFL MMA, official"
-    },
-    {
-      "name": "ONE Championship",
-      "handle": "onechampionship",
-      "channelId": "UCiormkBf3jm6mfb7k0yPbKA",
-      "group": "sports",
-      "approved": false,
-      "approvedBy": null,
-      "note": "ONE Championship, official"
-    },
-    {
-      "name": "FIBA Basketball",
-      "handle": "FIBA",
-      "channelId": "UCtInrnU3QbWqFGsdKT1GZtg",
-      "group": "sports",
-      "approved": false,
-      "approvedBy": null,
-      "note": "FIBA, official"
+      "note": "Verified 2026-12-04: official NBA channel (24.7M subs); 12/50 latest uploads usable in KE (>=2 min, embeddable, not geo-blocked), newest 2026-12-04."
     },
     {
       "name": "EUROLEAGUE BASKETBALL",
       "handle": "euroleague",
       "channelId": "UCGr3nR_XH9r6E5b09ZJAT9w",
       "group": "sports",
+      "sport": "basketball",
+      "league": "EuroLeague",
       "approved": false,
       "approvedBy": null,
-      "note": "EuroLeague Basketball, official"
+      "note": "Verified 2026-12-04: official EuroLeague channel (632k subs); 34/50 latest uploads usable in KE (>=2 min, embeddable, not geo-blocked), newest 2026-12-04."
     },
     {
-      "name": "World Aquatics",
-      "handle": "worldaquatics",
-      "channelId": "UCZko_COpTM4_d2kPrxZfzFg",
+      "name": "FIBA Basketball",
+      "handle": "fiba",
+      "channelId": "UCtInrnU3QbWqFGsdKT1GZtg",
       "group": "sports",
+      "sport": "basketball",
+      "league": "FIBA",
       "approved": false,
       "approvedBy": null,
-      "note": "World Aquatics, official"
+      "note": "Verified 2026-12-04: official FIBA channel (3.7M subs); 34/50 latest uploads usable in KE (>=2 min, embeddable, not geo-blocked), newest 2026-12-04."
     },
     {
-      "name": "Volleyball World",
-      "handle": "volleyballworld",
-      "channelId": "UCNMg6XDhRZI2QzL4pWOvP_w",
+      "name": "The BAL",
+      "handle": "thebal",
+      "channelId": "UCSpFKCdUyrn45S5k1Mz7TNA",
       "group": "sports",
+      "sport": "basketball",
+      "league": "BAL",
       "approved": false,
       "approvedBy": null,
-      "note": "Volleyball World, official"
+      "note": "Verified 2026-12-04: official BAL channel (215k subs); 14/50 latest uploads usable in KE (>=2 min, embeddable, not geo-blocked), newest 2026-11-19."
     },
     {
-      "name": "ESPN FC",
-      "handle": "ESPNFC",
-      "channelId": "UC6c1z7bA__85CIWZ_jpCK-Q",
+      "name": "UFC",
+      "handle": "ufc",
+      "channelId": "UCvgfXK4nTYKudb0rFR6noLA",
       "group": "sports",
+      "sport": "combat",
+      "league": "UFC",
       "approved": false,
       "approvedBy": null,
-      "note": "ESPN FC, official broadcaster channel"
+      "note": "Verified 2026-12-04: official UFC channel (23.3M subs); 19/50 latest uploads usable in KE (>=2 min, embeddable, not geo-blocked), newest 2026-12-04."
     },
     {
-      "name": "beIN SPORTS",
-      "handle": "beINSPORTS",
-      "channelId": "UCJUCcJUeh0Cz2xyKwkw5Q1w",
+      "name": "PFL MMA",
+      "handle": "pflmma",
+      "channelId": "UCPrONRG9hO1f-OrxW-WH-xg",
       "group": "sports",
+      "sport": "combat",
+      "league": "PFL",
       "approved": false,
       "approvedBy": null,
-      "note": "beIN SPORTS, official broadcaster channel"
+      "note": "Verified 2026-12-04: official PFL channel (2.7M subs); 27/50 latest uploads usable in KE (>=2 min, embeddable, not geo-blocked), newest 2026-12-03."
+    },
+    {
+      "name": "ONE Championship",
+      "handle": "onechampionship",
+      "channelId": "UCiormkBf3jm6mfb7k0yPbKA",
+      "group": "sports",
+      "sport": "combat",
+      "league": "ONE",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Verified 2026-12-04: official ONE channel (13.3M subs); 10/50 latest uploads usable in KE (>=2 min, embeddable, not geo-blocked), newest 2026-12-04."
+    },
+    {
+      "name": "Matchroom Boxing",
+      "handle": "matchroomboxing",
+      "channelId": "UC7LReVje9aPB4B6XAsXX8WQ",
+      "group": "sports",
+      "sport": "combat",
+      "league": "Matchroom",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Verified 2026-12-04: official Matchroom channel (791k subs); 34/50 latest uploads usable in KE (>=2 min, embeddable, not geo-blocked), newest 2026-12-04."
     },
     {
       "name": "Top Rank Boxing",
       "handle": "toprank",
       "channelId": "UCbzRzJNHx7ZLlJML9BjZQVQ",
       "group": "sports",
+      "sport": "combat",
+      "league": "Top Rank",
       "approved": false,
       "approvedBy": null,
-      "note": "Top Rank Boxing, official promoter"
+      "note": "Verified 2026-12-04: official Top Rank channel (3.5M subs); 31/50 latest uploads usable in KE (>=2 min, embeddable, not geo-blocked), newest 2026-12-04."
+    },
+    {
+      "name": "BellatorMMA",
+      "handle": "bellatormma",
+      "channelId": "UCnkMTsKYqhHm6l6GQzg4szg",
+      "group": "sports",
+      "sport": "combat",
+      "league": "Bellator",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Verified 2026-12-04: official Bellator channel (2.0M subs); 49/50 latest uploads usable in KE (>=2 min, embeddable, not geo-blocked), newest 2026-12-02. Bellator now runs under PFL; channel still active."
+    },
+    {
+      "name": "DAZN Boxing",
+      "handle": "daznboxing",
+      "channelId": "UCurvRE5fGcdUgCYWgh-BDsg",
+      "group": "sports",
+      "sport": "combat",
+      "league": "DAZN Boxing",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Verified 2026-12-04: official DAZN Boxing channel (5.2M subs); 11/50 latest uploads usable in KE (>=2 min, embeddable, not geo-blocked), newest 2026-12-04."
+    },
+    {
+      "name": "Bare Knuckle Fighting Championship",
+      "handle": "bkfc",
+      "channelId": "UCEeMsInLdrUbIkbEcNm7g-A",
+      "group": "sports",
+      "sport": "combat",
+      "league": "BKFC",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Verified 2026-12-04: official BKFC channel (1.4M subs); 11/50 latest uploads usable in KE (>=2 min, embeddable, not geo-blocked), newest 2026-12-04. Bare-knuckle boxing; include?"
+    },
+    {
+      "name": "World Rugby",
+      "handle": "worldrugby",
+      "channelId": "UCE28rwYoaV7jvU6GVzdu_GQ",
+      "group": "sports",
+      "sport": "rugby",
+      "league": "World Rugby / HSBC SVNS",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Verified 2026-12-04: official World Rugby / HSBC SVNS channel (2.1M subs); 22/50 latest uploads usable in KE (>=2 min, embeddable, not geo-blocked), newest 2026-12-04. 18 of 50 blocked in KE."
+    },
+    {
+      "name": "Guinness Men's Six Nations",
+      "handle": "sixnationsrugby",
+      "channelId": "UCL5bAcVfbxSAs-UM5f5ncWg",
+      "group": "sports",
+      "sport": "rugby",
+      "league": "Six Nations",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Verified 2026-12-04: official Six Nations channel (322k subs); 11/50 latest uploads usable in KE (>=2 min, embeddable, not geo-blocked), newest 2026-12-01. 15 of 50 blocked in KE."
+    },
+    {
+      "name": "PREM Rugby",
+      "handle": "prem-rugby",
+      "channelId": "UCLbW1klIl3T1XCp8hHYZGMw",
+      "group": "sports",
+      "sport": "rugby",
+      "league": "Premiership Rugby",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Verified 2026-12-04: official Premiership Rugby channel (246k subs); 24/50 latest uploads usable in KE (>=2 min, embeddable, not geo-blocked), newest 2026-12-04."
+    },
+    {
+      "name": "United Rugby Championship",
+      "handle": "unitedrugbychampionship",
+      "channelId": "UC-S6cXyil4qbIPfb2hrcH4w",
+      "group": "sports",
+      "sport": "rugby",
+      "league": "URC",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Verified 2026-12-04: official URC channel (266k subs); 22/50 latest uploads usable in KE (>=2 min, embeddable, not geo-blocked), newest 2026-12-04."
+    },
+    {
+      "name": "Super Rugby Pacific",
+      "handle": "superrugbypacific",
+      "channelId": "UCDOGExGCsrrt_RrGDgLuMww",
+      "group": "sports",
+      "sport": "rugby",
+      "league": "Super Rugby Pacific",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Verified 2026-12-04: official Super Rugby Pacific channel (413k subs); 30/50 latest uploads usable in KE (>=2 min, embeddable, not geo-blocked), newest 2026-08-09. Off-season (newest Aug 2026); 16 blocked in KE."
+    },
+    {
+      "name": "Official Springbok YouTube",
+      "handle": "officialboktube",
+      "channelId": "UCVI5iqtQOsWZwtAg1o3SIAQ",
+      "group": "sports",
+      "sport": "rugby",
+      "league": "Springboks",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Verified 2026-12-04: official Springboks channel (146k subs); 43/50 latest uploads usable in KE (>=2 min, embeddable, not geo-blocked), newest 2026-12-04."
+    },
+    {
+      "name": "All Blacks",
+      "handle": "allblacks",
+      "channelId": "UCsAPiUMyBjtKamxYGbSUnLA",
+      "group": "sports",
+      "sport": "rugby",
+      "league": "All Blacks",
+      "approved": false,
+      "approvedBy": null,
+      "note": "Verified 2026-12-04: official All Blacks channel (1.5M subs); 25/50 latest uploads usable in KE (>=2 min, embeddable, not geo-blocked), newest 2026-12-04."
     }
-  ]
+  ],
+  "sportsAudit": {
+    "_comment": "NEXT_STEPS §9.2: sports limited to football, basketball, combat sports and rugby. Channels below were removed from the earlier 47-channel list.",
+    "checkedAt": "2026-12-04T22:44:30.816Z",
+    "removedOtherSports": [
+      "KBC Sports",
+      "Olympic Games",
+      "World Athletics",
+      "NFL",
+      "MLB",
+      "NHL",
+      "WWE",
+      "FORMULA 1",
+      "Formula E",
+      "MotoGP",
+      "FIA World Rally Championship",
+      "ICC",
+      "cricket.com.au",
+      "Tour de France",
+      "Wimbledon",
+      "ATP Tour",
+      "WTA",
+      "PGA Tour",
+      "DP World Tour",
+      "LPGA",
+      "World Surf League",
+      "Red Bull",
+      "Red Bull Motorsports",
+      "World Aquatics",
+      "Volleyball World",
+      "beIN SPORTS"
+    ],
+    "droppedAfterCheck": [
+      {
+        "name": "beIN SPORTS",
+        "sport": "football",
+        "reason": "44 of its latest 50 videos are blocked in Kenya and 35 can't be embedded."
+      },
+      {
+        "name": "Kenya Rugby Union",
+        "sport": "rugby",
+        "reason": "No official active channel (the closest has 10 subscribers, last upload Jan 2025). Shujaa is covered by World Rugby's SVNS uploads."
+      }
+    ]
+  }
 }
