@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 2 — Ingestion: FULL RUN done and reported (2026-12-04). Waiting for Maurice before Phase 3.
+Phase 2 — Ingestion: FULL RUN done and reported (2026-12-04). Decisions received; waiting for Maurice's UI/UX spec before Phase 3.
 
 ## Completed
 
@@ -106,9 +106,9 @@ plus the create-next-app scaffold.
 
 ## Open issues
 
-- **Catalog hosting (decision needed):** `data/catalog.db` is 56 MB. Committing it works (under GitHub's 100 MB limit) but adds about 56 MB to git history on every refresh. Alternatives: Git LFS, or a hosted DB later (Supabase, the optional phase).
-- **Series grouping is weak:** classic_tv produced only 12 series / 67 episodes; most of the 471 items lack episode markers and remain standalone titles. Improve in a later pass (title-based grouping).
-- **2,218 uncertain matches** in `data/match-review.json` are unreviewed (no harm; they stay standalone).
+- **Catalog hosting (Maurice, 2026-12-04):** `data/catalog.db` (56 MB) stays LOCAL and out of git. Hosting is decided at Phase 10; Maurice is leaning towards a hosted SQLite-compatible DB such as Turso. Until then the site runs locally against the file.
+- **Series grouping is weak (deferred to Phase 9, per Maurice):** classic_tv produced only 12 series / 67 episodes; most of the 471 items lack episode markers and remain standalone titles. Improve with title-based grouping.
+- **2,218 uncertain matches** in `data/match-review.json`: left unmerged (Maurice's decision); review in Phase 9.
 - **Content mix:** the "documentary" count includes long news/talk uploads from broadcaster channels (e.g. Al Jazeera, K24, US National Archives lectures). Rows sort by popularity, so impact is limited; per-channel topic tags could refine this.
 - **Sports rows are empty** (sports deferred by decision): `sports` and `sports-documentaries` show 0 in all three profiles. Every other row of every profile has at least 30 titles.
 
