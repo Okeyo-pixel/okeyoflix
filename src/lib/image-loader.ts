@@ -20,10 +20,12 @@ const LADDERS: Record<string, number[]> = {
 
 export default function imageLoader({ src, width }: { src: string; width: number }): string {
   const m = TMDB.exec(src);
-  if (!m) return src;
+  // Fixed-size sources (YouTube / Archive / Wikimedia thumbnails): same file at every width.
+  if (!m) return `${src}#w${width}`;
   const ladder = LADDERS[m[1]] ?? [Number(m[1].slice(1)) || 500];
   const size = ladder.find((w) => w >= width) ?? ladder[ladder.length - 1];
   // The "#w" fragment never reaches the server (same cached file); it marks the URL as
   // width-aware so next/image's dev check doesn't warn when the size equals the stored one.
+  // Fragments are fine in srcset; browsers fetch (and cache) the URL without them.
   return `${src.replace(TMDB, `https://image.tmdb.org/t/p/w${size}/`)}#w${width}`;
 }

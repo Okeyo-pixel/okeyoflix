@@ -13,7 +13,7 @@ import Database from "better-sqlite3";
 import { PAGES } from "../src/config/pages.ts";
 import { PROFILES, SHARED_ROWS } from "../src/config/profiles.ts";
 import { toCard } from "../src/lib/card.ts";
-import { resolveRule, type RuleContext } from "../src/lib/rules.ts";
+import { isMature, isPlayable, resolveRule, type RuleContext } from "../src/lib/rules.ts";
 import type { ProvidersByTitle, Row, RowRule, Title } from "../src/lib/types.ts";
 import { allTitles, openDb } from "./lib/db.ts";
 
@@ -23,6 +23,9 @@ const SEE_ALL_CAP = 1000;
 const ROW_DISPLAY = 40;
 /** Rows with fewer titles than this are hidden. */
 const MIN_ROW = 6;
+// Requests sample each row's cards from its first ~200 titles (src/lib/catalog.ts getRowPool).
+/** Hero candidates kept per profile/page. */
+const HERO_POOL = 120;
 
 const src = openDb(process.argv[2] ?? "data/catalog.sqlite");
 const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14);
@@ -39,7 +42,12 @@ const kv = (key: string): string | undefined =>
 const ctx: RuleContext = {
   currentYear: new Date().getFullYear(),
   seedSimilar: JSON.parse(kv("seedSimilar") ?? "{}") as Record<string, string[]>,
+  kenyaIds: new Set(Object.keys(providers).filter((id) => providers[id]?.length)),
 };
+// Mature/exploitation titles stay in 	itles (search, title pages) but never front a page:
+// they're left out of rows, hero pools, facets (grids) and genre counts.
+const visible = titles.filter((t) => !isMature(t));
+console.log(`hidden from rows/grids as mature: ${titles.length - visible.length}`);
 
 const db = new Database(tmp);
 db.exec(`
@@ -75,10 +83,18 @@ db.exec(`
     scope TEXT NOT NULL, pos INTEGER NOT NULL, id TEXT NOT NULL, label TEXT NOT NULL,
     type TEXT NOT NULL, total INTEGER NOT NULL, PRIMARY KEY (scope, id)
   );
+  -- playable + w (sampling weight: rank, rating, HD) let each request sample a fresh row
+  -- from the first POOL items, optionally free-only, without touching 	itles.
   CREATE TABLE row_items (
     scope TEXT NOT NULL, row_id TEXT NOT NULL, pos INTEGER NOT NULL, title_id TEXT NOT NULL,
+    playable INTEGER NOT NULL, w REAL NOT NULL,
     PRIMARY KEY (scope, row_id, pos)
-  );
+  ) WITHOUT ROWID;
+  -- Hero candidates per scope (backdrop + real synopsis), weighted to free / HD / trailer.
+  CREATE TABLE hero_pool (
+    scope TEXT NOT NULL, pos INTEGER NOT NULL, title_id TEXT NOT NULL,
+    playable INTEGER NOT NULL, w REAL NOT NULL, PRIMARY KEY (scope, pos)
+  ) WITHOUT ROWID;
   CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 `);
 
@@ -123,7 +139,7 @@ db.transaction((list: Title[]) => {
 const insFacet = db.prepare("INSERT INTO facets VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
 const facetCounts = new Map<string, number>();
 db.transaction(() => {
-  for (const t of titles) {
+  for (const t of visible) {
     const playable = t.primarySource.type === "external" ? 0 : 1;
     const keys = [
       "all",
@@ -134,21 +150,23 @@ db.transaction(() => {
       ...(t.decade ? [`d:${t.decade}`] : []),
       ...(t.lengthBucket ? [`l:${t.lengthBucket}`] : []),
     ];
-    for (const k of keys) {
-      insFacet.run(
-        k,
-        t.kind,
-        t.popularity,
-        t.id,
-        playable,
-        t.isDocumentary ? 1 : 0,
-        t.qualityLabel,
-        t.decade,
-        t.lengthBucket,
-        `|${t.genres.join("|")}|`,
-      );
-      facetCounts.set(`${k}\t${t.kind}`, (facetCounts.get(`${k}\t${t.kind}`) ?? 0) + 1);
-    }
+    // kind '*' entries serve "any kind" grids (Documentaries, Free) as one ordered range.
+    for (const k of keys)
+      for (const kind of [t.kind, "*"]) {
+        insFacet.run(
+          k,
+          kind,
+          t.popularity,
+          t.id,
+          playable,
+          t.isDocumentary ? 1 : 0,
+          t.qualityLabel,
+          t.decade,
+          t.lengthBucket,
+          `|${t.genres.join("|")}|`,
+        );
+        facetCounts.set(`${k}\t${kind}`, (facetCounts.get(`${k}\t${kind}`) ?? 0) + 1);
+      }
   }
   const insCount = db.prepare("INSERT INTO facet_counts VALUES (?, ?, ?)");
   for (const [key, n] of facetCounts) insCount.run(...key.split("\t"), n);
@@ -160,7 +178,7 @@ db.transaction(() => {
   for (const kind of ["movie", "series", "*"]) {
     for (const doc of [-1, 1, 0]) {
       const counts = new Map<string, number>();
-      for (const t of titles) {
+      for (const t of visible) {
         if (kind !== "*" && t.kind !== kind) continue;
         if (doc !== -1 && (t.isDocumentary ? 1 : 0) !== doc) continue;
         for (const g of t.genres) counts.set(g, (counts.get(g) ?? 0) + 1);
@@ -172,14 +190,35 @@ db.transaction(() => {
 
 // ---------------------------------------------------------------- rows
 const insRow = db.prepare("INSERT INTO rows VALUES (?, ?, ?, ?, ?, ?)");
-const insItem = db.prepare("INSERT INTO row_items VALUES (?, ?, ?, ?)");
+const insItem = db.prepare("INSERT INTO row_items VALUES (?, ?, ?, ?, ?, ?)");
+const insHero = db.prepare("INSERT INTO hero_pool VALUES (?, ?, ?, ?, ?)");
+/** Hero candidates collected per scope while rows are written. */
+const heroCandidates = new Map<string, Map<string, { t: Title; rank: number }>>();
+
+/**
+ * Sampling weight: earlier in the rule's order, better rated, HD, and real TMDB artwork
+ * (unmatched uploads only have video-frame thumbnails) = more likely.
+ */
+function weight(t: Title, rank: number): number {
+  const rankW = 1 / (1 + rank / 40);
+  const ratingW = t.rating ? 0.5 + t.rating / 10 : 0.9;
+  return rankW * ratingW * (t.qualityLabel === "HD" ? 1.25 : 1) * (t.tmdbId !== null ? 1.6 : 1);
+}
 const summary: Record<string, number> = {};
 
 function writeRule(scope: string, pos: number, id: string, label: string, rule: RowRule): void {
-  const list = resolveRule(titles, rule, ctx, SEE_ALL_CAP);
+  const list = resolveRule(visible, rule, ctx, SEE_ALL_CAP);
   if (list.length < MIN_ROW) return;
   insRow.run(scope, pos, id, label, "rule", list.length);
-  list.forEach((t, i) => insItem.run(scope, id, i, t.id));
+  list.forEach((t, i) => insItem.run(scope, id, i, t.id, isPlayable(t) ? 1 : 0, weight(t, i)));
+  // Hero pool: top of every row of this scope, with a backdrop and a real synopsis.
+  const heroes = heroCandidates.get(scope) ?? new Map<string, { t: Title; rank: number }>();
+  heroCandidates.set(scope, heroes);
+  list.slice(0, 60).forEach((t, rank) => {
+    if (!t.backdropUrl || t.overview.length < 60 || t.title.length > 60) return;
+    const prev = heroes.get(t.id);
+    if (!prev || rank < prev.rank) heroes.set(t.id, { t, rank });
+  });
   summary[`${scope}/${id}`] = list.length;
 }
 
@@ -206,7 +245,7 @@ db.transaction(() => {
     for (const r of page.rows) writeRule(scope, pos++, r.id, r.label, { ...r.rule, limit: 0 });
     if (page.genreRowsMin > 0 && page.kind) {
       const counts = new Map<string, number>();
-      for (const t of titles) {
+      for (const t of visible) {
         if (t.kind !== page.kind) continue;
         for (const g of t.genres) counts.set(g, (counts.get(g) ?? 0) + 1);
       }
@@ -222,6 +261,22 @@ db.transaction(() => {
           }),
         );
     }
+  }
+
+  // Hero pools: prefer free, HD and trailer titles; earlier rank in a row helps too.
+  for (const [scope, heroes] of heroCandidates) {
+    [...heroes.values()]
+      .map(({ t, rank }) => ({
+        t,
+        w:
+          (1 / (1 + rank / 15)) *
+          (isPlayable(t) ? 1.5 : 1) *
+          (t.qualityLabel === "HD" ? 1.3 : 1) *
+          (t.trailerYouTubeId ? 1.4 : 1),
+      }))
+      .sort((a, b) => b.w - a.w)
+      .slice(0, HERO_POOL)
+      .forEach(({ t, w }, pos) => insHero.run(scope, pos, t.id, isPlayable(t) ? 1 : 0, w));
   }
 })();
 

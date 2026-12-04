@@ -1,14 +1,13 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { HomeIcon, ListIcon, SearchIcon, TvIcon } from "@/components/icons";
-import { ProfileAvatar } from "@/components/profile/ProfileAvatar";
+import { HomeIcon, ListIcon, PlayIcon, SearchIcon, TvIcon } from "@/components/icons";
 import { isActive } from "@/config/nav";
-import { PROFILE_META } from "@/config/profile-meta";
 import { useActiveProfile } from "@/lib/profile-store";
 
-/** Mobile bottom tab bar (docs/ui-spec.md §3): Home, Search, Live TV, My List, Profile. */
+/** Mobile bottom tab bar (docs/ui-spec.md §3): Home, Free, Search, Live TV, My List (NEXT_STEPS 4.3).
+ * The profile avatar stays in the top nav. */
 export function BottomTabBar() {
   const pathname = usePathname();
   const profile = useActiveProfile();
@@ -16,16 +15,10 @@ export function BottomTabBar() {
 
   const tabs = [
     { href: "/", label: "Home", icon: <HomeIcon size={22} /> },
+    { href: "/free", label: "Free", icon: <PlayIcon size={22} /> },
     { href: "/search", label: "Search", icon: <SearchIcon size={22} /> },
     { href: "/live", label: "Live TV", icon: <TvIcon size={22} /> },
     { href: "/my-list", label: "My List", icon: <ListIcon size={22} /> },
-    {
-      href: "/profiles",
-      label: "Profile",
-      icon: (
-        <ProfileAvatar profile={PROFILE_META[profile]} size="sm" className="size-6! text-sm!" />
-      ),
-    },
   ];
 
   return (

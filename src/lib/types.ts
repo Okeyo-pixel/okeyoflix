@@ -181,8 +181,15 @@ export interface RowRule {
   genres?: string[];
   /** "all" (default) requires every genre; "any" requires at least one. */
   genreMode?: "all" | "any";
+  /** Excludes titles with any of these genres. */
+  excludeGenres?: string[];
   /** Matches if the title has at least one of these keywords. */
   keywords?: string[];
+  /**
+   * Taste rows: English-language titles, titles on a Kenya provider, or free titles with
+   * no known language (most Archive/YouTube uploads). Foreign soaps stay in Explore.
+   */
+  localOnly?: boolean;
   /** Matches if the title has at least one of these topics (e.g. ["sports"]). */
   topics?: string[];
   /** Matches if the title came from at least one of these Archive collections. */

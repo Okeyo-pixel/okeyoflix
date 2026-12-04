@@ -13,10 +13,13 @@ export function FilterChips({
   filters,
   kind,
   compact = false,
+  freePage = false,
 }: {
   path: string;
   filters: Filters;
   kind: TitleKind | null;
+  /** Free page: everything is free already, so offer Movies / Series instead. */
+  freePage?: boolean;
   /** Over a hero: hide the decade row. */
   compact?: boolean;
 }) {
@@ -34,9 +37,21 @@ export function FilterChips({
   return (
     <div className="space-y-2">
       <div className="no-scrollbar flex gap-2 overflow-x-auto">
-        {chip("Free to watch", !!filters.free, filterHref(path, filters, { free: !filters.free }))}
+        {freePage
+          ? (["movie", "series"] as const).map((k) =>
+              chip(
+                k === "movie" ? "Movies" : "Series",
+                filters.kind === k,
+                filterHref(path, filters, { kind: filters.kind === k ? undefined : k }),
+              ),
+            )
+          : chip(
+              "Free to watch",
+              !!filters.free,
+              filterHref(path, filters, { free: !filters.free }),
+            )}
         {chip("HD only", !!filters.hd, filterHref(path, filters, { hd: !filters.hd }))}
-        {lengthOptions(kind).map((o) =>
+        {lengthOptions(filters.kind ?? kind).map((o) =>
           chip(
             o.label,
             filters.length === o.value,
@@ -53,7 +68,12 @@ export function FilterChips({
               filterHref(path, filters, { decade: filters.decade === d ? undefined : d }),
             ),
           )}
-          {(filters.genre || filters.decade || filters.length || filters.hd || filters.free) && (
+          {(filters.genre ||
+            filters.kind ||
+            filters.decade ||
+            filters.length ||
+            filters.hd ||
+            filters.free) && (
             <Link
               href={path}
               scroll={false}

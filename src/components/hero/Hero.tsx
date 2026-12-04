@@ -5,9 +5,12 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { ExternalIcon, InfoIcon, PlayIcon } from "@/components/icons";
 import { FreeBadge, MetaBadge, ProviderBadge, QualityBadge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
+import { recordHero } from "@/lib/prefs-store";
+import { useActiveProfile } from "@/lib/profile-store";
 import type { QualityLabel } from "@/lib/types";
 
 export interface HeroTitle {
+  id: string;
   slug: string;
   title: string;
   overview: string;
@@ -56,6 +59,12 @@ export function Hero({
   const [trailerReady, setTrailerReady] = useState(false);
   const [muted, setMuted] = useState(true);
   const visible = useRef(true);
+  const profile = useActiveProfile();
+
+  // Remember this pick so the next few loads feature something else (NEXT_STEPS 5.3).
+  useEffect(() => {
+    if (profile) recordHero(profile, title.id);
+  }, [profile, title.id]);
 
   useEffect(() => {
     if (!title.trailerYouTubeId) return;
@@ -80,6 +89,35 @@ export function Hero({
     return () => io.disconnect();
   }, []);
 
+  // Fade the trailer in only once YouTube reports it is PLAYING (state 1), plus time for its
+  // own controls overlay to hide, so the backdrop never cross-fades into a paused frame or
+  // the player UI. If it never plays (blocked, unavailable) the backdrop simply stays.
+  useEffect(() => {
+    if (!showTrailer) return;
+    let timer = 0;
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== YT_ORIGIN || e.source !== frame.current?.contentWindow) return;
+      let msg: { event?: string; info?: unknown };
+      try {
+        msg = typeof e.data === "string" ? JSON.parse(e.data) : e.data;
+      } catch {
+        return;
+      }
+      const state =
+        msg.event === "onStateChange"
+          ? msg.info
+          : msg.event === "infoDelivery"
+            ? (msg.info as { playerState?: number } | undefined)?.playerState
+            : undefined;
+      if (state === 1 && !timer) timer = window.setTimeout(() => setTrailerReady(true), 1500);
+    };
+    window.addEventListener("message", onMessage);
+    return () => {
+      window.removeEventListener("message", onMessage);
+      window.clearTimeout(timer);
+    };
+  }, [showTrailer]);
+
   const toggleMute = () => {
     yt(frame.current, muted ? "unMute" : "mute");
     setMuted(!muted);
@@ -98,29 +136,41 @@ export function Hero({
       // long titles) the hero grows instead of letting them overlap the nav or the rows.
       className="relative flex min-h-[max(420px,72svh)] w-full flex-col overflow-hidden md:min-h-[min(56.25vw,88svh)]"
     >
-      <Image
-        src={title.backdropUrl}
-        alt=""
-        fill
-        priority
-        sizes="100vw"
-        className={`object-cover transition-opacity duration-1000 ${trailerReady ? "opacity-0" : "opacity-100"}`}
-      />
-      {showTrailer && src && (
-        <iframe
-          ref={frame}
-          src={src}
-          title={`${title.title} trailer`}
-          allow="autoplay; encrypted-media; picture-in-picture"
-          tabIndex={-1}
-          onLoad={() => window.setTimeout(() => setTrailerReady(true), 1200)}
-          // Oversized so YouTube's chrome stays outside the visible area; clicks pass through.
-          className={`pointer-events-none absolute top-1/2 left-1/2 h-[140%] w-[140%] -translate-x-1/2 -translate-y-1/2 transition-opacity duration-1000 md:h-[125%] md:w-[125%] ${
-            trailerReady ? "opacity-100" : "opacity-0"
-          }`}
+      {/* Media layer: a size container, so the 16:9 trailer can be sized to COVER any hero
+          shape (no black bars): width = max(100%, 16/9 of height), height likewise. */}
+      <div className="absolute inset-0 overflow-hidden [container-type:size]">
+        <Image
+          src={title.backdropUrl}
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className={`object-cover transition-opacity duration-1000 ${trailerReady ? "opacity-0" : "opacity-100"}`}
         />
-      )}
-      {/* Legibility gradients: left side for text, bottom fade into the page. */}
+        {showTrailer && src && (
+          <iframe
+            ref={frame}
+            src={src}
+            title={`${title.title} trailer`}
+            allow="autoplay; encrypted-media; picture-in-picture"
+            tabIndex={-1}
+            // Subscribe to player events; the fade-in waits for "playing" (see effect above).
+            onLoad={() =>
+              frame.current?.contentWindow?.postMessage(
+                JSON.stringify({ event: "listening", id: "hero" }),
+                YT_ORIGIN,
+              )
+            }
+            // Cover-sized, then scaled up a little so YouTube's title bar stays out of view.
+            // Clicks pass through to the page.
+            className={`pointer-events-none absolute top-1/2 left-1/2 h-[max(100cqh,56.25cqw)] w-[max(100cqw,177.78cqh)] -translate-x-1/2 -translate-y-1/2 scale-[1.18] border-0 transition-opacity duration-1000 ${
+              trailerReady ? "opacity-100" : "opacity-0"
+            }`}
+          />
+        )}
+      </div>
+      {/* Scrims: top (under the nav), left (behind the text), bottom (fade into the page). */}
+      <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-bg/85 to-transparent" />
       <div className="absolute inset-0 bg-gradient-to-r from-bg/90 via-bg/35 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-bg via-bg/70 to-transparent" />
 
@@ -130,7 +180,12 @@ export function Hero({
         {top}
         <div className="min-h-6 flex-1" />
         <div className="max-w-[min(42rem,90vw)] space-y-3 px-4 md:space-y-4 md:px-12">
-          <Heading className="text-[40px] leading-[1.05] font-bold text-fg drop-shadow-lg md:text-[56px]">
+          <Heading
+            className={`line-clamp-2 leading-[1.05] font-bold text-fg drop-shadow-lg ${
+              // Long titles get a smaller size so two lines are enough.
+              title.title.length > 26 ? "text-[30px] md:text-[44px]" : "text-[40px] md:text-[56px]"
+            }`}
+          >
             {title.title}
           </Heading>
           <div className="flex flex-wrap items-center gap-2 text-sm text-fg">
@@ -171,17 +226,26 @@ export function Hero({
         </div>
       </div>
 
-      {showTrailer && trailerReady && (
-        <button
-          type="button"
-          onClick={toggleMute}
-          aria-label={muted ? "Unmute trailer" : "Mute trailer"}
-          aria-pressed={!muted}
-          className="absolute right-4 bottom-24 z-10 grid size-10 place-items-center rounded-full border-2 border-fg/70 bg-bg/40 text-fg hover:border-fg md:right-12 md:bottom-[calc(9vw+3rem)] md:size-11"
-        >
-          {muted ? <SpeakerOffIcon /> : <SpeakerIcon />}
-        </button>
-      )}
+      {/* Bottom-right, like Netflix: mute toggle beside a rating chip flush to the edge. */}
+      {/* Phones: top-right under the nav (the buttons fill the bottom), no chip. */}
+      <div className="absolute top-20 right-4 z-10 flex items-center gap-3 md:top-auto md:right-0 md:bottom-[calc(9vw+3rem)]">
+        {showTrailer && trailerReady && (
+          <button
+            type="button"
+            onClick={toggleMute}
+            aria-label={muted ? "Unmute trailer" : "Mute trailer"}
+            aria-pressed={!muted}
+            className="grid size-10 place-items-center rounded-full border-2 border-fg/70 bg-bg/40 text-fg hover:border-fg md:size-11"
+          >
+            {muted ? <SpeakerOffIcon /> : <SpeakerIcon />}
+          </button>
+        )}
+        {(title.rating !== null || title.year) && (
+          <span className="hidden border-l-4 border-fg/70 bg-bg/60 py-1.5 pr-12 pl-3 text-sm font-semibold text-fg md:block">
+            {title.rating !== null ? `★ ${title.rating.toFixed(1)}` : title.year}
+          </span>
+        )}
+      </div>
     </section>
   );
 }

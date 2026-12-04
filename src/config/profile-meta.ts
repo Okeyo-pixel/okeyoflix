@@ -23,3 +23,8 @@ export function isProfileId(v: unknown): v is ProfileId {
 
 /** Cookie mirroring the active profile (localStorage stays the source of truth on the client). */
 export const PROFILE_COOKIE = "okeyoflix-profile";
+
+/** "Free only" toggle for the active profile ("1" = on), mirrored from localStorage. */
+export const FREE_ONLY_COOKIE = "okeyoflix-free-only";
+/** Last few hero title ids shown to the active profile (so the hero doesn't repeat). */
+export const RECENT_HEROES_COOKIE = "okeyoflix-recent-heroes";

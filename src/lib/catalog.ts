@@ -118,6 +118,8 @@ export interface BrowseQuery {
   yearTo?: number;
   /** Case- and accent-insensitive title search. */
   q?: string;
+  /** Keyset cursor for infinite scroll (popularity sort): continue after this title. */
+  after?: { popularity: number; id: string };
   sort?: "popularity" | "rating" | "newest" | "oldest" | "title";
   page?: number;
   pageSize?: number;
@@ -129,6 +131,8 @@ export interface Paged<T> {
   page: number;
   pageSize: number;
   pageCount: number;
+  /** Cursor for the next page (infinite scroll); null at the end. */
+  next: { popularity: number; id: string } | null;
 }
 
 // Facet-table columns (f.*) or, for other sorts, the joined titles row (t.*).
@@ -174,8 +178,10 @@ function browseRows<C extends "card" | "data">(
   total: number;
   page: number;
   pageSize: number;
+  next: Paged<unknown>["next"];
 } {
-  const kinds: string[] = q.kind ? [q.kind] : ["movie", "series"];
+  // kind "*" facet entries cover "any kind" as one ordered range (no merge/sort).
+  const kinds: string[] = [q.kind ?? "*"];
   // Candidate driving facets for the active filters; the smallest one wins.
   const candidates: string[] = [];
   if (q.genre) candidates.push(`g:${q.genre}`);
@@ -217,14 +223,23 @@ function browseRows<C extends "card" | "data">(
     add("t.search LIKE ? ESCAPE '\\'", `%${term}%`);
   }
   const sort = q.sort ?? "popularity";
+  if (q.after && sort === "popularity") {
+    // Seek past the cursor in the facet's (popularity DESC, id) order: cost stays flat at
+    // any depth, unlike OFFSET.
+    where.push("(f.popularity < ? OR (f.popularity = ? AND f.id > ?))");
+    args.push(q.after.popularity, q.after.popularity, q.after.id);
+    residual++;
+  }
   const needsTitles = sort !== "popularity" || /\bt\./.test(where.join(" "));
   const from = `facets f${needsTitles ? " JOIN titles t ON t.id = f.id" : ""}`;
   const clause = `WHERE ${where.join(" AND ")}`;
   const { page, pageSize } = pageArgs(q.page, q.pageSize);
-  const offset = (page - 1) * pageSize;
+  const offset = q.after ? 0 : (page - 1) * pageSize;
 
-  const total =
-    residual === 0
+  // With a cursor the grid already knows the total from its first page.
+  const total = q.after
+    ? -1
+    : residual === 0
       ? driver.n
       : run<{ n: number }>(
           `count ${driver.facet}`,
@@ -235,16 +250,36 @@ function browseRows<C extends "card" | "data">(
         ).n;
   const rows = run<Record<C, C extends "card" ? string : Buffer>[]>(
     `page ${driver.facet}`,
-    `SELECT b.${column} AS ${column} FROM ${from} JOIN title_blobs b ON b.id = f.id
-     ${clause} ORDER BY ${ORDER[sort]} LIMIT ? OFFSET ?`,
+    `SELECT b.${column} AS ${column}, f.popularity AS _pop, f.id AS _id
+     FROM ${from} JOIN title_blobs b ON b.id = f.id
+     ${clause} ORDER BY ${ORDER[sort]}, f.id LIMIT ? OFFSET ?`,
     [...args, pageSize, offset],
     "all",
     residual === 0 && sort === "popularity" ? offset + pageSize : driver.n,
   );
-  return { rows, total, page, pageSize };
+  const last = rows.at(-1) as { _pop: number; _id: string } | undefined;
+  const next =
+    sort === "popularity" && last && rows.length === pageSize
+      ? { popularity: last._pop, id: last._id }
+      : null;
+  return { rows, total, page, pageSize, next };
 }
-function paged<T>(items: T[], total: number, page: number, pageSize: number): Paged<T> {
-  return { items, total, page, pageSize, pageCount: Math.max(1, Math.ceil(total / pageSize)) };
+
+function paged<T>(
+  items: T[],
+  total: number,
+  page: number,
+  pageSize: number,
+  next: Paged<T>["next"] = null,
+): Paged<T> {
+  return {
+    items,
+    total,
+    page,
+    pageSize,
+    pageCount: Math.max(1, Math.ceil(total / pageSize)),
+    next,
+  };
 }
 
 /** Full titles (heavier: decodes each row). */
@@ -255,6 +290,7 @@ export function browse(query: BrowseQuery = {}): Paged<Title> {
     r.total,
     r.page,
     r.pageSize,
+    r.next,
   );
 }
 
@@ -266,6 +302,7 @@ export function browseCards(query: BrowseQuery = {}): Paged<CardTitle> {
     r.total,
     r.page,
     r.pageSize,
+    r.next,
   );
 }
 
@@ -336,6 +373,44 @@ export function getRowPage(
     p.page,
     p.pageSize,
   );
+}
+
+// ------------------------------------------------------------------ pools (fresh rows)
+
+export interface PoolItem {
+  id: string;
+  w: number;
+}
+
+/** Rows sample their cards from this many top titles (export POOL). */
+const POOL = 200;
+
+/**
+ * A row's sampling pool: its first ~200 titles with weights (NEXT_STEPS 5.3). freeOnly keeps
+ * playable titles (scans at most the row's stored list, by primary key).
+ */
+export function getRowPool(scope: string, rowId: string, freeOnly = false): PoolItem[] {
+  return run<PoolItem[]>(
+    `pool ${scope}/${rowId}${freeOnly ? " free" : ""}`,
+    `SELECT title_id AS id, w FROM row_items WHERE scope = ? AND row_id = ?${
+      freeOnly ? " AND playable = 1" : ""
+    } ORDER BY pos LIMIT ?`,
+    [scope, rowId, POOL],
+    "all",
+  );
+}
+
+export interface HeroPoolItem extends PoolItem {
+  playable: boolean;
+}
+
+export function getHeroPool(scope: string): HeroPoolItem[] {
+  return run<{ id: string; w: number; playable: number }[]>(
+    `hero pool ${scope}`,
+    "SELECT title_id AS id, w, playable FROM hero_pool WHERE scope = ? ORDER BY pos",
+    [scope],
+    "all",
+  ).map((r) => ({ id: r.id, w: r.w, playable: r.playable === 1 }));
 }
 
 // ------------------------------------------------------------------ titles

@@ -8,6 +8,7 @@ import { ProfileAvatar } from "@/components/profile/ProfileAvatar";
 import { Logo } from "@/components/ui/Logo";
 import { isActive, NAV_LINKS } from "@/config/nav";
 import { PROFILE_META, PROFILE_ORDER } from "@/config/profile-meta";
+import { setFreeOnly, syncPrefCookies, useFreeOnly } from "@/lib/prefs-store";
 import { setActiveProfile, useActiveProfile } from "@/lib/profile-store";
 
 const SOLID_AFTER_PX = 80;
@@ -58,11 +59,15 @@ export function TopNav() {
         {/* Mobile/tablet: section chips (Home, Live TV, My List live in the bottom tab bar) */}
         <ul className="no-scrollbar flex min-w-0 items-center gap-1.5 overflow-x-auto text-xs sm:gap-2 md:text-sm lg:hidden">
           {NAV_LINKS.filter((l) =>
-            ["/series", "/movies", "/documentaries", "/sports"].includes(l.href),
+            ["/free", "/series", "/movies", "/documentaries", "/sports"].includes(l.href),
           ).map((l) => {
             const active = isActive(pathname, l.href);
             return (
-              <li key={l.href} className="shrink-0">
+              // Phones reach Free from the bottom tab bar.
+              <li
+                key={l.href}
+                className={`shrink-0 ${l.href === "/free" ? "hidden md:block" : ""}`}
+              >
                 <Link
                   href={l.href}
                   aria-current={active ? "page" : undefined}
@@ -151,6 +156,7 @@ function ProfileMenu() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const freeOnly = useFreeOnly(profile);
 
   useEffect(() => {
     if (!open) return;
@@ -201,6 +207,7 @@ function ProfileMenu() {
                   role="menuitem"
                   onClick={() => {
                     setActiveProfile(id);
+                    syncPrefCookies(id); // the new profile's Free-only setting
                     setOpen(false);
                     router.push("/");
                   }}
@@ -212,6 +219,36 @@ function ProfileMenu() {
               </li>
             ))}
             <li role="none" className="my-2 border-t border-line" />
+            <li role="none">
+              {/* NEXT_STEPS 5.2: every page and row shows only titles that play here. */}
+              <button
+                type="button"
+                role="menuitemcheckbox"
+                aria-checked={freeOnly}
+                onClick={() => {
+                  setFreeOnly(profile, !freeOnly);
+                  router.refresh();
+                }}
+                className="flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-fg hover:bg-hover"
+              >
+                <span>
+                  Free only
+                  <span className="block text-xs text-muted">Show only titles that play here</span>
+                </span>
+                <span
+                  aria-hidden
+                  className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${
+                    freeOnly ? "bg-accent" : "bg-hover ring-1 ring-line"
+                  }`}
+                >
+                  <span
+                    className={`absolute top-0.5 size-4 rounded-full transition-all ${
+                      freeOnly ? "left-[18px] bg-on-accent" : "left-0.5 bg-muted"
+                    }`}
+                  />
+                </span>
+              </button>
+            </li>
             <li role="none">
               <Link
                 role="menuitem"

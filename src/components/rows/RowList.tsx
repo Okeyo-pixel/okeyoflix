@@ -1,6 +1,7 @@
 import { PosterCard } from "@/components/cards/PosterCard";
 import { Top10Card } from "@/components/cards/Top10Card";
-import { getRowCards, type RowInfo } from "@/lib/catalog";
+import { getCardsByIds } from "@/lib/catalog";
+import type { FeedRow } from "@/lib/feed";
 import { scopeToParam } from "@/lib/home";
 import { LazyRow } from "./LazyRow";
 import { Row } from "./Row";
@@ -9,47 +10,41 @@ import { Row } from "./Row";
 const EAGER_ROWS = 4;
 
 /**
- * Renders a scope's rows: the first few on the server, the rest lazily. Optionally inserts a
- * "Top 10" row (outlined numbers) built from another row's first ten titles.
+ * Renders a page's rows (already sampled for this request by buildFeed): the first few on the
+ * server, the rest lazily from their chosen ids, so de-duplication holds across the page.
  */
-export function RowList({
-  scope,
-  rows,
-  top10,
-}: {
-  scope: string;
-  rows: RowInfo[];
-  top10?: { label: string; fromRowId: string; position: number };
-}) {
-  const seeAll = (r: RowInfo) => `/rows/${scopeToParam(scope)}/${encodeURIComponent(r.id)}`;
-  const items: React.ReactNode[] = rows.map((r, i) => {
-    if (i >= EAGER_ROWS) {
-      return (
-        <LazyRow key={r.id} scope={scope} rowId={r.id} title={r.label} seeAllHref={seeAll(r)} />
-      );
-    }
-    const cards = getRowCards(scope, r.id, 0, 40);
-    return (
-      <Row key={r.id} title={r.label} seeAllHref={seeAll(r)}>
-        {cards.map((c, j) => (
-          <PosterCard key={c.id} card={c} priority={i === 0 && j < 6} />
-        ))}
-      </Row>
-    );
-  });
-  if (top10) {
-    const cards = getRowCards(scope, top10.fromRowId, 0, 10);
-    if (cards.length === 10) {
-      items.splice(
-        Math.min(top10.position, items.length),
-        0,
-        <Row key="top-10" title={top10.label}>
-          {cards.map((c, i) => (
-            <Top10Card key={c.id} card={c} rank={i + 1} />
-          ))}
-        </Row>,
-      );
-    }
-  }
-  return <div className="relative z-10 space-y-6 md:space-y-8">{items}</div>;
+export function RowList({ scope, feed }: { scope: string; feed: FeedRow[] }) {
+  const seeAll = (id: string) => `/rows/${scopeToParam(scope)}/${encodeURIComponent(id)}`;
+  return (
+    <div className="relative z-10 space-y-6 md:space-y-8">
+      {feed.map((r, i) => {
+        if (r.top10) {
+          return (
+            <Row key={r.info.id} title={r.info.label}>
+              {getCardsByIds(r.ids).map((c, j) => (
+                <Top10Card key={c.id} card={c} rank={j + 1} />
+              ))}
+            </Row>
+          );
+        }
+        if (i >= EAGER_ROWS) {
+          return (
+            <LazyRow
+              key={r.info.id}
+              ids={r.ids}
+              title={r.info.label}
+              seeAllHref={seeAll(r.info.id)}
+            />
+          );
+        }
+        return (
+          <Row key={r.info.id} title={r.info.label} seeAllHref={seeAll(r.info.id)}>
+            {getCardsByIds(r.ids).map((c, j) => (
+              <PosterCard key={c.id} card={c} priority={i === 0 && j < 6} />
+            ))}
+          </Row>
+        );
+      })}
+    </div>
+  );
 }

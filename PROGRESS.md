@@ -2,9 +2,22 @@
 
 ## Current phase
 
-Phase 4 — Home page rows: built (2026-12-04). Waiting for Maurice to review.
+Phase 4 — Home page rows: built (2026-12-04), plus the NEXT_STEPS.md §5 update (2026-12-05). Waiting for Maurice to review. Phase 5 not started.
 
 ## Completed
+
+### NEXT_STEPS.md §2 and §5 — Free tab, fresh rows, taste and hero fixes (2026-12-05)
+
+- **Database rule (§2):** filtered grids use a `facets` table (one entry per title per filter it matches, keyed `(facet, kind, popularity)`, with kind `'*'` for "any kind") plus pre-counted `facet_counts`, `genres` and `meta.count`. No full-table scans: in development `src/lib/catalog.ts` logs every query (time, rows returned, rows read where known) and flags any plan with a full SCAN (`CATALOG_LOG=0` mutes it). Example: Movies › Drama page 5 now reads ~240 rows instead of all 55k (0.7 ms).
+- **Free tab (§5.2):** `/free`: 15 genre rows (Free Picks, Documentaries, Movies, Series, Classics, Thrillers, Romance, Comedy, Sci-Fi, Space & Science, Nature, Africa, History & War, Westerns, Horror; rows under 6 hidden), then "Everything free to watch" with infinite scroll (keyset cursor via `/api/browse`: ~10 ms per 48 titles at any depth; tested to 1,536). Chips: Movies/Series, HD, length, decade, plus the genre dropdown. "Free" added to the top nav (after Home) and the mobile tab bar (Home, Free, Search, Live TV, My List; the profile avatar stays in the top nav).
+- **Free only toggle (§5.2):** in the profile menu; saved per profile in localStorage and mirrored to a cookie so the server filters every row, hero and grid. Free rows now lead each home: Maurice (Free Thrillers & Mysteries, Free Documentaries), RGee (Free Romance & Drama, Free Teen & Coming-of-Age), Explore (Free Picks).
+- **Fresh home (§5.3):** export stores each row's first ~200 titles with a weight (rank, rating, HD, real TMDB artwork) and a hero pool per profile/page (backdrop + synopsis; weighted to free, HD, trailer). Each request samples ~40 per row (weighted, no repeats across the page), shuffles row order slightly (first 2 fixed), and picks a random hero (free ~3 in 4 loads; always free with Free only), skipping the profile's last 3 heroes (localStorage + cookie). Top 10 stays in trending order. Lazy rows load their already-chosen ids via `/api/cards`.
+- **Taste fixes (§5.4):** new rule options `excludeGenres` and `localOnly` (English, on a Kenya provider, or free with no known language) applied to all Maurice/RGee rows. Teen row requires a teen keyword and excludes crime/horror/animation/kids; Soapy Dramas excludes fantasy/sci-fi/crime/action/war/animation/kids. Posters: ~7.5 per row at 1440px, ~6 at 1024px, ~3 at 375px. Only the export step was re-run.
+- **Mature content:** titles flagged by TMDB keywords (nudity, eroticism, sexploitation…) or, for unmatched uploads only, by words in the title/description (e.g. "grindhouse", "nude") are kept in the catalog but left out of rows, heroes, grids and genre counts (184 titles; see `isMature` in `src/lib/rules.ts`).
+- **Hero (§5.5):** content in flow (can't overlap the nav or section header at any width), title clamped to 2 lines with a smaller size for long titles, top/left/bottom scrims, media layer sized to cover any shape (trailer has no black bars, pointer-events off), trailer fades in only after YouTube reports "playing" (backdrop stays if it never plays), mute toggle + rating chip bottom-right (mute top-right on phones). Hover preview: + My List and thumbs-up (saved per profile; pages in Phase 8); primary action is lime Play or Where to watch.
+- **Fixes:** `Date.now()` prerender error (the dev "1 Issue" badge), next/image loader warnings, long provider badges truncate, "Docs" chip on phones.
+- **Verification:** headless Chrome (DevTools protocol; Playwright MCP isn't available in this session) at 375/768/1024/1440 against a production build on port 3007, plus requests to Maurice's dev server: zero console errors; 3 refreshes per profile gave a different hero and row contents each time.
+- Files: `scripts/export-catalog.ts`, `src/lib/{catalog,feed,prefs-store,rules,types,filters,home,image-loader}.ts`, `src/config/{profiles,pages,nav,profile-meta}.ts`, `src/components/{hero/Hero,rows/RowList,rows/LazyRow,browse/SectionPage,browse/FilterChips,browse/InfiniteGrid,cards/CardPreview,cards/PosterCard,nav/TopNav,nav/BottomTabBar,profile/PrefsSync,ui/Badge}.tsx`, `src/app/{free/page,api/cards/route,api/browse/route,layout,page}.tsx`, `docs/ui-spec.md`, `CLAUDE.md`.
 
 ### Phase 4 — home rows, hero, section pages (2026-12-04)
 
@@ -120,6 +133,14 @@ plus the create-next-app scaffold.
 - "Hidden gems" `maxPopularity: 30` is a guess on TMDB's popularity scale; tune after the first ingest.
 - Shared row order: Continue Watching, Top Picks, Because You Watched, My List, Trending, Free to Watch, Documentaries (hidden when empty; duplicates by id shown once). Profile rows come first.
 
+### NEXT_STEPS §5 decisions (2026-12-05)
+
+- Free rows lead every home (supersedes the Phase 4 acceptance "Maurice's home leads with Psychological Thrillers…": those rows now come right after the two free rows).
+- Mature/exploitation titles are hidden from rows, heroes and grids by default (still in the catalog). Say if you'd rather show them.
+- Taste rows (Maurice, RGee) are English / Kenya-available / free only; foreign-language titles stay in Explore.
+- The rating chip beside the mute button shows the TMDB rating (we have no age certifications).
+- `NEXT_STEPS.md` stays in git (Maurice, 2026-12-04).
+
 ### Phase 4 decisions
 
 - Maurice approved `cast` and `trailerYouTubeId` on `Title` (2026-12-04).
@@ -147,7 +168,14 @@ plus the create-next-app scaffold.
 
 ## Open issues
 
-- **Phase 4 not verified visually / Lighthouse not run:** the Chrome extension can't load the local server. Maurice to check at 375 / 768 / 1440 px and run Lighthouse (DevTools → Lighthouse → Mobile) on the home page.
+- **Maurice's dev server serves a stale stylesheet:** Tailwind classes from files created after it started are missing, so the hero collapses and overlaps the nav. A production build is correct. Fix: restart `npm run dev` (Ctrl+C, then run it again).
+- **YouTube overlay in headless checks:** the trailer shows YouTube's touch overlay (pause/skip icons) in headless Chrome. Expected to be hidden on desktop browsers (`controls=0`); Maurice to confirm in his browser.
+- **Unmatched Archive uploads look poor** (video-frame thumbnails, no genres): they're weighted lower in rows but still fill the Free grid. Better artwork/metadata in Phase 9.
+- **Small free rows:** Free Teen (11), Free Series (12), Free Nature (10).
+- **Soapy Dramas still includes ER** (TMDB-recommended alongside Grey's Anatomy; it's a medical drama, not fantasy/sci-fi).
+- Catalog file is now 153 MB (facets, pools); local only until Phase 10.
+
+- **Lighthouse not run** (it isn't installed, and `npx lighthouse` would download it). Visual checks are now done with headless Chrome. Maurice to run DevTools → Lighthouse → Mobile on the home page, or approve installing Lighthouse.
 - **Free series are thin:** only 12 playable series (classic TV grouping is weak, deferred to Phase 9), so the Series page's "Free to Watch Now" row has 12 titles.
 - **Catalog file grew to 113 MB** (card JSON, row lists, cast). Fine locally; revisit with hosting at Phase 10.
 

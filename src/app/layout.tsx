@@ -1,9 +1,10 @@
-import type { Metadata, Viewport } from "next";
+﻿import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { Suspense } from "react";
 import { BottomTabBar } from "@/components/nav/BottomTabBar";
 import { Footer } from "@/components/nav/Footer";
 import { TopNav } from "@/components/nav/TopNav";
+import { PrefsSync } from "@/components/profile/PrefsSync";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/config/site";
 import "./globals.css";
 
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         {/* The navs read the pathname, which streams in on dynamic routes (Cache Components). */}
         <Suspense fallback={null}>
+          <PrefsSync />
           <TopNav />
         </Suspense>
         <main id="main">{children}</main>

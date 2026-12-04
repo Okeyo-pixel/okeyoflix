@@ -1,9 +1,11 @@
-import type { BrowseQuery } from "./catalog";
+﻿import type { BrowseQuery } from "./catalog";
 import type { LengthBucket, TitleKind } from "./types";
 
 /** URL filters shared by Series / Movies / Documentaries / genre pages. */
 export interface Filters {
   genre?: string;
+  /** Movies or series only (Free page; URL param "type"). */
+  kind?: TitleKind;
   decade?: string;
   length?: LengthBucket;
   hd?: boolean;
@@ -24,6 +26,10 @@ export function parseFilters(sp: SearchParams): Filters {
   const length = one(sp.length) as LengthBucket | undefined;
   return {
     genre: one(sp.genre) || undefined,
+    kind:
+      one(sp.type) === "movie" || one(sp.type) === "series"
+        ? (one(sp.type) as TitleKind)
+        : undefined,
     decade: decade && /^\d{4}s$/.test(decade) ? decade : undefined,
     length: length && LENGTHS.includes(length) ? length : undefined,
     hd: one(sp.hd) === "1",
@@ -33,12 +39,13 @@ export function parseFilters(sp: SearchParams): Filters {
 }
 
 export function hasFilters(f: Filters): boolean {
-  return Boolean(f.genre || f.decade || f.length || f.hd || f.free);
+  return Boolean(f.genre || f.kind || f.decade || f.length || f.hd || f.free);
 }
 
 export function toQuery(f: Filters, base: Partial<BrowseQuery>): BrowseQuery {
   return {
     ...base,
+    kind: f.kind ?? base.kind,
     genre: f.genre,
     decade: f.decade,
     lengthBucket: f.length,
@@ -54,6 +61,7 @@ export function filterHref(path: string, f: Filters, change: Partial<Filters>): 
   const next: Filters = { ...f, page: 1, ...change };
   const p = new URLSearchParams();
   if (next.genre) p.set("genre", next.genre);
+  if (next.kind) p.set("type", next.kind);
   if (next.decade) p.set("decade", next.decade);
   if (next.length) p.set("length", next.length);
   if (next.hd) p.set("hd", "1");

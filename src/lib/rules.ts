@@ -8,6 +8,8 @@ export interface RuleContext {
    * TMDB recommends for it. Built at ingestion (seeds are resolved by search).
    */
   seedSimilar: Record<string, string[]>;
+  /** Title ids with at least one Kenya (KE) watch provider. */
+  kenyaIds?: Set<string>;
 }
 
 /** True if a title can be played in-site. */
@@ -15,11 +17,43 @@ export function isPlayable(t: Title): boolean {
   return t.primarySource.type !== "external";
 }
 
+const MATURE_KEYWORDS = new Set([
+  "nudity",
+  "eroticism",
+  "sexploitation",
+  "softcore",
+  "pornography",
+  "erotic movie",
+  "female nudity",
+  "male nudity",
+]);
+// Unmatched Archive uploads have no keywords: check their title and description instead.
+const MATURE_TEXT =
+  /\b(sexploitation|softcore|erotica?|xxx|porn\w*|nudie|nudist|nude|naked|stag films?|striptease|burlesque|grindhouse)\b/i;
+
+/**
+ * Explicit or exploitation content: kept in the catalog (search, title pages) but out of
+ * rows, heroes and browse grids, so it never fronts a page.
+ */
+export function isMature(t: Title): boolean {
+  if (t.keywords.some((k) => MATURE_KEYWORDS.has(k.toLowerCase()))) return true;
+  // Text check only for uploads TMDB couldn't match (so "The Naked Gun" etc. are safe).
+  return t.tmdbId === null && MATURE_TEXT.test(`${t.title} ${t.overview}`);
+}
+
 function matchesOne(t: Title, r: RowRule, ctx: RuleContext): boolean {
   if (r.kind && t.kind !== r.kind) return false;
   if (r.genres && r.genres.length > 0) {
     const has = (g: string): boolean => t.genres.includes(g);
     if (!(r.genreMode === "any" ? r.genres.some(has) : r.genres.every(has))) return false;
+  }
+  if (r.excludeGenres?.some((g) => t.genres.includes(g))) return false;
+  if (r.localOnly) {
+    const local =
+      t.originalLanguage === "en" ||
+      ctx.kenyaIds?.has(t.id) ||
+      (isPlayable(t) && t.originalLanguage === null);
+    if (!local) return false;
   }
   if (r.keywords && r.keywords.length > 0) {
     const kw = new Set(t.keywords.map((k) => k.toLowerCase()));

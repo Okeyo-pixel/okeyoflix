@@ -1,12 +1,10 @@
-import { cookies } from "next/headers";
-import { Suspense } from "react";
+﻿import { Suspense } from "react";
 import { Hero } from "@/components/hero/Hero";
 import { HomeGate, ProfileSync } from "@/components/profile/HomeGate";
 import { RowList } from "@/components/rows/RowList";
 import { RowSkeleton } from "@/components/ui/Skeleton";
-import { isProfileId, PROFILE_COOKIE } from "@/config/profile-meta";
-import { loadProviders, pickHero, renderableRows } from "@/lib/home";
-import type { ProfileId } from "@/lib/types";
+import { buildFeed, pickHero, readPrefs, type Prefs } from "@/lib/feed";
+import { renderableRows } from "@/lib/home";
 
 export default function HomePage() {
   return (
@@ -17,34 +15,35 @@ export default function HomePage() {
 }
 
 async function Home() {
-  const value = (await cookies()).get(PROFILE_COOKIE)?.value;
+  const prefs = await readPrefs();
   // No profile cookie: the client gate syncs it from localStorage or shows the picker.
-  if (!isProfileId(value)) return <HomeGate />;
+  if (!prefs.profile) return <HomeGate />;
   return (
     <>
-      <ProfileSync serverProfile={value} />
-      <ProfileHome profile={value} />
+      <ProfileSync serverProfile={prefs.profile} />
+      <ProfileHome prefs={prefs} />
     </>
   );
 }
 
-function ProfileHome({ profile }: { profile: ProfileId }) {
+/** Fresh on every load (NEXT_STEPS 5.3): random hero, re-sampled rows, lightly shuffled order. */
+function ProfileHome({ prefs }: { prefs: Prefs }) {
+  const profile = prefs.profile!;
   const rows = renderableRows(profile);
-  const hero = pickHero(profile, rows, loadProviders());
+  const hero = pickHero(profile, { freeOnly: prefs.freeOnly, recent: prefs.recentHeroes });
   const trending = rows.find((r) => r.id === "trending");
+  const feed = buildFeed(profile, rows, {
+    freeOnly: prefs.freeOnly,
+    // Top 10 sits after the profile's two free rows and stays in TMDB trending order.
+    top10: trending
+      ? { label: "Top 10 This Week", fromRowId: trending.id, position: 2 }
+      : undefined,
+  });
   return (
     <div className="pb-8">
       {hero ? <Hero title={hero} /> : <div className="h-24" />}
       <div className={hero ? "-mt-16 md:-mt-[9vw]" : ""}>
-        <RowList
-          scope={profile}
-          rows={rows}
-          top10={
-            trending
-              ? { label: "Top 10 This Week", fromRowId: trending.id, position: 2 }
-              : undefined
-          }
-        />
+        <RowList scope={profile} feed={feed} />
       </div>
     </div>
   );

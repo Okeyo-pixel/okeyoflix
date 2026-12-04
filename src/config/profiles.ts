@@ -13,11 +13,59 @@ function ruleRow(id: string, label: string, profile: Row["profile"], r: RowRule)
   return { id, label, profile, source: { type: "rule", rule: r } };
 }
 
+/** Taste rows (Maurice, RGee): English / Kenya-available / free only (NEXT_STEPS 5.4). */
+function local(rows: Row[]): Row[] {
+  return rows.map((r) =>
+    r.source.type === "rule"
+      ? { ...r, source: { ...r.source, rule: { ...r.source.rule, localOnly: true } } }
+      : r,
+  );
+}
+
+/** Teen / coming-of-age TMDB keywords (a title needs at least one). */
+const TEEN_KEYWORDS = [
+  "teenager",
+  "high school",
+  "coming of age",
+  "teen drama",
+  "teen romance",
+  "teen comedy",
+  "teen movie",
+  "high school student",
+  "high school romance",
+  "teenage girl",
+  "teenage boy",
+  "teenage romance",
+  "teenage love",
+  "adolescence",
+];
+
+const NOT_FANTASY = ["Fantasy", "Science Fiction", "Sci-Fi & Fantasy"];
+
 // ---------------------------------------------------------------------------
 // Maurice
 // ---------------------------------------------------------------------------
 
-const MAURICE_ROWS: Row[] = [
+const MAURICE_ROWS: Row[] = local([
+  // Free rows lead every home (NEXT_STEPS 5.2); paid taste rows follow.
+  ruleRow(
+    "free-thrillers-mysteries",
+    "Free Thrillers & Mysteries",
+    "maurice",
+    rule({
+      playable: true,
+      genres: ["Thriller", "Mystery", "Crime"],
+      genreMode: "any",
+      excludeGenres: ["Animation", "Family", "Comedy"],
+      sort: "popularity",
+    }),
+  ),
+  ruleRow(
+    "free-documentaries",
+    "Free Documentaries",
+    "maurice",
+    rule({ playable: true, genres: ["Documentary"], sort: "popularity" }),
+  ),
   ruleRow(
     "psychological-thrillers",
     "Psychological Thrillers",
@@ -117,24 +165,70 @@ const MAURICE_ROWS: Row[] = [
     "maurice",
     rule({ genres: ["Documentary"], sort: "popularity" }),
   ),
-];
+]);
 
 // ---------------------------------------------------------------------------
 // RGee
 // ---------------------------------------------------------------------------
 
-const RGEE_ROWS: Row[] = [
+const RGEE_ROWS: Row[] = local([
+  ruleRow(
+    "free-romance-drama",
+    "Free Romance & Drama",
+    "rgee",
+    rule({
+      playable: true,
+      genres: ["Romance", "Drama"],
+      genreMode: "any",
+      // Love stories and family drama, not war epics or crime.
+      excludeGenres: [
+        ...NOT_FANTASY,
+        "Documentary",
+        "Horror",
+        "War",
+        "History",
+        "Western",
+        "Action",
+        "Crime",
+        "Thriller",
+      ],
+      sort: "popularity",
+    }),
+  ),
+  ruleRow(
+    "free-teen",
+    "Free Teen & Coming-of-Age",
+    "rgee",
+    rule({ playable: true, keywords: TEEN_KEYWORDS, sort: "popularity" }),
+  ),
   ruleRow(
     "soapy-dramas",
     "Soapy Dramas",
     "rgee",
     rule({
       sort: "popularity",
+      // Soaps, romance and family drama only: no fantasy/sci-fi, crime, action or cartoons.
+      excludeGenres: [
+        ...NOT_FANTASY,
+        "Crime",
+        "Action & Adventure",
+        "War & Politics",
+        "Animation",
+        "Kids",
+      ],
       any: [
         { kind: "series", genres: ["Soap"], sort: "popularity", limit: LIMIT },
         {
           kind: "series",
-          keywords: ["family drama", "love triangle", "secret"],
+          keywords: [
+            "soap opera",
+            "melodrama",
+            "melodramatic",
+            "family drama",
+            "love triangle",
+            "adultery",
+            "romance",
+          ],
           sort: "popularity",
           limit: LIMIT,
         },
@@ -165,11 +259,13 @@ const RGEE_ROWS: Row[] = [
     "rgee",
     rule({
       sort: "popularity",
+      // Every title must carry a teen keyword (keeps out ER, Lost, Hawaii Five-0...).
+      keywords: TEEN_KEYWORDS,
+      excludeGenres: ["Crime", "Horror", "Animation", "Kids"],
       any: [
         {
-          genres: ["Romance", "Comedy", "Drama"],
+          genres: ["Romance", "Comedy", "Drama", "Family"],
           genreMode: "any",
-          keywords: ["teenager", "high school", "coming of age"],
           sort: "popularity",
           limit: LIMIT,
         },
@@ -187,7 +283,7 @@ const RGEE_ROWS: Row[] = [
       ],
     }),
   ),
-];
+]);
 
 // ---------------------------------------------------------------------------
 // Explore: every TMDB genre, plus mixed rows
@@ -258,6 +354,20 @@ const EXPLORE_TV_ROWS: Row[] = TV_GENRES.map((g) =>
 );
 
 const EXPLORE_MIXED_ROWS: Row[] = [
+  ruleRow(
+    "free-picks",
+    "Free Picks",
+    "explore",
+    rule({
+      playable: true,
+      // Matched titles with decent ratings, plus anything free in HD.
+      any: [
+        { minRating: 6, minVoteCount: 20, sort: "popularity", limit: LIMIT },
+        { qualityLabel: ["HD"], sort: "popularity", limit: LIMIT },
+      ],
+      sort: "popularity",
+    }),
+  ),
   ruleRow(
     "critically-acclaimed",
     "Critically Acclaimed",

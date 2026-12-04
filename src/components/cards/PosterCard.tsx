@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 import { FreeBadge, LiveBadge, ProviderBadge, QualityBadge } from "@/components/ui/Badge";
 import type { CardTitle } from "@/lib/card";
 import { BLUR_DATA_URL } from "@/lib/images";
-import { CardPreview, type PreviewActions } from "./CardPreview";
+import { CardPreview } from "./CardPreview";
 
 const HOVER_DELAY_MS = 400;
 const SCALE = 1.4;
@@ -34,7 +34,6 @@ export function PosterCard({
   wide = false,
   live = false,
   progress,
-  actions,
   forceState,
   fluid = false,
   priority = false,
@@ -44,7 +43,6 @@ export function PosterCard({
   live?: boolean;
   /** 0–1: Continue Watching progress bar. */
   progress?: number;
-  actions?: PreviewActions;
   forceState?: ForcedState;
   /** Fill the parent's width (grids) instead of the row's computed card width. */
   fluid?: boolean;
@@ -130,7 +128,7 @@ export function PosterCard({
   if (forceState === "hover") {
     return (
       <div className="w-[300px]">
-        <CardPreview card={card} actions={actions} />
+        <CardPreview card={card} />
       </div>
     );
   }
@@ -218,7 +216,7 @@ export function PosterCard({
             }}
             className="absolute z-50 transition-[transform,opacity] duration-[250ms] ease-out motion-reduce:transform-none!"
           >
-            <CardPreview card={card} actions={actions} />
+            <CardPreview card={card} />
           </div>,
           document.body,
         )}

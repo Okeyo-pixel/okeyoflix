@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useRef, useState } from "react";
 import { PosterCard } from "@/components/cards/PosterCard";
@@ -7,17 +7,16 @@ import type { CardTitle } from "@/lib/card";
 import { Row } from "./Row";
 
 /**
- * A row that fetches its cards when it nears the viewport (docs/ui-spec.md §3 Motion and
+ * A row that fetches its (already chosen) cards when it nears the viewport (docs/ui-spec.md §3 Motion and
  * loading: lazy-load rows). Shows a shimmer skeleton until then.
  */
 export function LazyRow({
-  scope,
-  rowId,
+  ids,
   title,
   seeAllHref,
 }: {
-  scope: string;
-  rowId: string;
+  /** Title ids chosen for this row by the server (sampled per request). */
+  ids: string[];
   title: string;
   seeAllHref?: string;
 }) {
@@ -33,7 +32,8 @@ export function LazyRow({
       ([entry]) => {
         if (!entry.isIntersecting) return;
         io.disconnect();
-        fetch(`/api/row?scope=${encodeURIComponent(scope)}&row=${encodeURIComponent(rowId)}`)
+        // Repeated id= params: some ids (Wikimedia file names) contain commas and spaces.
+        fetch(`/api/cards?${new URLSearchParams(ids.map((id) => ["id", id]))}`)
           .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
           .then((j: { cards: CardTitle[] }) => !cancelled && setCards(j.cards))
           .catch(() => !cancelled && setFailed(true));
@@ -45,7 +45,7 @@ export function LazyRow({
       cancelled = true;
       io.disconnect();
     };
-  }, [scope, rowId]);
+  }, [ids]);
 
   if (failed) return null;
   if (!cards) {

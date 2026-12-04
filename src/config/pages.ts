@@ -1,11 +1,11 @@
-import type { RowRule, TitleKind } from "../lib/types.ts";
+﻿import type { RowRule, TitleKind } from "../lib/types.ts";
 
 /**
  * Rows for the Series, Movies and Documentaries pages. Resolved at export time
  * (scripts/export-catalog.ts), like profile rows. Genre rows are added automatically for
  * every genre of the page's kind with enough titles.
  */
-export type PageId = "series" | "movies" | "documentaries";
+export type PageId = "free" | "series" | "movies" | "documentaries";
 
 export interface PageRowSpec {
   id: string;
@@ -19,6 +19,8 @@ export interface PageSpec {
   /** Kind for the auto genre rows and the browse grid; null = any kind. */
   kind: TitleKind | null;
   documentary?: boolean;
+  /** true = the page (rows and grid) only shows titles that play in-site. */
+  playable?: boolean;
   /** Rows shown before the automatic genre rows. */
   rows: PageRowSpec[];
   /** Add one row per genre (of `kind`) with at least this many titles. 0 = none. */
@@ -26,6 +28,113 @@ export interface PageSpec {
 }
 
 export const PAGES: Record<PageId, PageSpec> = {
+  // NEXT_STEPS 5.2: everything playable in-site (YouTube / Archive / NASA / Wikimedia).
+  free: {
+    id: "free",
+    label: "Free to Watch",
+    kind: null,
+    playable: true,
+    rows: [
+      {
+        id: "free-picks",
+        label: "Free Picks",
+        rule: { playable: true, minVoteCount: 20, sort: "popularity" },
+      },
+      {
+        id: "free-documentaries",
+        label: "Free Documentaries",
+        rule: { playable: true, genres: ["Documentary"], sort: "popularity" },
+      },
+      {
+        id: "free-movies",
+        label: "Free Movies",
+        rule: { playable: true, kind: "movie", excludeGenres: ["Documentary"], sort: "popularity" },
+      },
+      {
+        id: "free-series",
+        label: "Free Series",
+        rule: { playable: true, kind: "series", sort: "popularity" },
+      },
+      {
+        id: "free-classics",
+        label: "Free Classics (pre-1970)",
+        rule: { playable: true, maxYear: 1969, excludeGenres: ["Documentary"], sort: "popularity" },
+      },
+      {
+        id: "free-thrillers",
+        label: "Free Thrillers & Mysteries",
+        rule: {
+          playable: true,
+          genres: ["Thriller", "Mystery", "Crime"],
+          genreMode: "any",
+          sort: "popularity",
+        },
+      },
+      {
+        id: "free-romance",
+        label: "Free Romance",
+        rule: { playable: true, genres: ["Romance"], sort: "popularity" },
+      },
+      {
+        id: "free-comedy",
+        label: "Free Comedy",
+        rule: { playable: true, genres: ["Comedy"], sort: "popularity" },
+      },
+      {
+        id: "free-scifi",
+        label: "Free Sci-Fi & Fantasy",
+        rule: {
+          playable: true,
+          genres: ["Science Fiction", "Fantasy"],
+          genreMode: "any",
+          sort: "popularity",
+        },
+      },
+      {
+        id: "free-space",
+        label: "Free Space & Science",
+        rule: { playable: true, topics: ["space", "science"], sort: "popularity" },
+      },
+      {
+        id: "free-nature",
+        label: "Free Nature & Wildlife",
+        rule: {
+          playable: true,
+          keywords: ["nature", "wildlife", "animal", "ocean", "nature documentary"],
+          sort: "popularity",
+        },
+      },
+      {
+        id: "free-africa",
+        label: "Free from Africa",
+        rule: { playable: true, topics: ["africa"], sort: "popularity" },
+      },
+      {
+        id: "free-history",
+        label: "Free History & War",
+        rule: {
+          playable: true,
+          any: [
+            { genres: ["History"], sort: "popularity", limit: 0 },
+            { genres: ["War"], sort: "popularity", limit: 0 },
+            { collections: ["prelinger"], sort: "popularity", limit: 0 },
+          ],
+          sort: "popularity",
+        },
+      },
+      {
+        id: "free-westerns",
+        label: "Free Westerns",
+        rule: { playable: true, genres: ["Western"], sort: "popularity" },
+      },
+      {
+        id: "free-horror",
+        label: "Free Horror",
+        rule: { playable: true, genres: ["Horror"], sort: "popularity" },
+      },
+    ],
+    genreRowsMin: 0,
+  },
   series: {
     id: "series",
     label: "Series",

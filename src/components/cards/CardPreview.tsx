@@ -1,33 +1,33 @@
-"use client";
+﻿"use client";
 
 import Image from "next/image";
 import Link from "next/link";
 import { CircleButton, circleClass } from "@/components/ui/Button";
 import { FreeBadge, ProviderBadge, QualityBadge } from "@/components/ui/Badge";
-import { CheckIcon, ChevronDownIcon, ExternalIcon, PlayIcon, PlusIcon } from "@/components/icons";
+import {
+  CheckIcon,
+  ChevronDownIcon,
+  ExternalIcon,
+  PlayIcon,
+  PlusIcon,
+  ThumbUpIcon,
+} from "@/components/icons";
 import type { CardTitle } from "@/lib/card";
 import { lengthLabel } from "@/lib/card";
 import { BLUR_DATA_URL } from "@/lib/images";
-
-export interface PreviewActions {
-  inList?: boolean;
-  /** Omit to hide the + My List button (it is wired up in Phase 8). */
-  onToggleList?: () => void;
-}
+import { toggleInList, useList } from "@/lib/prefs-store";
+import { useActiveProfile } from "@/lib/profile-store";
 
 /**
  * The enlarged hover panel (docs/ui-spec.md §3 Rows): backdrop, Play / Where to watch,
- * + My List, expand, and meta. Match % and thumbs-up arrive with suggestions (Phase 8).
+ * + My List, thumbs-up, expand, and meta. My List / thumbs-up are saved per profile in
+ * localStorage (their pages and the suggestions that use them come in Phase 8). Match %
+ * arrives with suggestions (Phase 8).
  */
-export function CardPreview({
-  card,
-  actions = {},
-  className = "",
-}: {
-  card: CardTitle;
-  actions?: PreviewActions;
-  className?: string;
-}) {
+export function CardPreview({ card, className = "" }: { card: CardTitle; className?: string }) {
+  const profile = useActiveProfile();
+  const inList = useList(profile, "my-list").includes(card.id);
+  const liked = useList(profile, "liked").includes(card.id);
   const image = card.backdropUrl ?? card.posterUrl;
   const length = lengthLabel(card);
   return (
@@ -70,18 +70,26 @@ export function CardPreview({
               href={`/title/${card.slug}`}
               aria-label={`Where to watch ${card.title}`}
               title="Where to watch"
-              className={circleClass()}
+              className={circleClass(true)}
             >
               <ExternalIcon />
             </Link>
           )}
-          {actions.onToggleList && (
-            <CircleButton
-              label={actions.inList ? "Remove from My List" : "Add to My List"}
-              onClick={actions.onToggleList}
-            >
-              {actions.inList ? <CheckIcon /> : <PlusIcon />}
-            </CircleButton>
+          {profile && (
+            <>
+              <CircleButton
+                label={inList ? "Remove from My List" : "Add to My List"}
+                onClick={() => toggleInList(profile, "my-list", card.id)}
+              >
+                {inList ? <CheckIcon /> : <PlusIcon />}
+              </CircleButton>
+              <CircleButton
+                label={liked ? "Remove thumbs-up" : "I like this"}
+                onClick={() => toggleInList(profile, "liked", card.id)}
+              >
+                <ThumbUpIcon fill={liked ? "currentColor" : "none"} />
+              </CircleButton>
+            </>
           )}
           <Link
             href={`/title/${card.slug}`}
