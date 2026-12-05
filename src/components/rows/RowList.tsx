@@ -2,6 +2,7 @@ import { PosterCard } from "@/components/cards/PosterCard";
 import { Top10Card } from "@/components/cards/Top10Card";
 import { isLandscapeRow } from "@/lib/card";
 import { getCardsByIds } from "@/lib/catalog";
+import { Fragment, type ReactNode } from "react";
 import type { FeedRow } from "@/lib/feed";
 import { scopeToParam } from "@/lib/home";
 import { LazyRow } from "./LazyRow";
@@ -14,40 +15,54 @@ const EAGER_ROWS = 4;
  * Renders a page's rows (already sampled for this request by buildFeed): the first few on the
  * server, the rest lazily from their chosen ids, so de-duplication holds across the page.
  */
-export function RowList({ scope, feed }: { scope: string; feed: FeedRow[] }) {
+export function RowList({
+  scope,
+  feed,
+  extra,
+}: {
+  scope: string;
+  feed: FeedRow[];
+  /** A non-catalog row (e.g. Live TV) shown before feed row `at`. */
+  extra?: { at: number; node: ReactNode };
+}) {
   const seeAll = (id: string) => `/rows/${scopeToParam(scope)}/${encodeURIComponent(id)}`;
   return (
     <div className="relative z-10 space-y-6 md:space-y-8">
       {feed.map((r, i) => {
-        if (r.top10) {
-          return (
-            <Row key={r.info.id} title={r.info.label}>
-              {getCardsByIds(r.ids).map((c, j) => (
-                <Top10Card key={c.id} card={c} rank={j + 1} />
-              ))}
-            </Row>
-          );
-        }
-        if (i >= EAGER_ROWS) {
-          return (
-            <LazyRow
-              key={r.info.id}
-              ids={r.ids}
-              title={r.info.label}
-              seeAllHref={seeAll(r.info.id)}
-            />
-          );
-        }
-        const cards = getCardsByIds(r.ids);
-        const wide = isLandscapeRow(cards);
         return (
-          <Row key={r.info.id} title={r.info.label} seeAllHref={seeAll(r.info.id)}>
-            {cards.map((c, j) => (
-              <PosterCard key={c.id} card={c} wide={wide} priority={i === 0 && j < 6} />
-            ))}
-          </Row>
+          <Fragment key={r.info.id}>
+            {extra?.at === i && extra.node}
+            {renderRow(r, i)}
+          </Fragment>
         );
       })}
+      {extra && extra.at >= feed.length && extra.node}
     </div>
   );
+
+  function renderRow(r: FeedRow, i: number): ReactNode {
+    if (r.top10) {
+      return (
+        <Row key={r.info.id} title={r.info.label}>
+          {getCardsByIds(r.ids).map((c, j) => (
+            <Top10Card key={c.id} card={c} rank={j + 1} />
+          ))}
+        </Row>
+      );
+    }
+    if (i >= EAGER_ROWS) {
+      return (
+        <LazyRow key={r.info.id} ids={r.ids} title={r.info.label} seeAllHref={seeAll(r.info.id)} />
+      );
+    }
+    const cards = getCardsByIds(r.ids);
+    const wide = isLandscapeRow(cards);
+    return (
+      <Row key={r.info.id} title={r.info.label} seeAllHref={seeAll(r.info.id)}>
+        {cards.map((c, j) => (
+          <PosterCard key={c.id} card={c} wide={wide} priority={i === 0 && j < 6} />
+        ))}
+      </Row>
+    );
+  }
 }

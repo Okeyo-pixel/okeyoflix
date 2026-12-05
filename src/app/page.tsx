@@ -1,11 +1,13 @@
 import { Suspense } from "react";
 import { Hero } from "@/components/hero/Hero";
+import { LiveRow } from "@/components/live/LiveRow";
 import { HomeGate, ProfileSync } from "@/components/profile/HomeGate";
 import { EndlessRows } from "@/components/rows/EndlessRows";
 import { RowList } from "@/components/rows/RowList";
 import { RowSkeleton } from "@/components/ui/Skeleton";
 import { PROFILES } from "@/config/profiles";
 import { buildFeed, pickHero, readPrefs, type Prefs } from "@/lib/feed";
+import { getRows } from "@/lib/catalog";
 import { renderableRows } from "@/lib/home";
 
 export default function HomePage() {
@@ -28,6 +30,9 @@ async function Home() {
   );
 }
 
+/** Feed position of the Live TV row on homes that have one. */
+const LIVE_ROW_AT = 3;
+
 /** Fresh on every load (NEXT_STEPS 5.3): random hero, re-sampled rows, lightly shuffled order. */
 function ProfileHome({ prefs }: { prefs: Prefs }) {
   const profile = prefs.profile!;
@@ -41,6 +46,7 @@ function ProfileHome({ prefs }: { prefs: Prefs }) {
     pinned: prefs.pinnedHero,
   });
   const trending = rows.find((r) => r.id === "trending");
+  const liveRow = getRows(profile).find((r) => r.type === "live");
   const feed = buildFeed(profile, rows, {
     freeOnly: prefs.freeOnly,
     hidden: prefs.hidden,
@@ -54,7 +60,16 @@ function ProfileHome({ prefs }: { prefs: Prefs }) {
       {/* Keyed by title: a different hero fully remounts (no stale backdrop or trailer). */}
       {hero ? <Hero key={hero.id} title={hero} scope={profile} /> : <div className="h-24" />}
       <div className={hero ? "-mt-16 md:-mt-[9vw]" : ""}>
-        <RowList scope={profile} feed={feed} />
+        <RowList
+          scope={profile}
+          feed={feed}
+          // Live TV (Explore's home): after the first few rows, when channels are live.
+          extra={
+            liveRow
+              ? { at: LIVE_ROW_AT, node: <LiveRow key="live-tv" label={liveRow.label} /> }
+              : undefined
+          }
+        />
         {/* Endless feed (NEXT_STEPS §8.1): more rows as you scroll, no repeats on the page. */}
         <div className="mt-6 md:mt-8">
           <EndlessRows scope={profile} shown={feed.flatMap((r) => r.ids)} />

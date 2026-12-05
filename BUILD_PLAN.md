@@ -235,11 +235,11 @@ Regions (Kenya row first for all profiles):
 | World | Al Jazeera English, WION, NDTV 24x7, NHK World-Japan, Arirang, Reuters |
 
 Tasks:
-- [ ] Only `approved: true` channels from `data/live-channels.json`. Sources: the broadcaster's own YouTube live stream, or its own officially published public HLS stream.
-- [ ] **Quota-safe status checks:** store each channel's `liveVideoId`; check daily with `videos.list` (1 unit: `liveBroadcastContent`, `regionRestriction`). Re-discover a live ID with `search.list` only when the stored one has ended, at most weekly. HLS channels are checked by fetching the manifest.
-- [ ] Hide channels that are offline or blocked in Kenya.
-- [ ] `/live` page: regional rows of 16:9 cards (logo, name, country flag, red "LIVE" dot) and a "Now watching" player. Live TV row on Explore's home.
-- [ ] Live mode in the player: no progress saving, no seek bar for live HLS.
+- [x] Only `approved: true` channels from `data/live-channels.json`. Sources: the broadcaster's own YouTube live stream, or its own officially published public HLS stream.
+- [x] **Quota-safe status checks:** store each channel's `liveVideoId`; check daily with `videos.list` (1 unit: `liveBroadcastContent`, `regionRestriction`). Re-discover a live ID with `search.list` only when the stored one has ended, at most weekly. HLS channels are checked by fetching the manifest.
+- [x] Hide channels that are offline or blocked in Kenya.
+- [x] `/live` page: regional rows of 16:9 cards (logo, name, country flag, red "LIVE" dot) and a "Now watching" player. Live TV row on Explore's home.
+- [x] Live mode in the player: no progress saving, no seek bar for live HLS. _(The /live "Now watching" player: YouTube live controls only, no progress; no HLS channels are approved yet.)_
 
 Acceptance:
 - Every visible channel plays in Maurice's browser in Kenya, or is hidden.

@@ -1,5 +1,10 @@
 # PROGRESS.md
 
+## Waiting on Maurice
+
+1. **African Stories vote bar:** only 40 of 857 Kenyan/Nigerian/South African titles pass RGee's 6.3 rating / 50-vote bar (1 Kenyan). Lower the vote minimum for African titles to ~20? (Work continues without it.)
+2. **Weekly playability check schedule:** `npm run check-playable` is manual for now. Run it from a scheduled job (GitHub Actions cron, free) when hosting is set up in Phase 10, or by hand weekly?
+
 ## Current phase
 
 Phase 5 complete (2026-12-05). Phase 6 (player) in progress. Phase 6b `scripts/check-live.ts` drafted. BUILD_PLAN.md is the source of truth for scope.
