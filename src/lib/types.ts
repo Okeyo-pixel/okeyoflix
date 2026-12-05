@@ -103,6 +103,11 @@ export interface Title {
   releaseDate: string | null;
   /** ISO 639-1, e.g. "en", "ko", "ja". */
   originalLanguage: string | null;
+  /**
+   * Origin countries (ISO 3166-1, e.g. "KE", "NG", "ZA") from TMDB; empty for uploads TMDB
+   * couldn't match. Added 5 Dec for RGee's African Stories (approved by Maurice).
+   */
+  originCountries: string[];
   overview: string;
   posterUrl: string | null;
   backdropUrl: string | null;
@@ -227,6 +232,8 @@ export interface RowRule {
   decade?: Decade[];
   lengthBucket?: LengthBucket[];
   originalLanguage?: string;
+  /** Matches if the title's origin countries include any of these (ISO 3166-1). */
+  originCountries?: string[];
   /** Title must have one of these labels (e.g. ["HD"]). */
   qualityLabel?: QualityLabel[];
   /** true = plays in-site, false = catalog-only. */
@@ -301,7 +308,9 @@ export interface Profile {
 /** A sub-genre row: titles with any of the keywords (and, if given, any of the genres). */
 export interface Theme {
   label: string;
+  /** A title matches with any of these keywords, or (if given) any of `originCountries`. */
   keywords: string[];
+  originCountries?: string[];
   genres?: string[];
   kind?: TitleKind;
 }

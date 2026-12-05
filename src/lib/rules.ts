@@ -121,6 +121,9 @@ function matchesOne(t: Title, r: RowRule, ctx: RuleContext): boolean {
   if (r.lengthBucket && (t.lengthBucket === null || !r.lengthBucket.includes(t.lengthBucket)))
     return false;
   if (r.originalLanguage && t.originalLanguage !== r.originalLanguage) return false;
+  if (r.originCountries && !r.originCountries.some((c) => t.originCountries.includes(c))) {
+    return false;
+  }
   if (r.qualityLabel && (t.qualityLabel === null || !r.qualityLabel.includes(t.qualityLabel)))
     return false;
   if (r.playable !== undefined && isPlayable(t) !== r.playable) return false;

@@ -79,6 +79,34 @@ const ctx: RuleContext = {
   }
   if (missing.length) console.log(`seeds not in the catalog (need ingest): ${missing.join(", ")}`);
 }
+// Trailer check (BUILD_PLAN Phase 4): each trailer belongs to exactly one title. Log any
+// YouTube trailer id shared by several titles (it would show one title's trailer on another).
+{
+  const byTrailer = new Map<string, Title[]>();
+  for (const t of titles) {
+    if (!t.trailerYouTubeId) continue;
+    const list = byTrailer.get(t.trailerYouTubeId) ?? [];
+    list.push(t);
+    byTrailer.set(t.trailerYouTubeId, list);
+  }
+  const shared = [...byTrailer].filter(([, list]) => list.length > 1);
+  console.log(`trailers shared by more than one title: ${shared.length}`);
+  // TMDB sometimes lists a sequel's trailer on the original (Top Gun / Maverick) or one
+  // trailer on a whole trilogy. Keep it only on the newest title (usually the owner); the
+  // others show their backdrop only, never a borrowed trailer.
+  for (const [key, list] of shared) {
+    const owner = [...list].sort((a, b) =>
+      (b.releaseDate ?? `${b.year ?? 0}`).localeCompare(a.releaseDate ?? `${a.year ?? 0}`),
+    )[0];
+    for (const t of list) if (t !== owner) t.trailerYouTubeId = null;
+    console.log(
+      `  ${key}: kept for ${owner.title} (${owner.id}); removed from ${list
+        .filter((t) => t !== owner)
+        .map((t) => t.title)
+        .join(" | ")}`,
+    );
+  }
+}
 // Sensitive titles (NEXT_STEPS §6.2) stay everywhere, flagged so the UI blurs them; they're
 // kept out of hero pools and a row's first slot.
 for (const t of titles) t.isSensitive = isSensitive(t);

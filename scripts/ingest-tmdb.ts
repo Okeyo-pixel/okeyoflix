@@ -34,6 +34,8 @@ export function rulesKeywordsAndSeeds(): { keywords: string[]; seeds: string[] }
   const seeds = new Set<string>();
   const rows = [...Object.values(PROFILES).flatMap((p) => p.rows), ...SHARED_ROWS];
   for (const row of rows) if (row.source.type === "rule") collect(row.source.rule, kw, seeds);
+  // Profile seed lists too (e.g. RGee's Blood & Water, which no row names directly).
+  for (const p of Object.values(PROFILES)) p.taste?.seeds.forEach((s) => seeds.add(s));
   return { keywords: [...kw], seeds: [...seeds] };
 }
 
@@ -143,6 +145,28 @@ export async function ingestTmdb(db: Db, opts: TmdbOptions): Promise<void> {
     { first_air_date_year: year, sort_by: "popularity.desc" },
     Math.ceil(p / 2),
   );
+
+  // --- 2b. African titles (RGee's African Stories, approved by Maurice 5 Dec): everything
+  // popular from Kenya, Nigeria and South Africa, plus the best rated.
+  console.log("  discovering African titles (KE, NG, ZA)");
+  for (const country of ["KE", "NG", "ZA"]) {
+    for (const kind of ["movie", "tv"] as TmdbKind[]) {
+      await runDiscover(
+        db,
+        `${kind}:oc${country}:pop`,
+        kind,
+        { with_origin_country: country, sort_by: "popularity.desc" },
+        p,
+      );
+      await runDiscover(
+        db,
+        `${kind}:oc${country}:votes`,
+        kind,
+        { with_origin_country: country, sort_by: "vote_count.desc" },
+        Math.ceil(p / 2),
+      );
+    }
+  }
 
   // --- 3. Keyword rows from the profile rules
   console.log("  discovering by keyword");

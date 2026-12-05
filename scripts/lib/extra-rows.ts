@@ -196,7 +196,8 @@ export function recommenderExtras(
             if (th.kind && t.kind !== th.kind) return false;
             if (th.genres && !th.genres.some((g) => t.genres.includes(g))) return false;
             const k = kw(t);
-            return th.keywords.some((x) => k.has(x)) && (match.get(t.id) ?? 0) >= 0.3;
+            const country = th.originCountries?.some((c) => t.originCountries.includes(c));
+            return (country || th.keywords.some((x) => k.has(x))) && (match.get(t.id) ?? 0) >= 0.3;
           }),
         ),
       ),

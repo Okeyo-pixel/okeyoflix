@@ -23,8 +23,16 @@ export async function tmdbGet<T>(path: string, params: Record<string, string> = 
 
 export type TmdbKind = "movie" | "tv";
 
+/**
+ * Version of the stored record. 2 (5 Dec): origin countries, and the trailer is ONLY an
+ * official YouTube "Trailer" of this exact TMDB id (no teasers). refetch-tmdb.ts upgrades
+ * older records.
+ */
+export const RAW_VERSION = 2;
+
 /** Compact record stored per TMDB title (movie or tv). */
 export interface RawTmdb {
+  rawVersion?: number;
   kind: TmdbKind;
   id: number;
   title: string;
@@ -33,6 +41,8 @@ export interface RawTmdb {
   runtime: number | null;
   seasons: number | null;
   language: string | null;
+  /** ISO 3166-1 origin countries (TMDB origin_country, else production countries). */
+  originCountries?: string[];
   rating: number | null;
   voteCount: number;
   popularity: number;
@@ -58,6 +68,8 @@ interface RawDetails {
   episode_run_time?: number[];
   number_of_seasons?: number;
   original_language: string;
+  origin_country?: string[];
+  production_countries?: { iso_3166_1: string }[];
   vote_average: number;
   vote_count: number;
   popularity: number;
@@ -118,6 +130,7 @@ export async function fetchRaw(kind: TmdbKind, id: number, region: string): Prom
   }
   const date = (kind === "movie" ? d.release_date : d.first_air_date) || null;
   return {
+    rawVersion: RAW_VERSION,
     kind,
     id: d.id,
     title: (kind === "movie" ? d.title : d.name) ?? "",
@@ -126,6 +139,9 @@ export async function fetchRaw(kind: TmdbKind, id: number, region: string): Prom
     runtime: kind === "movie" ? d.runtime || null : (d.episode_run_time?.[0] ?? null),
     seasons: kind === "tv" ? (d.number_of_seasons ?? null) : null,
     language: d.original_language ?? null,
+    originCountries: d.origin_country?.length
+      ? d.origin_country
+      : (d.production_countries ?? []).map((c) => c.iso_3166_1),
     rating: d.vote_count > 0 ? Math.round(d.vote_average * 10) / 10 : null,
     voteCount: d.vote_count,
     popularity: d.popularity,
@@ -163,15 +179,19 @@ function castOf(d: RawDetails): CastMember[] {
     }));
 }
 
-/** Official YouTube trailer first, then any YouTube trailer, then a teaser; English preferred. */
+/**
+ * This title's own official YouTube trailer (TMDB /videos of this exact id: type "Trailer",
+ * official), English first. None: null, so the hero shows the backdrop only (BUILD_PLAN
+ * Phase 4: never a teaser, never another title's trailer).
+ */
 function trailerOf(d: RawDetails): string | null {
-  const vids = (d.videos?.results ?? []).filter((v) => v.site === "YouTube");
-  const score = (v: (typeof vids)[number]): number =>
-    (v.type === "Trailer" ? 4 : v.type === "Teaser" ? 1 : -10) +
-    (v.official ? 2 : 0) +
-    (v.iso_639_1 === "en" ? 1 : 0);
-  const best = [...vids].sort((a, b) => score(b) - score(a))[0];
-  return best && score(best) > 0 ? best.key : null;
+  const vids = (d.videos?.results ?? []).filter(
+    (v) => v.site === "YouTube" && v.type === "Trailer" && v.official,
+  );
+  const best = [...vids].sort(
+    (a, b) => Number(b.iso_639_1 === "en") - Number(a.iso_639_1 === "en"),
+  )[0];
+  return best?.key ?? null;
 }
 
 export interface SearchHit {

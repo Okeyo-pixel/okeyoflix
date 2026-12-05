@@ -388,40 +388,18 @@ const MAURICE: RecommenderSpec = {
 /** Sub-rule of an `any` union (default sort/limit; only the filters matter). */
 const sub = (r: Partial<RowRule>): RowRule => ({ sort: "popularity", limit: LIMIT, ...r });
 
-/**
- * "African" (KE / NG / ZA stories). The catalog has no origin-country field, so this uses
- * TMDB setting keywords, African original languages and the Africa YouTube channels' topic.
- */
-const AFRICA_KEYWORDS = [
-  "africa",
-  "african",
-  "set in africa",
-  "west africa",
-  "east africa",
-  "kenya",
-  "nairobi",
-  "nairobi, kenya",
-  "mombasa",
-  "nigeria",
-  "nigerian",
-  "lagos",
-  "lagos, nigeria",
-  "nollywood",
-  "south africa",
-  "south african",
-  "johannesburg, south africa",
-  "cape town, south africa",
-  "pretoria, south africa",
-  "durban, south africa",
-  "soweto",
-  "ghana",
-  "swahili",
-  "zulu",
-];
+/** RGee's African stories: titles from Kenya, Nigeria and South Africa (BUILD_PLAN Profile 2). */
+const AFRICAN_COUNTRIES = ["KE", "NG", "ZA"];
+/** Setting keywords, only where a theme needs a story hook ("Nollywood Romance"). */
+const NOLLYWOOD_KEYWORDS = ["nollywood", "nigeria", "nigerian", "lagos", "lagos, nigeria"];
 const AFRICAN_LANGUAGES = ["sw", "yo", "ig", "ha", "zu", "xh", "af", "am"];
+/**
+ * "African": TMDB origin country KE / NG / ZA, an African original language, or the Africa
+ * YouTube channels' topic. (Setting keywords alone picked up Hollywood films set in Africa.)
+ */
 const AFRICAN: RowFilter = {
   any: [
-    sub({ keywords: AFRICA_KEYWORDS }),
+    sub({ originCountries: AFRICAN_COUNTRIES }),
     ...AFRICAN_LANGUAGES.map((l) => sub({ originalLanguage: l })),
     sub({ topics: ["africa"] }),
   ],
@@ -752,10 +730,16 @@ const RGEE: RecommenderSpec = {
     },
     {
       label: "Nollywood Romance",
-      keywords: ["nollywood", "nigeria", "nigerian", "lagos", "lagos, nigeria"],
+      keywords: NOLLYWOOD_KEYWORDS,
+      originCountries: ["NG"],
       genres: ["Romance", "Drama", "Comedy"],
     },
-    { label: "Binge-Worthy African Series", keywords: AFRICA_KEYWORDS, kind: "series" },
+    {
+      label: "Binge-Worthy African Series",
+      keywords: [],
+      originCountries: AFRICAN_COUNTRIES,
+      kind: "series",
+    },
     { label: "Feel-Good Rom-Coms", keywords: ROMCOM_KEYWORDS, genres: ["Romance", "Comedy"] },
     {
       label: "Drama-Filled Reality",
