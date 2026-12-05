@@ -13,7 +13,7 @@ import type { Episode, PlaybackSource } from "@/lib/types";
 export async function generateMetadata({ params }: PageProps<"/watch/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const t = getTitleBySlug(slug);
-  return { title: t ? `Watch ${t.title}` : "Not found", robots: { index: false } };
+  return { title: t ? t.title : "Not found", robots: { index: false } };
 }
 
 export default function WatchPage(props: PageProps<"/watch/[slug]">) {

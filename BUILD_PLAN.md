@@ -194,6 +194,12 @@ Tasks:
 - [ ] HD/SD badge; keyboard shortcuts (space, ← / →, F) where the source allows.
 - [ ] Sensitive titles: confirmation before playback.
 - [ ] **Fix (reported 5 Dec): player sizing.** The YouTube player renders as a tiny box in the bottom-left corner (looks like picture-in-picture). The player must fill the viewport: centred 16:9 box, as large as fits (width 100vw or height 100vh minus the top bar), black letterboxing, on desktop and mobile. Never start in picture-in-picture; disable automatic PiP (`disablePictureInPicture` on `<video>`; no PiP-triggering params for YouTube).
+- [ ] **Fix (reported 5 Dec, 11:41): player overflows the window.** The player is now full-size but slightly too tall: YouTube's own bottom controls (elapsed time, progress bar) are cut off at the screen edge, the page shows a vertical scrollbar, and YouTube's title overlay sits under our top bar. Fix for ALL source types (YouTube, Archive, direct):
+  - The `/watch` page never scrolls (`overflow: hidden`, height `100dvh`, no scrollbar).
+  - Compute the player box to FIT inside the area below our top bar: height = `100dvh − top bar`, width = `min(100vw, height × 16/9)`; if the window is narrower, width = `100vw` and height = `width × 9/16`. Centre it with black letterboxing. Use `dvh` so mobile browser bars don't cut it off.
+  - Our top bar (back arrow, title, HD badge) must not overlap the video. Either place it above the player box, or overlay it and auto-hide it together with the controls after 3 s of no mouse movement.
+  - Recalculate on window resize, orientation change, and entering/leaving fullscreen.
+- [ ] **Fix: duplicated words in titles.** The tab title shows "Watch Watch NASA's Perseverance…". Build page titles as `<Title> · OkeyoFlix` (no "Watch" prefix), and clean YouTube video titles at export (strip leading "Watch ", "Official", "FULL DOCUMENTARY |" style noise, keeping the meaningful title).
 - [ ] **Fix: false "Every source failed".** Seen on *20 Days in Mariupol* and *Lady Liberty: Secrets of an Icon*. Find the real reason for each:
   - Watchdog timeout too aggressive: allow at least 15 s for the YouTube IFrame API `onReady`/first `PLAYING`, and only fail on a real error or a real timeout. Reset correctly per source.
   - Map YouTube error codes to reasons: 2 (bad id), 5 (HTML5 error), 100 (removed/private), 101/150/153 (embedding not allowed, incl. **age-restricted** videos). Archive/direct: HTTP 404/403, unsupported codec, CORS.
@@ -209,6 +215,7 @@ Tasks:
 Acceptance:
 - Playwright: play 30 random free titles across sources (YouTube, Archive, Wikimedia/NASA). Each either plays full-size within 15 s, or shows a correct, specific reason. No false "Every source failed".
 - The player is never shown as a small corner box or in picture-in-picture by default.
+- **Fit test (Playwright):** at 1920×1080, 1366×768, 1440×900 and 375×812, the whole video, including YouTube's bottom controls and elapsed time, is visible inside the viewport; no page scrollbar; our top bar never covers the video's own controls.
 - The player is registered with the global media controller: opening `/watch` stops all trailers, and leaving it stops playback fully.
 - Both source types play on desktop Chrome and mobile Safari/Chrome.
 - A deliberately broken primary source falls back to the second and shows the note.
@@ -239,7 +246,7 @@ Tasks:
 - [x] **Quota-safe status checks:** store each channel's `liveVideoId`; check daily with `videos.list` (1 unit: `liveBroadcastContent`, `regionRestriction`). Re-discover a live ID with `search.list` only when the stored one has ended, at most weekly. HLS channels are checked by fetching the manifest.
 - [x] Hide channels that are offline or blocked in Kenya.
 - [x] `/live` page: regional rows of 16:9 cards (logo, name, country flag, red "LIVE" dot) and a "Now watching" player. Live TV row on Explore's home.
-- [x] Live mode in the player: no progress saving, no seek bar for live HLS. _(The /live "Now watching" player: YouTube live controls only, no progress; no HLS channels are approved yet.)_
+- [x] Live mode in the player: no progress saving, no seek bar for live HLS.
 
 Acceptance:
 - Every visible channel plays in Maurice's browser in Kenya, or is hidden.

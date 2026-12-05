@@ -11,6 +11,7 @@ import fs from "node:fs";
 import zlib from "node:zlib";
 import Database from "better-sqlite3";
 import { PAGES } from "../src/config/pages.ts";
+import { SPORTS, sportRows } from "../src/config/sports.ts";
 import { PROFILES, QUALITY, SHARED_ROWS } from "../src/config/profiles.ts";
 import { toCard } from "../src/lib/card.ts";
 import { isPlayable, isSensitive, resolveRule, type RuleContext } from "../src/lib/rules.ts";
@@ -180,6 +181,32 @@ if (fs.existsSync("data/playability.json")) {
   console.log("playability: data/playability.json missing (run npm run check-playable)");
 }
 
+// Display titles (BUILD_PLAN Phase 6): unmatched YouTube uploads often carry noise such as
+// "Watch …", "FULL DOCUMENTARY | …" or "Official …". Keep the meaningful title.
+const NOISE_PREFIX =
+  /^(?:watch\s+|(?:official|full (?:documentary|movie|film|episode)|documentary|free movie)\s*[:|\-–—]\s*)/i;
+const NOISE_SUFFIX =
+  /\s*[|\-–—:]\s*(?:full (?:documentary|movie|film|episode)|documentary|official (?:trailer|video)|free movie|hd|4k)\s*$/i;
+function cleanDisplayTitle(raw: string): string {
+  let s = raw.trim();
+  for (let i = 0; i < 3; i++) {
+    const next = s.replace(NOISE_PREFIX, "").replace(NOISE_SUFFIX, "").trim();
+    if (next === s || next.length < 3) break;
+    s = next;
+  }
+  return s;
+}
+let cleaned = 0;
+for (const t of titles) {
+  if (t.source !== "youtube" || t.tmdbId !== null) continue;
+  const c = cleanDisplayTitle(t.title);
+  if (c !== t.title) {
+    t.title = c;
+    cleaned++;
+  }
+}
+console.log(`display titles cleaned: ${cleaned}`);
+
 // Sensitive titles (NEXT_STEPS §6.2) stay everywhere, flagged so the UI blurs them; they're
 // kept out of hero pools and a row's first slot.
 for (const t of titles) t.isSensitive = isSensitive(t);
@@ -283,6 +310,8 @@ const insFacet = db.prepare("INSERT INTO facets VALUES (?, ?, ?, ?, ?, ?, ?, ?, 
 const facetCounts = new Map<string, number>();
 db.transaction(() => {
   for (const t of visible) {
+    // Sports videos live on /sports, not in the Movies / Free / Documentaries grids.
+    if (t.sport) continue;
     const playable = t.primarySource.type === "external" ? 0 : 1;
     const keys = [
       "all",
@@ -455,6 +484,13 @@ db.transaction(() => {
     }
   }
 
+  // Sports (Phase 6c): one scope per sport for /sports.
+  for (const sport of SPORTS) {
+    sportRows(sport).forEach((r, pos) =>
+      writeRule(`sports:${sport.id}`, pos, r.id, r.label, { ...r.rule, limit: 0 }),
+    );
+  }
+
   // Endless feed rows (§8.1).
   for (const [pid, profile] of Object.entries(PROFILES)) {
     const profileCtx: RuleContext = { ...ctx, taste: profile.taste, audience: profile.audience };
@@ -462,7 +498,7 @@ db.transaction(() => {
       pid,
       profile.taste
         ? recommenderExtras(visible, profile, profileCtx, QUALITY)
-        : browseExtras(visible),
+        : browseExtras(visible.filter((t) => !t.sport)),
     );
   }
   for (const page of Object.values(PAGES)) {
@@ -471,6 +507,7 @@ db.transaction(() => {
       browseExtras(
         visible.filter(
           (t) =>
+            !t.sport &&
             (!page.kind || t.kind === page.kind) &&
             (page.documentary === undefined || t.isDocumentary === page.documentary) &&
             (!page.playable || isPlayable(t)),

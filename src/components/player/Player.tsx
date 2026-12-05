@@ -28,8 +28,14 @@ const RESUME_MIN_S = 30;
 const HIDE_MS = 3000;
 /** Next-episode countdown at the end of an episode. */
 const COUNTDOWN_S = 10;
-/** Height of the top bar (h-16); the YouTube player sits below it, never under it. */
+/** Height of the top bar (h-16); the video sits below it, never under it. */
 const TOP_BAR = "4rem";
+/** 16:9 box that fits below the top bar: full width, or full height when the window is wide. */
+const FIT_BOX = {
+  width: `min(100vw, calc((100dvh - ${TOP_BAR}) * 16 / 9))`,
+  aspectRatio: "16 / 9",
+} as const;
+const FILL = { width: "100%", height: "100%" } as const;
 /**
  * A YouTube embed that never answers the IFrame API handshake within this time counts as failed
  * (blocked network, offline). Real errors arrive as onError codes long before.
@@ -227,10 +233,12 @@ export function Player({
   useEffect(() => {
     if (!onWatch) return;
     const html = document.documentElement;
-    const prev = html.style.overflow;
+    const body = document.body;
+    const prev = [html.style.overflow, body.style.overflow];
     html.style.overflow = "hidden";
+    body.style.overflow = "hidden";
     return () => {
-      html.style.overflow = prev;
+      [html.style.overflow, body.style.overflow] = prev;
     };
   }, [onWatch]);
 
@@ -411,65 +419,77 @@ export function Player({
       ref={root}
       onMouseMove={onMouseMove}
       onTouchStart={poke}
-      className={`fixed inset-0 z-[70] bg-black text-fg ${showChrome ? "" : "cursor-none"}`}
+      // Exactly one dynamic viewport: the /watch page never scrolls.
+      style={{ height: "100dvh" }}
+      className={`fixed inset-x-0 top-0 z-[70] overflow-hidden bg-black text-fg ${showChrome ? "" : "cursor-none"}`}
     >
       {/* Media */}
-      {started && !failedAll && source?.type === "youtube" && (
-        // Below the top bar, so YouTube's own controls are never covered: a centred 16:9 box,
-        // as large as fits, black letterboxing around it.
+      {/*
+        The stage: the area below our top bar. The video box FITS inside it (16:9, as large as
+        fits, centred, black letterboxing), so the top bar never covers the video and YouTube's
+        own controls are never cut off. Pure CSS (dvh), so it follows resizes, rotation, mobile
+        browser bars and fullscreen. Inline styles: they don't depend on generated classes.
+      */}
+      {started && !failedAll && source && (
         <div
           className="absolute inset-x-0 bottom-0 flex items-center justify-center"
           style={{ top: TOP_BAR }}
         >
-          <iframe
-            ref={frame}
-            key={index}
-            data-media="player"
-            src={`${YT_ORIGIN}/embed/${source.videoId}?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&start=${Math.floor(startAt)}`}
-            title={title}
-            // No picture-in-picture permission: the player never starts as a corner box.
-            allow="autoplay; encrypted-media; fullscreen; compute-pressure"
-            className="aspect-video w-[min(100vw,calc((100svh-4rem)*16/9))] border-0"
-          />
+          <div className="relative" style={FIT_BOX}>
+            {source.type === "youtube" && (
+              <iframe
+                ref={frame}
+                key={index}
+                data-media="player"
+                src={`${YT_ORIGIN}/embed/${source.videoId}?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&start=${Math.floor(startAt)}`}
+                title={title}
+                // No picture-in-picture permission: the player never starts as a corner box.
+                allow="autoplay; encrypted-media; fullscreen; compute-pressure"
+                className="absolute inset-0 border-0"
+                style={FILL}
+              />
+            )}
+            {source.type !== "youtube" && (
+              <video
+                ref={video}
+                data-media="player"
+                key={index}
+                src={source.fileUrl}
+                autoPlay
+                playsInline
+                disablePictureInPicture
+                preload="metadata"
+                onClick={toggle}
+                onLoadedMetadata={(e) => {
+                  if (startAt > 0) e.currentTarget.currentTime = startAt;
+                  setDuration(e.currentTarget.duration || 0);
+                }}
+                onTimeUpdate={(e) => {
+                  const v = e.currentTarget;
+                  position.current = { t: v.currentTime, d: v.duration || 0 };
+                  setTime(v.currentTime);
+                }}
+                onDurationChange={(e) => setDuration(e.currentTarget.duration || 0)}
+                onPlay={() => {
+                  setPlaying(true);
+                  poke();
+                }}
+                onPause={() => {
+                  setPlaying(false);
+                  save();
+                }}
+                onEnded={ended}
+                onError={(e) => {
+                  const code = e.currentTarget.error?.code;
+                  const url = source.fileUrl;
+                  void fileReason(url, code).then(fail);
+                }}
+                className="absolute inset-0 bg-black object-contain"
+                style={FILL}
+              />
+            )}
+          </div>
         </div>
-      )}
-      {started && !failedAll && html5 && source && (
-        <video
-          ref={video}
-          data-media="player"
-          key={index}
-          src={source.fileUrl}
-          autoPlay
-          playsInline
-          disablePictureInPicture
-          preload="metadata"
-          onClick={toggle}
-          onLoadedMetadata={(e) => {
-            if (startAt > 0) e.currentTarget.currentTime = startAt;
-            setDuration(e.currentTarget.duration || 0);
-          }}
-          onTimeUpdate={(e) => {
-            const v = e.currentTarget;
-            position.current = { t: v.currentTime, d: v.duration || 0 };
-            setTime(v.currentTime);
-          }}
-          onDurationChange={(e) => setDuration(e.currentTarget.duration || 0)}
-          onPlay={() => {
-            setPlaying(true);
-            poke();
-          }}
-          onPause={() => {
-            setPlaying(false);
-            save();
-          }}
-          onEnded={ended}
-          onError={(e) => {
-            const code = e.currentTarget.error?.code;
-            const url = source.fileUrl;
-            void fileReason(url, code).then(fail);
-          }}
-          className="absolute inset-0 size-full bg-black object-contain"
-        />
       )}
 
       {/* Top bar */}
