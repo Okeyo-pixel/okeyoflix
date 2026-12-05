@@ -59,7 +59,7 @@ RGee is a young Kenyan university student. Her home **recommends captivating tit
 Settings for RGee:
 - Allowed languages: English, Swahili, Korean (Korean only in the K-Dramas row and mixed into Romance). Anime and kids/family animation are excluded.
 - **Boost** African titles (origin KE/NG/ZA) and titles available on Kenyan services (Showmax, Netflix KE, Prime KE).
-- Lower quality bar for African and reality titles: vote average ≥ 6.3 and ≥ 50 votes (they have fewer TMDB votes).
+- Lower quality bar for African and reality titles: vote average ≥ 6.3 and ≥ 50 votes (they have fewer TMDB votes). *(Confirmed by Maurice, 5 Dec.)*
 - Infinite-scroll extra rows draw mainly from these themes, e.g. "Campus Love Stories", "Nollywood Romance", "Binge-Worthy African Series", "Feel-Good Rom-Coms", "Drama-Filled Reality".
 
 ### Profile 3 — Explore (id `explore`) — everything
@@ -219,7 +219,8 @@ Tasks:
   - YouTube: `videos.list` (`status.embeddable`, `status.privacyStatus`, `contentDetails.regionRestriction`, `contentDetails.contentRating.ytRating` for age restriction) in batches of 50 ids (1 unit per call; ~32,000 videos ≈ 650 units).
   - Archive/direct: HEAD request on the chosen file URL.
   - Mark each source `playable` / `unplayable` with a reason and `checkedAt`. Titles with no playable source become catalog-only (no "Free" badge, no Play button); if no provider exists either, hide them from rows.
-  - Run once now, then weekly (and daily for sports), within quota.
+  - Run once now, then on the schedule in Phase 10, within quota.
+  - **Memory-safe (5 Dec):** the first run was stopped at ~4,500 of 7,874 files because the PC ran low on memory. Run with low concurrency (e.g. 4 parallel requests), stream results to disk, cap Node memory (`--max-old-space-size=1024`), checkpoint every 500 files, and resume from the checkpoint.
 
 Acceptance:
 - Playwright: play 30 random free titles across sources (YouTube, Archive, Wikimedia/NASA). Each either plays full-size within 15 s, or shows a correct, specific reason. No false "Every source failed".
@@ -238,17 +239,29 @@ Acceptance:
 
 Part A (research) is done: `data/live-channels.json` drafted and decisions applied. Part B is built here.
 
-Regions (Kenya row first for all profiles):
+**Expanded 5 Dec (12:11): at least 10 live channels per region.**
+- Target **≥ 10 verified channels per region**: Kenya, Africa, Europe, China, USA, New York, World.
+- **Priority order within each region:** (1) major news channels, (2) sports news (e.g. SuperSport Blitz, but only if it has a free official live stream), (3) business/finance, (4) documentary/science/tech, (5) motoring/outdoor/adventure, (6) general entertainment.
+- **Exclude:** lifestyle, fashion, beauty, cooking, home/décor, talk-show/gossip, religious, shopping and kids channels.
+- **Streaming platforms:** include official 24/7 live channels on YouTube and similar (e.g. a sports channel such as "Sporty TV" only if verified as an official rights-holder channel); never re-streams.
+- **New York:** may include national channels headquartered in New York (e.g. ABC News Live, NBC News NOW, Bloomberg Television, Fox Weather, CBS News 24/7) as well as NY locals (PIX11, ABC7 New York, NBC New York, CBS News New York, News 12/NY1 only if free and official).
+- **China:** official English/international feeds (CGTN, CGTN Documentary, CGTN Africa, CGTN Europe/America feeds, CCTV-4 or other official international feeds if freely published).
+- **If a region truly has fewer than 10 legitimate free official streams, show what's verified and report the shortfall.** Never pad with unofficial streams.
+- **Pre-approval to avoid blocking:** Maurice pre-approves any channel that (a) is verified as the broadcaster's own official channel/stream, (b) fits the categories above, and (c) plays in Kenya. Set `approved: true` for these, and list all newly approved channels (name, region, category, source link) in the report for Maurice to review afterwards. Anything doubtful stays `approved: false` and goes to "Waiting on Maurice".
+- **Quota:** check status with `videos.list` in batches of 50 ids (1 unit per call). For channels whose live video id changes, prefer the official channel live embed (`youtube.com/embed/live_stream?channel=<channelId>`), which needs no search call; use `search.list` only as a weekly fallback.
+- **UI fixes:** hide a region heading when it has no visible channels (no empty headings). Live cards must have explicit 16:9 sizing (the current cards render at 0 height). Order cards within a row by the priority above, then popularity.
+
+Regions (Kenya row first for all profiles); candidates to verify and extend to ≥ 10 each:
 
 | Region | Channels (only those verified as official, live and not blocked in Kenya) |
 |---|---|
-| Kenya | Citizen TV, NTV Kenya, KTN News, K24, KBC Channel 1, TV47 |
-| Africa | Africanews, SABC News, eNCA, Channels TV, Arise News, TVC News |
-| Europe | DW News, France 24 (English), Euronews, Sky News, TRT World, GB News |
-| China | CGTN (official English live feeds) |
-| USA | ABC News Live, NBC News NOW, CBS News 24/7, Bloomberg Television, LiveNOW from FOX, NASA |
-| New York | PIX11, ABC7 New York, NBC New York, CBS News New York (only with official free live streams) |
-| World | Al Jazeera English, WION, NDTV 24x7, NHK World-Japan, Arirang, Reuters |
+| Kenya | Citizen TV, NTV Kenya, KTN News, K24, KBC Channel 1, TV47, KTN Home, Inooro TV, Ramogi TV, Kameme TV, Switch TV, Kenya Citizen Digital, Nation/Daily Nation live, sports news channels if official |
+| Africa | Africanews, SABC News, eNCA, Newzroom Afrika, Channels TV, Arise News, TVC News, NTV Uganda, Citizen TV Tanzania/Azam (if free/official), Al Jazeera Africa feeds, CGTN Africa, TRT Afrika, Joy News (Ghana), SuperSport Blitz (only if free/official) |
+| Europe | DW News, France 24 (English), Euronews, Sky News, TRT World, GB News, BBC News (only if a free official live stream plays in KE), Bloomberg Europe, TalkTV/TalkSport (official only), Euronews/France 24 additional-language feeds, Sky Sports News (only if free/official) |
+| China | CGTN, CGTN Documentary, CGTN Africa, CGTN Europe, CGTN America, CCTV-4 / other official international feeds (if freely published) |
+| USA | ABC News Live, NBC News NOW, CBS News 24/7, Bloomberg Television, LiveNOW from FOX, Fox Weather, Scripps News, NewsNation (if free), Yahoo Finance, NASA, CNBC/Fox Business (only if free official) |
+| New York | ABC News Live, NBC News NOW, CBS News 24/7, Bloomberg Television, Fox Weather (NY-headquartered), PIX11, ABC7 New York, NBC New York, CBS News New York, News 12 / NY1 (only if free and official) |
+| World | Al Jazeera English, WION, NDTV 24x7, NHK World-Japan, Arirang, Reuters, India Today, TRT World, France 24, DW News, Sky News Australia, ABC News (Australia), CNA (Channel NewsAsia) |
 
 Tasks:
 - [x] Only `approved: true` channels from `data/live-channels.json`. Sources: the broadcaster's own YouTube live stream, or its own officially published public HLS stream.
@@ -258,6 +271,9 @@ Tasks:
 - [x] Live mode in the player: no progress saving, no seek bar for live HLS.
 
 Acceptance:
+- Each region shows ≥ 10 verified channels, or the report states the shortfall and why.
+- No lifestyle/fashion/beauty/cooking/talk-show/kids channels; news first in every row.
+- No empty region headings; every live card is visible (16:9, non-zero height).
 - Every visible channel plays in Maurice's browser in Kenya, or is hidden.
 - Each channel is traceable to the broadcaster's own page or channel.
 - Zero console errors; Playwright screenshots at 1440 and 375 px.
@@ -349,7 +365,20 @@ Tasks:
 - [ ] Push to a GitHub repo (ask Maurice for the name and visibility). `data/catalog.db` stays out of git.
 - [ ] Catalog hosting: Turso free tier (SQLite-compatible). Confirm current free-tier limits and Maurice's approval first; verify all queries are indexed.
 - [ ] Walk Maurice through importing the repo into Vercel and adding environment variables.
-- [ ] Scheduled refreshes: catalog weekly; sports and live-channel checks daily (GitHub Action or Vercel Cron), within API quotas.
+- [ ] **Scheduled refreshes (approved 5 Dec)**, via GitHub Actions or Vercel Cron, all incremental and within the free YouTube, TMDB and Turso limits:
+
+  | Job | Frequency | Notes |
+  |---|---|---|
+  | Sports highlights (approved sports channels, `playlistItems` incremental) + `regionRestriction` check | Every 6 hours | ~40 units per run |
+  | Live TV status check (`videos.list`, batches of 50; HLS manifest checks) | Every 6 hours | Hide offline channels |
+  | New uploads from approved documentary/free channels; Archive new items | Daily | ~150 units per day |
+  | TMDB trending, new releases, KE watch providers for recently changed titles | Daily | Keeps recommender rows current |
+  | Playability re-check (YouTube `videos.list` batches; Archive HEAD) | Weekly | Low concurrency |
+  | Full catalog rebuild + export + atomic swap | Weekly | Must finish well within the 6-hour GitHub Actions job limit; incremental where possible |
+
+  - Every job logs quota used and fails safely (the previous catalog stays live if a job fails).
+  - Turso: write only changed rows (row-write budget); never full-table rewrites on daily jobs.
+- [ ] Until deployment, Maurice can run `npm run refresh:daily` locally to get the same daily update (add this script).
 - [ ] Give Maurice the exact DNS record for the subdomain (CNAME → Vercel); verify HTTPS.
 - [ ] Post-deploy smoke test on the live URL (home for each profile, Free, a detail page, both player types, Live TV, Sports, search).
 

@@ -62,6 +62,36 @@ export async function ingestTmdb(db: Db, opts: TmdbOptions): Promise<void> {
   const [movieGenres, tvGenres] = await Promise.all([genreMap("movie"), genreMap("tv")]);
   const timeLeft = (): boolean => Date.now() < opts.deadline;
 
+  // --- 0. Daily (BUILD_PLAN Phase 10): new releases (cached per day) and titles TMDB changed
+  // since the last run (fresh KE providers). Discover queries below are cached for good.
+  const today = new Date().toISOString().slice(0, 10);
+  const monthAgo = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+  await runDiscover(
+    db,
+    `movie:new:${today}`,
+    "movie",
+    {
+      "primary_release_date.gte": monthAgo,
+      "primary_release_date.lte": today,
+      sort_by: "popularity.desc",
+      "vote_count.gte": "20",
+    },
+    2,
+  );
+  await runDiscover(
+    db,
+    `tv:new:${today}`,
+    "tv",
+    {
+      "first_air_date.gte": monthAgo,
+      "first_air_date.lte": today,
+      sort_by: "popularity.desc",
+      "vote_count.gte": "10",
+    },
+    2,
+  );
+  await refreshChanged(db, opts);
+
   // --- 1. Genre sweeps: every movie and TV genre, by popularity and by rating
   console.log("  discovering by genre");
   for (const [kind, genres] of [
@@ -252,6 +282,60 @@ export async function ingestTmdb(db: Db, opts: TmdbOptions): Promise<void> {
   }
   kvSet(db, "seedSimilar", JSON.stringify(similar));
   await fetchQueued(db, opts);
+}
+
+/** Most changed titles re-fetched per run (each is one request). */
+const CHANGED_CAP = 3000;
+
+/**
+ * Re-fetch catalog titles that TMDB lists as changed since the last run (at most 14 days back,
+ * the API's limit): details and KE watch providers. Only titles already in the catalog.
+ */
+async function refreshChanged(db: Db, opts: TmdbOptions): Promise<void> {
+  const today = new Date().toISOString().slice(0, 10);
+  const floor = new Date(Date.now() - 13 * 864e5).toISOString().slice(0, 10);
+  const last =
+    kvGet(db, "changes-since") ?? new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+  const start = last < floor ? floor : last;
+  const has = db.prepare("SELECT data FROM tmdb_raw WHERE kind = ? AND id = ?");
+  const save = db.prepare("INSERT OR REPLACE INTO tmdb_raw (kind, id, data) VALUES (?, ?, ?)");
+  const todo: { kind: TmdbKind; id: number; rank: number | null }[] = [];
+  for (const kind of ["movie", "tv"] as TmdbKind[]) {
+    for (let page = 1; page <= 50; page++) {
+      const r = await tmdbGet<{ results: { id: number }[]; total_pages: number }>(
+        `/${kind}/changes`,
+        { start_date: start, end_date: today, page: String(page) },
+      );
+      for (const { id } of r.results) {
+        const row = has.get(kind, id) as { data: string } | undefined;
+        if (row) {
+          const rank = (JSON.parse(row.data) as RawTmdb).trendingRank ?? null;
+          todo.push({ kind, id, rank });
+        }
+      }
+      if (page >= r.total_pages) break;
+    }
+  }
+  const batch = todo.slice(0, CHANGED_CAP);
+  console.log(
+    `  changed since ${start}: ${todo.length} catalog titles, re-fetching ${batch.length}`,
+  );
+  let failed = 0;
+  await pool(batch, 8, async (t) => {
+    if (Date.now() > opts.deadline) return;
+    try {
+      const raw = await fetchRaw(t.kind, t.id, opts.region);
+      raw.trendingRank = t.rank;
+      save.run(t.kind, t.id, JSON.stringify(raw));
+    } catch {
+      failed++;
+    }
+  });
+  // Move the marker unless fetches failed or time ran out (then the next run retries). Titles
+  // beyond the cap are left for the weekly rebuild.
+  if (failed === 0 && Date.now() <= opts.deadline) {
+    kvSet(db, "changes-since", today);
+  }
 }
 
 async function fetchQueued(db: Db, opts: TmdbOptions): Promise<void> {

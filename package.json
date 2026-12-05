@@ -13,7 +13,9 @@
     "ingest": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/ingest.ts",
     "export-catalog": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/export-catalog.ts",
     "verify-channels": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/verify-channels.ts",
-    "check-playable": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/check-playable.ts",
+    "check-playable": "node --max-old-space-size=1024 --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/check-playable.ts",
+    "check-live": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/check-live.ts",
+    "refresh:daily": "npm run ingest -- --stage tmdb,youtube,sports,archive,direct,merge --tmdb-pages 1 --archive-examine 500 --max-minutes 90 && npm run check-live -- --write && npm run export-catalog",
     "check-keys": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/check-keys.ts"
   },
   "dependencies": {

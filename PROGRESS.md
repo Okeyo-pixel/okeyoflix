@@ -2,9 +2,7 @@
 
 ## Waiting on Maurice
 
-1. **African Stories vote bar:** only 40 of 857 Kenyan/Nigerian/South African titles pass RGee's 6.3 rating / 50-vote bar (1 Kenyan). Lower the vote minimum for African titles to ~20? (Work continues without it.)
-2. **Weekly playability check schedule:** `npm run check-playable` is manual for now. Run it from a scheduled job (GitHub Actions cron, free) when hosting is set up in Phase 10, or by hand weekly?
-3. **Sports "Watch live in Kenya" data:** `data/sports-where-to-watch.json` (SuperSport, Showmax, StarTimes… per league) is a draft, all `verified: false`, so /sports shows only the "most live matches are not free" note. Please check it and mark entries verified.
+1. **Sports "Watch live in Kenya" list:** verify the league → Kenyan broadcaster list in the Phase 6 report (from `data/sports-where-to-watch.json`). The panel stays hidden until confirmed.
 
 ## Current phase
 
@@ -222,6 +220,14 @@ Phase 7 (search) built and checked; hero shuffle deck built. The file playabilit
 plus the create-next-app scaffold.
 
 ## Decisions
+
+### Answers from Maurice (2026-12-05)
+
+- **File playability check:** restart memory-safe (concurrency 4, `--max-old-space-size=1024`, atomic checkpoints, resume from the checkpoint). Done: `npm run check-playable` now has these defaults.
+- **Old catalog exports:** delete them and keep only the current one. Done (one file still held open by the dev server is removed by the next export's cleanup). The stale `data/catalog.db.tmp` from 4 Dec was removed too.
+- **African vote bar:** keep as planned (≥ 6.3 rating, ≥ 50 votes, for African and reality titles).
+- **Refresh schedule:** as in the BUILD_PLAN Phase 10 table: sports and live every 6 h; new uploads and TMDB trending/providers daily; playability and full rebuild weekly. Add `npm run refresh:daily` for local updates before deployment.
+- **Sports broadcaster list:** posted in the Phase 6 report for verification; panel hidden until confirmed.
 
 - Package name is `okeyoflix` (the folder name "Personal Netflix" is not a valid npm name). The scaffold was generated in a temp folder and copied in.
 - Scripts under `scripts/` run with Node's built-in TypeScript support (Node 24), reading `.env.local` via `--env-file-if-exists`. No `tsx`/`dotenv` dependency added.

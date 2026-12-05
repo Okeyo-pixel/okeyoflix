@@ -30,6 +30,13 @@ const UA = "playability-check/1.0";
 const args = parseArgs(process.argv.slice(2));
 const only = typeof args.only === "string" ? args.only : null;
 const all = args.all === true;
+/** Parallel HEAD requests (memory-safe default 4). */
+const CONCURRENCY = Math.max(1, Math.min(8, Number(args.concurrency) || 4));
+/** Write to a temp file, then swap it in: a killed run never leaves a broken file. */
+function save(): void {
+  fs.writeFileSync(`${FILE}.tmp`, `${JSON.stringify(results)}\n`);
+  fs.renameSync(`${FILE}.tmp`, FILE);
+}
 const key = process.env.YOUTUBE_API_KEY;
 
 const results = (fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, "utf8")) : {}) as Record<
@@ -137,18 +144,18 @@ if (only !== "youtube") {
   });
   console.log(`files due: ${due.length}`);
   let done = 0;
-  await pool(due, 6, async (s) => {
+  await pool(due, CONCURRENCY, async (s) => {
     if (s.type !== "archive" && s.type !== "direct") return;
     set(s.fileUrl, await fileReason(s.fileUrl));
     counters.archiveRequests++;
-    if (++done % 500 === 0) {
+    if (++done % 250 === 0) {
       console.log(`  files ${done}/${due.length}`);
-      fs.writeFileSync(FILE, `${JSON.stringify(results)}\n`); // checkpoint
+      save(); // checkpoint: a re-run resumes from here
     }
   });
 }
 
-fs.writeFileSync(FILE, `${JSON.stringify(results)}\n`);
+save();
 const tally: Record<string, number> = {};
 for (const k of sources.keys()) {
   const r = results[k];
