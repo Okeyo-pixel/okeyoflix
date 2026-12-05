@@ -1,11 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { ExternalIcon, InfoIcon, PlayIcon } from "@/components/icons";
 import { Availability, MetaBadge, QualityBadge } from "@/components/ui/Badge";
-import { MODAL_EVENT } from "@/components/title/TitleModal";
 import { ButtonLink } from "@/components/ui/Button";
+import { blankFrame, useAmbientAllowed, useStopWhenHidden, ytCommand } from "@/lib/media";
 import { recordHero } from "@/lib/prefs-store";
 import { useActiveProfile } from "@/lib/profile-store";
 import type { QualityLabel } from "@/lib/types";
@@ -30,19 +30,15 @@ export interface HeroTitle {
 const TRAILER_DELAY_MS = 3000;
 const YT_ORIGIN = "https://www.youtube-nocookie.com";
 
-/** Send a command to the YouTube IFrame player (enablejsapi=1). */
-function yt(frame: HTMLIFrameElement | null, func: "playVideo" | "pauseVideo" | "mute" | "unMute") {
-  frame?.contentWindow?.postMessage(
-    JSON.stringify({ event: "command", func, args: [] }),
-    YT_ORIGIN,
-  );
-}
-
 /**
  * Billboard (docs/ui-spec.md §3 Hero): full-bleed backdrop fading into --bg, title,
  * synopsis, badges, Play / More info. After ~3 s the official trailer (TMDB → YouTube) plays
  * MUTED with a mute toggle, and pauses while scrolled out of view. No autoplay with
  * reduced motion.
+ *
+ * Media rule (src/lib/media.ts): an ambient video. It pauses while a title modal is open,
+ * another video plays or the tab is hidden, and comes back MUTED only when it is in view and
+ * nothing else is playing. Hidden route / unmount: the iframe is blanked and removed.
  */
 export function Hero({
   title,
@@ -61,8 +57,45 @@ export function Hero({
   const [showTrailer, setShowTrailer] = useState(false);
   const [trailerReady, setTrailerReady] = useState(false);
   const [muted, setMuted] = useState(true);
+  const [inView, setInView] = useState(true);
   const visible = useRef(true);
+  const ambient = useAmbientAllowed();
   const profile = useActiveProfile();
+
+  // Route hidden (Next keeps it mounted in <Activity>) or unmounted: stop and remove the video.
+  const stop = useCallback(() => {
+    blankFrame(frame.current);
+    setShowTrailer(false);
+    setTrailerReady(false);
+    setMuted(true);
+  }, []);
+  useStopWhenHidden(stop);
+
+  // Play only in view and while nothing else needs the screen. A short delay lets a modal
+  // that replaces another (title A -> title B) settle before the hero resumes. After any
+  // pause it comes back muted.
+  const shouldPlay = showTrailer && inView && ambient;
+  const interrupted = useRef(false);
+  const latest = useRef({ ambient, shouldPlay });
+  useEffect(() => {
+    latest.current = { ambient, shouldPlay };
+  }, [ambient, shouldPlay]);
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      if (!shouldPlay) {
+        ytCommand(frame.current, "pauseVideo");
+        if (!ambient) interrupted.current = true;
+        return;
+      }
+      if (interrupted.current) {
+        interrupted.current = false;
+        ytCommand(frame.current, "mute");
+        setMuted(true);
+      }
+      ytCommand(frame.current, "playVideo");
+    }, 150);
+    return () => window.clearTimeout(t);
+  }, [shouldPlay, ambient]);
 
   // Remember this pick so the next few loads feature something else (NEXT_STEPS 5.3).
   useEffect(() => {
@@ -73,7 +106,8 @@ export function Hero({
     if (!title.trailerYouTubeId) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = window.setTimeout(() => {
-      if (visible.current) setShowTrailer(true);
+      // Never start behind a modal or while another video plays.
+      if (visible.current && latest.current.ambient) setShowTrailer(true);
     }, TRAILER_DELAY_MS);
     return () => window.clearTimeout(t);
   }, [title.trailerYouTubeId]);
@@ -84,21 +118,12 @@ export function Hero({
     const io = new IntersectionObserver(
       ([entry]) => {
         visible.current = entry.isIntersecting;
-        yt(frame.current, entry.isIntersecting ? "playVideo" : "pauseVideo");
+        setInView(entry.isIntersecting);
       },
       { threshold: 0.35 },
     );
     io.observe(el);
-    // A title modal over the page pauses the trailer; closing it resumes (if still in view).
-    const onModal = (e: Event) => {
-      const open = (e as CustomEvent<{ open: boolean }>).detail.open;
-      yt(frame.current, !open && visible.current ? "playVideo" : "pauseVideo");
-    };
-    window.addEventListener(MODAL_EVENT, onModal);
-    return () => {
-      io.disconnect();
-      window.removeEventListener(MODAL_EVENT, onModal);
-    };
+    return () => io.disconnect();
   }, []);
 
   // Fade the trailer in only once YouTube reports it is PLAYING (state 1), plus time for its
@@ -131,7 +156,7 @@ export function Hero({
   }, [showTrailer]);
 
   const toggleMute = () => {
-    yt(frame.current, muted ? "unMute" : "mute");
+    ytCommand(frame.current, muted ? "unMute" : "mute");
     setMuted(!muted);
   };
 
@@ -164,15 +189,18 @@ export function Hero({
             ref={frame}
             src={src}
             title={`${title.title} trailer`}
-            allow="autoplay; encrypted-media; picture-in-picture"
+            data-media="hero"
+            allow="autoplay; encrypted-media; picture-in-picture; compute-pressure"
             tabIndex={-1}
             // Subscribe to player events; the fade-in waits for "playing" (see effect above).
-            onLoad={() =>
+            onLoad={() => {
               frame.current?.contentWindow?.postMessage(
                 JSON.stringify({ event: "listening", id: "hero" }),
                 YT_ORIGIN,
-              )
-            }
+              );
+              // Commands sent before load are lost: re-apply the current state.
+              if (!latest.current.shouldPlay) ytCommand(frame.current, "pauseVideo");
+            }}
             // Cover-sized, then scaled up a little so YouTube's title bar stays out of view.
             // Clicks pass through to the page.
             className={`pointer-events-none absolute top-1/2 left-1/2 h-[max(100cqh,56.25cqw)] w-[max(100cqw,177.78cqh)] -translate-x-1/2 -translate-y-1/2 scale-[1.18] border-0 transition-opacity duration-1000 ${

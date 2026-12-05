@@ -4,186 +4,172 @@ Work through these phases **in order**, one at a time, following the rules in `C
 
 Working name: **OkeyoFlix** (Maurice may rename it; keep the name in one config constant so it's easy to change).
 
+> **This file is the single source of truth for scope.** Maurice replaces it in full whenever plans change. On each replacement: re-read it, compare it with the code, keep `[x]` only for work that is actually done (uncheck anything that isn't), and continue from the current phase. `NEXT_STEPS.md` holds the history of decisions; where the two differ, **this file wins**.
+>
+> **Current position (5 Dec):** Phases 0–4 complete, including the Phase 4 extensions (Free tab, fresh-on-refresh, recommender profiles, infinite rows, sensitive-content blur). Phase 6b/6c Part A (channel research) done. **Open before Phase 5:** finish the Lighthouse fixes (content-visibility, heading order), apply the RGee profile update (Profile 2 below) and the Grey's Anatomy exception. Then wait for "continue" to start Phase 5.
+
+---
+
+## Standing rules
+
+- **Legal content only:** official broadcaster / rights-holder YouTube channels, Internet Archive items with clear licences (or trusted collections), Wikimedia Commons, NASA, Blender open movies. No IPTV aggregator lists, re-upload channels, scrapers or unofficial streams. Copyrighted titles are catalog-only, with "Where to watch in Kenya" links.
+- **Database efficiency (Turso free tier at Phase 10, ~500M row reads/month):** every catalog query uses an index or SQLite FTS5; no full-table scans on page load; row pools are pre-computed at ingestion/export; rows read per query are logged in dev.
+- **Dev server:** Maurice runs `npm run dev` himself. Never start another dev server. After each phase, tell him which URLs to open.
+- **Visual checks:** use the Playwright MCP browser against **http://localhost:3000** (the dev server), screenshot at 1440px and 375px. **Zero console errors and zero Next.js dev "Issues"** is an acceptance criterion for every phase.
+- **UI:** all UI work follows `docs/ui-spec.md` (Netflix layout and behaviour, Positivus colours).
+- **Sensitive content:** explicit/exploitation titles (`isSensitive`) stay in the catalog, rows, grids and search, but posters and backdrops are **blurred** with a dark overlay, an eye-slash icon and "Sensitive content — tap to reveal" (like Telegram/X). A tap reveals for the session only. Never used as hero or a row's first visible title; no autoplay; Play asks for confirmation. Per-profile "Always show sensitive content" setting (default OFF). Rules live in `src/lib/rules.ts`.
+- **One video at a time (media rule):** a single global media controller (e.g. `src/lib/media.ts`, React context) owns ALL playback — the hero trailer, hover-preview trailers, modal trailers, the player and live TV. Starting any video pauses every other video first. Closing a trailer, closing the modal, opening a different title, navigating to another page, switching profile, or the hover preview ending must **fully stop and unmount** that video (destroy the YouTube iframe or `<video>` element — not just hide it). The hero trailer pauses when a modal opens or a hover preview plays, and stays paused/muted after the modal closes (it may resume only if it is back in view and nothing else is playing). All media pauses when the browser tab is hidden (`visibilitychange`). No audio may ever continue from a video that is not visible.
+- **Reports:** short — a summary table, acceptance results, a one-line visual check, URLs to open, and decisions needed.
+- Lighthouse is installed as a dev dependency; run mobile audits yourself.
+
 ---
 
 ## Viewer profiles and tastes
 
-There are three profiles. Each gets its own home-page rows. Rows are **rule-based** (see Phase 1 / `RowRule`): they are generated from the catalog by filters, not stored as fixed lists.
+There are three profiles. Rows are **rule-based** (`RowRule`), resolved from the catalog at export into pools, not stored as fixed lists.
 
-### Profile 1 — Maurice
+### Profile 1 — Maurice (personal recommender)
 
-| Taste                                       | How to find it (TMDB)                                                                               | Seed titles to resolve via TMDB search                                       |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Psychological thrillers                     | Movies: Thriller + Mystery; TV: Mystery + Crime; keyword "psychological thriller"                   | Gone Girl, Shutter Island, Prisoners, Mindhunter, You                        |
+Maurice's home **recommends the most captivating titles in his tastes, from any service** (Netflix, Prime, Showmax, free, etc.). Free titles appear when they're good matches but are not prioritised.
+
+| Taste | How to find it (TMDB) | Seed titles (resolve via TMDB search) |
+|---|---|---|
+| Psychological thrillers | Movies: Thriller + Mystery; TV: Mystery + Crime; keyword "psychological thriller" | Gone Girl, Shutter Island, Prisoners, Mindhunter, You |
 | Epic fantasy / political drama ("GOT-type") | TV: Sci-Fi & Fantasy + Drama / War & Politics; keywords "medieval", "political intrigue", "kingdom" | Game of Thrones, House of the Dragon, The Witcher, Vikings, The Last Kingdom |
-| Mind-bending sci-fi mysteries ("Dark-type") | TV: Mystery + Sci-Fi & Fantasy; keywords "time travel", "time loop", "parallel world"               | Dark, 1899, Severance, Stranger Things, Westworld                            |
-| Documentaries                               | Documentary genre; plus all playable doc sources                                                    | —                                                                            |
+| Mind-bending sci-fi mysteries ("Dark-type") | TV: Mystery + Sci-Fi & Fantasy; keywords "time travel", "time loop", "parallel world" | Dark, 1899, Severance, Stranger Things, Westworld |
+| Documentaries | Documentary genre; plus all playable doc sources | — |
 
-### Profile 2 — RGee (id `rgee`)
+Settings: allowed languages English (+ Kenya-available titles); exclude anime and kids/family animation.
 
-| Taste                | How to find it (TMDB)                                                                 | Seed titles to resolve via TMDB search                                                           |
-| -------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Soapy dramas         | TV: Soap; keywords "family drama", "love triangle", "secret"; Movies: Drama + Romance | Grey's Anatomy, Gossip Girl, Bridgerton, Riverdale, Virgin River                                 |
-| Teen movies & series | Romance / Comedy / Drama with keywords "teenager", "high school", "coming of age"     | To All the Boys I've Loved Before, The Kissing Booth, Mean Girls, Never Have I Ever, Outer Banks |
+### Profile 2 — RGee (id `rgee`) — personal recommender for a young Kenyan campus audience
 
-### Profile 3 — Explore (id `explore`)
+RGee is a young Kenyan university student. Her home **recommends captivating titles from any service**, always leaning towards campus life, romance, soapy drama, African stories and reality TV.
 
-A general profile covering all genres.
+| Taste row | How to find it (TMDB) | Seed titles (resolve via TMDB search) |
+|---|---|---|
+| Soapy Dramas | TV: Soap; Drama + Romance; keywords "family drama", "love triangle", "secret". **Exclude** fantasy/sci-fi and case-of-the-week procedurals (ER, CSI, Law & Order). **Exception:** Grey's Anatomy stays (seed title; a soapy hospital/relationship drama). | Grey's Anatomy, Gossip Girl, Bridgerton, Riverdale, Virgin River |
+| Teen Movies & Series | Romance / Comedy / Drama **requiring** keywords "teenager", "high school", "coming of age", "teen drama", "teen romance" | To All the Boys I've Loved Before, The Kissing Booth, Mean Girls, Never Have I Ever, Outer Banks |
+| Campus Life & Young Adults | University/college settings, friendships, relationships, coming-of-age | Grown-ish, Ginny & Georgia, Elite, Never Have I Ever, Gossip Girl |
+| African Stories | Origin country KE / NG / ZA + drama/romance keywords; Showmax and Netflix African originals | Blood & Water, Shanty Town, Young Famous & African, The Wedding Party |
+| Romance & Rom-Coms | Romance + Comedy; feel-good, slow-burn romance | — (resolved from genre + keywords) |
+| Reality TV | TV: Reality; relationship, lifestyle and celebrity reality | Young Famous & African, Real Housewives of Nairobi, Love Is Blind |
+| K-Dramas | Korean-language romance and campus dramas only | — (originalLanguage `ko` + Romance/Drama) |
 
-- One row per TMDB movie genre (18) and per TMDB TV genre (14).
-- Mixed rows: Critically Acclaimed, Hidden Gems, Short & Sweet (<90 min), Binge-Worthy Series, Classics (pre-1970), New This Year, K-Dramas (`originalLanguage` ko), Anime (`ja` + Animation).
+Settings for RGee:
+- Allowed languages: English, Swahili, Korean (Korean only in the K-Dramas row and mixed into Romance). Anime and kids/family animation are excluded.
+- **Boost** African titles (origin KE/NG/ZA) and titles available on Kenyan services (Showmax, Netflix KE, Prime KE).
+- Lower quality bar for African and reality titles: vote average ≥ 6.3 and ≥ 50 votes (they have fewer TMDB votes).
+- Infinite-scroll extra rows draw mainly from these themes, e.g. "Campus Love Stories", "Nollywood Romance", "Binge-Worthy African Series", "Feel-Good Rom-Coms", "Drama-Filled Reality".
 
-### Shared rows (all profiles, after the profile's own rows)
+### Profile 3 — Explore (id `explore`) — everything
 
-Continue Watching, Top Picks for You, Because You Watched, My List, Trending This Week, Free to Watch Now, Documentaries. Personal and suggestion rows hide when empty; Top Picks falls back to Trending when a profile has no history.
+A general profile covering **all** genres, free and paid, unchanged by the recommender rules.
+- One row per TMDB movie genre (18) and TV genre (14).
+- Mixed rows: Critically Acclaimed, Hidden Gems, Short & Sweet (<90 min), Binge-Worthy Series, Classics (pre-1970), New This Year, K-Dramas (`ko`), Anime (`ja` + Animation), Trending This Week, Free to Watch Now, Documentaries.
+- Explore's home leads with free content (at least 2 "Free Picks" rows near the top); its hero prefers free + HD titles, with a catalog-only hero at most 1 in 4 loads.
 
-~40 titles per row. If TMDB or YouTube quotas become a problem, tell Maurice before reducing scope.
+### Recommender rules (Maurice and RGee)
 
----
-
-## Phase 0 — Environment and project setup
-
-**Goal:** a clean, running Next.js project with tooling and secrets in place.
-
-Tasks:
-
-- [ ] Check Node (LTS, ≥ 20) and npm versions; report them.
-- [ ] Create the Next.js app (TypeScript, Tailwind, App Router, ESLint, `src/` dir).
-- [ ] Add scripts: `lint`, `typecheck` (`tsc --noEmit`), `build`, `dev`, `ingest`.
-- [ ] Add Prettier and format the codebase.
-- [ ] `git init`, `.gitignore` (including `.env*.local`), first commit.
-- [ ] Create `.env.example` with: `TMDB_API_READ_TOKEN`, `YOUTUBE_API_KEY`, `NEXT_PUBLIC_SITE_NAME`, `WATCH_REGION=KE`.
-- [ ] Create `PROGRESS.md` with sections: Current phase, Completed, Decisions, Open issues.
-- [ ] Tell Maurice exactly how to get a free TMDB API read token (themoviedb.org → Settings → API) and a free YouTube Data API v3 key (Google Cloud Console), and wait for him to add them to `.env.local`.
-- [ ] Write a tiny `scripts/check-keys.ts` that calls each API once and reports OK/FAIL.
-
-Acceptance:
-
-- `npm run dev` serves the default page; lint, typecheck and build pass.
-- `npm run check-keys` reports OK for TMDB and YouTube.
+- **Quality bar:** movies vote average ≥ 7.0 with ≥ 300 votes; series ≥ 7.0 with ≥ 200 votes (tunable in `profiles.ts`; RGee's African/reality exception above). Hidden-gem rows may go lower on votes, not on rating.
+- **Captivation score:** Bayesian-weighted rating + taste-match strength (genre + keyword overlap with tastes and seeds) + a small boost for trending/recent titles; titles not streaming in Kenya are ranked slightly lower.
+- **Row set:** Top Picks for <Name>; one row per taste; "Because you liked <seed>"; Critically Acclaimed in Your Genres; Hidden Gems in Your Genres; New & Trending in Your Genres; Binge-Worthy Series; Continue Watching and My List (stable).
+- No generic rows (Trending, Free to Watch, generic genre rows) on these two homes; those live in Explore and Free.
+- Hero: a top-scored taste match from any service.
+- Per-profile settings in `profiles.ts`: allowed languages, excluded kinds, per-row manual "exclude" lists.
 
 ---
 
-## Phase 1 — Data model and architecture
-
-_(Revised after review: see `src/lib/types.ts` for the approved model — multi-source playback, computed fields, rule-based rows, three profiles.)_
-
-**Goal:** agree on types and folder structure before writing features.
+## Phase 0 — Environment and project setup ✅
 
 Tasks:
-
-- [ ] Define TypeScript types in `src/lib/types.ts`:
-  - `Title` — id, slug, kind (`movie` | `series`), title, year, overview, posterUrl, backdropUrl, genres, runtime / seasons, rating, tmdbId?, source.
-  - `PlaybackSource` — `{ type: 'archive', identifier, fileUrl }` | `{ type: 'youtube', videoId }` | `{ type: 'external' }` (catalog-only).
-  - `WatchProvider` — name, logoUrl, link, kind (`flatrate` | `rent` | `buy` | `free` | `ads`).
-  - `Row` — id, label, profile (`maurice` | `partner` | `shared`), titleIds.
-  - `Profile` — id, displayName, avatar, tastes.
-  - `WatchState` — titleId, positionSeconds, durationSeconds, updatedAt; plus watchlist entries.
-- [ ] Propose the folder structure (pages, components, lib, scripts, data) and write it into `PROGRESS.md` under Decisions.
-- [ ] Put profile and taste definitions (the tables above) in `src/config/profiles.ts`.
-- [ ] Write a short architecture diagram (Mermaid) in `docs/architecture.md`: ingestion scripts → `/data/*.json` → Next.js server components → client player.
-
-Acceptance:
-
-- Types compile; `profiles.ts` contains both profiles and all taste rows.
-- Maurice has reviewed and approved the data model (**stop and ask before proceeding**).
+- [x] Node/npm versions checked; Next.js app (TypeScript, Tailwind, App Router, ESLint, `src/`).
+- [x] Scripts: `lint`, `typecheck`, `build`, `dev`, `ingest`; Prettier.
+- [x] git, `.gitignore` (incl. `.env*.local`), `.env.example` (`TMDB_API_READ_TOKEN`, `YOUTUBE_API_KEY`, `NEXT_PUBLIC_SITE_NAME`, `WATCH_REGION=KE`).
+- [x] `PROGRESS.md`; API keys added; `scripts/check-keys.ts` reports OK.
 
 ---
 
-## Phase 2 — Content ingestion scripts
+## Phase 1 — Data model and architecture ✅
 
-**Goal:** build the largest legal catalog we can from TMDB, YouTube (approved channels), the Internet Archive and other approved public sources. Ingestion is batched, shows progress, and resumes after failure.
-
-Tasks:
-
-- [ ] **Storage:** start on SQLite (`better-sqlite3`, **new dependency, approved by Maurice with the >5,000-title rule; expected size is far above that**) behind a storage-agnostic `src/lib/catalog.ts` interface. Tell Maurice when the switch happens. Export a JSON snapshot is optional.
-- [ ] `scripts/ingest-tmdb.ts` — derive the catalog pool from the row rules in `profiles.ts` (genre names → ids via `/genre/list`, keywords via `/search/keyword`, seeds via `/search`; never hard-coded ids). For each of the 18 movie and 14 TV genres run `/discover` sorted by popularity and by rating over many pages, plus `/recommendations`, `/similar` for seeds and `/trending`. Store keywords, `tmdbRecommendationIds`, `trendingRank`, popularity, vote count, language, release date. Fetch KE watch providers for every catalog-only title. Respect TMDB rate limits; resumable per query/page.
-- [ ] `scripts/ingest-youtube.ts` — read `data/youtube-sources.json`, **only `approved: true`** channels. Per channel read the uploads playlist (`playlistItems`) and `videos.list` with `contentDetails,status` (duration, definition, `embeddable`). **Never `search.list`.** Keep videos ≥ 20 min and `embeddable`. **Incremental:** `data/youtube-cache.json` stores the newest video id per channel; refreshes read only newer uploads. First run capped at `maxVideosPerChannel` newest uploads and a `dailyQuotaBudget`; it stops at the budget and resumes next day. Log quota used.
-- [ ] `scripts/ingest-archive.ts` — ingest **whole collections** listed in `ARCHIVE_COLLECTIONS` (feature_films, classic_tv, prelinger, silent_films, SciFi_Horror, animationandcartoons, sports, nasa, plus film_noir / documentaries / national-archives once their real ids are confirmed). Per item choose the best file: **original h.264 MP4 > highest resolution > highest bitrate**; avoid "512Kb MPEG4" derivatives unless they are the only option. Apply the rules: skip `Low` unless `includeLowQuality`; skip < 20 min for film/documentary rows; skip missing/unclear licence (needs `licenseurl`, or a collection Maurice has put in `trustedCollections`); keep only the best copy of duplicates. Page through collections in batches with a progress line and a cursor file, so a crash resumes.
-- [ ] `scripts/ingest-direct.ts` — Wikimedia Commons long-form video (≥ 20 min, per-file licence recorded, attribution URL kept), NASA video (images-api, public domain), Blender open movies (CC-BY). Stored as `direct` sources.
-- [ ] `scripts/group-series.ts` — group classic TV episodes into series with seasons/episodes (title/identifier patterns, `S01E02`, dates), producing `Title.episodes`. Unclear groupings stay as single titles and are logged.
-- [ ] `scripts/match.ts` — match YouTube/Archive/direct items to TMDB titles **locally** by normalised title + year (+ runtime within ±10%). Accept at confidence ≥ 0.9; write 0.6–0.9 to `data/match-review.json`. YouTube-only titles (modern documentaries, sports) remain their own titles with `topics` from the channel group.
-- [ ] Merge: build each `Title`, compute `decade`, `lengthBucket`, `qualityLabel`, order `sources` (approved YouTube first, Archive/direct fallback, else `external`), set `primarySource`.
-- [ ] `scripts/ingest.ts` runs everything in order, with per-stage progress and a final summary (counts per source, per row, per group, skipped and why, quota used).
-- [ ] Live channels: `scripts/check-live.ts` (see Phase 6b).
-
-Acceptance:
-
-- `npm run ingest` completes without crashing, is safe to re-run (idempotent), and can be interrupted and resumed.
-- At least 200 playable documentaries and at least 30 titles in every row of every profile.
-- No `youtube` source from an unapproved channel; no `archive`/`direct` source without licence info (or trusted collection); no non-embeddable YouTube video.
-- Browse/search data layer returns the full catalog (not just the ~40 shown per row).
-- Quota used per run is logged and stays under the daily budget.
+Approved model in `src/lib/types.ts`:
+- [x] `Title` with multi-source `sources[]` (youtube / archive / direct / external), `primarySource`, computed `decade`, `lengthBucket`, `qualityLabel`; releaseDate, originalLanguage, popularity, voteCount, keywords, `tmdbRecommendationIds`, `trendingRank`, `isSensitive`; Archive licence field.
+- [x] `RowRule` (all filters, `any` unions, `similarToSeeds`, sort); `Profile`; `WatchProvider`; `WatchState`; match-review type.
+- [x] `LiveChannel` type (extend in Phase 6b: `region`, `liveVideoId`, `lastCheckedAt`, `isOnline`, `blockedInKE`).
+- [x] Folder structure in `PROGRESS.md`; `docs/architecture.md` diagrams.
 
 ---
 
-## Phase 3 — App shell and profile picker
+## Phase 2 — Content ingestion ✅
 
-**Goal:** the Netflix feel, with no content yet.
+Result: 55,169 titles (40,079 playable in-site; 15,090 catalog-only), 0 validation failures.
 
-_UI/UX: follow [`docs/ui-spec.md`](docs/ui-spec.md) (tokens, typography, nav, profile picker). **First deliverable:** a dev-only `/design` route showing all tokens, buttons, badges, a poster card in default/hover/focus states and a sample row, for Maurice's approval before other pages are built. Nav links: Home, Series, Movies, Documentaries, Live TV, Sports, My List, search, avatar menu; mobile uses a bottom tab bar (Home, Search, Live TV, My List, Profile) instead of a hamburger menu._
-
-Tasks:
-
-- [x] Global layout: dark theme, top nav (logo, Home, Series, Movies, Documentaries, My List, Search, profile avatar).
-- [x] `/` shows a "Who's watching?" profile picker with three profiles (Maurice, RGee, Explore); the choice is saved in localStorage, and the avatar menu allows switching.
-- [x] Responsive nav (bottom tab bar on mobile, per the UI spec).
-- [x] Footer with TMDB and JustWatch attribution and a short "About the content" note explaining what plays in-site vs. what links out.
-- [x] Loading skeletons and a friendly 404 page.
-
-Acceptance:
-
-- Profile choice persists across reloads; switching works.
-- Layout works at 375px, 768px and 1440px.
+- [x] SQLite storage behind `src/lib/catalog.ts`; slim export `data/catalog.db` (~56 MB) kept **local and out of git** until Phase 10.
+- [x] TMDB, YouTube (approved channels, quota-safe, incremental), Archive (whole collections, best-file selection, licence rules incl. the 1978+ public-domain rejection), Wikimedia/NASA/Blender, local matching, merge, idempotent and resumable.
+- Deferred to Phase 9: classic TV episode grouping (12 of 471 grouped); review of 2,218 uncertain matches in `data/match-review.json`; better artwork for unmatched Archive uploads.
 
 ---
 
-## Phase 4 — Home page rows
+## Phase 3 — App shell and profile picker ✅
 
-**Goal:** personalised, rule-based home pages for three profiles, plus Netflix-style browsing.
+- [x] `/design` route approved; global layout with the Positivus palette.
+- [x] Nav: Home, **Free**, Series, Movies, Documentaries, Live TV, Sports, My List, search, avatar menu (switch profile, "Free only" toggle, "Always show sensitive content"). Mobile bottom tab bar (Home, Free, Search, Live TV, My List).
+- [x] "Who's watching?" picker (Maurice, RGee, Explore), persisted in localStorage.
+- [x] Footer with TMDB/JustWatch attribution and an "About the content" note; skeletons; 404 page.
 
-_UI/UX: follow [`docs/ui-spec.md`](docs/ui-spec.md) §3 Hero and Rows (page-scrolling rows with chevrons and page dashes, delayed hover preview that expands inward at the edges, Top 10 row, badges, lazy rows, skeletons)._
+---
 
-Tasks:
+## Phase 4 — Home page rows ✅ (finish open items before Phase 5)
 
-- [x] `src/lib/catalog.ts` + `scripts/export-catalog.ts`: `RowRule`s (all filters, `any` unions, `similarToSeeds`, sort) are resolved once at export into ordered title ids (SQLite catalog, not JSON); pages read them directly.
-- [x] Hero banner: a featured title for the active profile (backdrop, title, overview, Play or Where-to-watch button, More info), plus the muted trailer from the UI spec.
-- [x] Horizontal scrolling rows with poster cards (hover/focus enlarge; keyboard and touch-swipe friendly).
-- [x] Row order per profile: the profile's own rows first, then shared rows; de-duplicate rows by id (e.g. "documentaries"); hide empty rows. A "Top 10 This Week" row is inserted third.
-- [x] Badge on each card: **Free** (plays here) or the provider name, plus an **HD/SD** quality badge for playable titles.
-- [x] Series, Movies and Documentaries pages reusing the row components, each filterable by genre, decade, length, quality (HD only) and "Free to watch".
-- [x] Genres: per the UI spec, a **genre dropdown** in the Series / Movies / Documentaries page header (Netflix-style) instead of a nav menu; each genre opens a paginated grid over the full catalog.
-- [ ] Home rows for **Live TV** (links to `/live`, Phase 6b) and **Sports** (replays, highlights, sports documentaries). _Not shown yet: no live channels are approved (Phase 6b) and sports is deferred (0 titles), so both rows are hidden as empty._ Rows show ~40 titles; each has a "See all" page (up to 1,000 titles per row), and genre/filter grids cover the full catalog.
+Done:
+- [x] Rule-based rows resolved at export; hero with full-bleed backdrop, muted trailer, no layout shift, mute bottom-right.
+- [x] Netflix-style rows: chevrons, page dashes, hover preview (Play / Where to watch, + My List, thumbs, expand), Top 10 row; ~7–8 posters per row at 1440px, 6 at 1024px, 3 at 375px.
+- [x] Badges: Free, provider logo(s), "Not streaming in Kenya", HD/SD.
+- [x] Landscape 16:9 cards for YouTube/Wikimedia documentaries without TMDB art (never cropped to portrait); poster fallback/placeholder fixed.
+- [x] Series, Movies and Documentaries pages with genre dropdown and filter chips (genre, decade, length, HD only, Free to watch), deep pagination.
+- [x] **Free tab** (`/free`): all playable titles; rows by genre, then a full grid with filter chips and infinite scroll. Global per-profile "Free only" toggle.
+- [x] **Fresh on every refresh:** ~200-title pools per row, weighted random sample of ~40, slight row-order shuffle (first 2 rows fixed), random hero from a hero pool, no repeats on a page, last ~3 heroes remembered per profile. Continue Watching, My List and Top 10 stay stable.
+- [x] **Recommender profiles** for Maurice and RGee (rules above); Explore and Free unchanged.
+- [x] **Feedback:** thumbs-up / thumbs-down / "Not for me" per profile; these adjust taste weights, and hidden titles never reappear.
+- [x] **Infinite rows:** new taste-relevant rows load in batches of ~5 as you scroll (IntersectionObserver, skeletons), with no repeats, an "end" message linking to Explore and Free, a footer only at the true end, and off-screen row virtualisation.
+- [x] Sensitive-content blur (standing rule).
+
+Open (do before Phase 5):
+- [x] Finish the interrupted Lighthouse fixes (content-visibility for off-screen rows, heading order h1 → h2 → h3) and commit.
+- [x] Apply the **RGee profile update** (Profile 2 table and settings above, incl. the Grey's Anatomy exception). Re-run only the row-building/export step.
+- [ ] Home rows for Live TV and Sports appear once Phases 6b/6c have approved content (hidden while empty).
 
 Acceptance:
-
-- Maurice's home leads with Psychological Thrillers, Epic Fantasy, Mind-Bending Mysteries, Documentaries.
-- RGee's home leads with Soapy Dramas and Teen Movies & Series.
-- Explore's home shows a row for every movie genre and every TV genre plus the mixed rows (Critically Acclaimed, Hidden Gems, Short & Sweet, Binge-Worthy, Classics, New This Year, K-Dramas, Anime).
-- No layout shift as images load; Lighthouse performance ≥ 85 on mobile.
+- Maurice's and RGee's homes contain only taste-matched, high-quality titles across services; RGee's home shows campus, romance, African and reality rows near the top, with no anime, kids animation or case-of-the-week procedurals.
+- Explore shows every genre row plus the mixed rows; Free shows only playable titles.
+- Refreshing 3 times changes the hero and row contents (except stable rows).
+- Continuous scrolling loads at least 30 batches without slowdown, errors or duplicates.
+- Zero console errors / Next.js issues; Lighthouse performance ≥ 85 on mobile (or the gap logged with its cause).
 
 ---
 
 ## Phase 5 — Title detail page
 
-**Goal:** a "More info" page for every title.
+**Goal:** a "More info" view for every title. Card clicks currently 404 because this phase isn't built yet.
 
-_UI/UX: follow [`docs/ui-spec.md`](docs/ui-spec.md) §3 Title detail: the detail view is a centred modal over the page with its own URL `/title/[slug]` (a full page on direct load/refresh)._
+_UI/UX: `docs/ui-spec.md` Title detail — a centred modal over the page with its own URL `/title/[slug]` (a full page on direct load or refresh)._
 
 Tasks:
-
-- [ ] `/title/[slug]`: backdrop, poster, year, runtime or seasons, genres, rating, overview, cast (TMDB), trailer (official YouTube trailer if TMDB has one).
-- [ ] If playable: a big **Play** button.
-- [ ] If catalog-only: a **Where to watch in Kenya** panel with provider logos and links, grouped by subscription / rent / buy / free.
-- [ ] "More like this" row.
-- [ ] Sports: for major leagues show "Where to watch in Kenya" and state clearly that most live matches are **not** free. TMDB has no league/provider data for sports, so this uses a small hand-curated `data/sports-where-to-watch.json` that Maurice must verify (open issue until then).
-- [ ] Add to / remove from My List.
-- [ ] Static generation for catalog pages with sensible revalidation.
+- [x] `/title/[slug]`: backdrop or trailer header, poster, year, runtime or seasons, genres, rating, overview, cast (TMDB), official trailer.
+- [x] Playable titles: a big lime **Play** button.
+- [x] Catalog-only titles: a **Where to watch in Kenya** panel with provider logos and links, grouped by subscription / rent / buy / free; "Not streaming in Kenya" when none.
+- [x] Series: "Episodes" section with a season dropdown (where episodes exist).
+- [ ] "More like this" (uses `suggest.ts` logic and taste rules for the active profile).
+- [x] + My List, thumbs-up / thumbs-down, "Not for me".
+- [x] Sensitive titles: blurred header until revealed; Play asks for confirmation.
+- [x] Static generation / caching for title pages with sensible revalidation; indexed lookups only.
+- [x] **Fix (reported 5 Dec): trailers keep playing after being stopped or after moving to another title, and the hero trailer keeps running behind the modal.** Implement the "One video at a time" media rule (Standing rules) across hero, hover previews, modal trailers and the player.
+- [x] **Fix:** in the modal's trailer view, the "Close trailer" button and the modal ✕ overlap YouTube's own controls (title bar and settings gear). Place them in a bar ABOVE the video (or outside the iframe area) so nothing covers the player's controls; use a single clear close action for the trailer and a separate ✕ for the modal.
 
 Acceptance:
-
-- Every title in `titles.json` has a working detail page.
+- **Media test (Playwright):** start the hero trailer → open a title modal → play its trailer → close the trailer → open another title → play its trailer → close the modal → navigate to another page. At every step exactly ONE or ZERO videos are playing; no audio continues from a hidden or closed video (check that the iframe/video element is removed or paused).
+- Every title in the catalog opens a working detail view (sample at least 1,000 titles across sources).
 - Catalog-only titles never show a Play button for the full content.
+- Modal opens over the current page, Esc closes it, and the URL works on refresh.
 
 ---
 
@@ -191,143 +177,154 @@ Acceptance:
 
 **Goal:** smooth playback from multiple sources, with automatic fallback.
 
-_UI/UX: follow [`docs/ui-spec.md`](docs/ui-spec.md) §3 Player (auto-hiding controls, lime scrubber, next-episode countdown)._
+_UI/UX: `docs/ui-spec.md` Player (auto-hiding controls, lime scrubber, next-episode countdown)._
 
 Tasks:
-
 - [ ] `/watch/[slug]`: full-screen-friendly player page.
-- [ ] Play `primarySource` first. Archive and `direct` (Wikimedia/NASA/Blender) sources: HTML5 `<video>` with the MP4/WebM (hls.js only if an HLS stream is available). Series with `episodes[]` play per episode with a next-episode control. YouTube: official iframe embed via the IFrame Player API so progress can be tracked.
-- [ ] **Automatic fallback:** if the current source errors (video removed, embedding disabled, file missing, timeout), switch to the next entry in `sources` and show a small "Playing backup source" note. If all sources fail, show the error state.
-- [ ] Save progress every ~10 s and on pause or exit; resume prompt ("Resume from 12:34?"). Progress is per title, regardless of which source played.
-- [ ] Graceful error state ("This video is unavailable — back to title").
-- [ ] HD/SD badge on the player page and detail page.
-- [ ] Keyboard shortcuts: space (play/pause), ← / → (seek), F (fullscreen) where the source allows it.
+- [ ] Play `primarySource` first. Archive and direct sources: HTML5 `<video>` (hls.js only for official HLS). YouTube: official IFrame Player API so progress can be tracked. Series with `episodes[]` play per episode with a next-episode control.
+- [ ] **Automatic fallback** to the next source on error, with a "Playing backup source" note; error state when all sources fail.
+- [ ] Progress saved every ~10 s and on pause/exit; "Resume from 12:34?" prompt; progress is per title.
+- [ ] HD/SD badge; keyboard shortcuts (space, ← / →, F) where the source allows.
+- [ ] Sensitive titles: confirmation before playback.
 
 Acceptance:
-
+- The player is registered with the global media controller: opening `/watch` stops all trailers, and leaving it stops playback fully.
 - Both source types play on desktop Chrome and mobile Safari/Chrome.
-- Breaking the primary source on purpose (bad video id) falls back to the second source and shows the note.
-- Progress resumes correctly after a reload.
+- A deliberately broken primary source falls back to the second and shows the note.
+- Progress resumes after a reload.
 
 ---
 
-## Phase 6b — Live TV
+## Phase 6b — Live TV by region
 
-**Goal:** a Live TV section with free-to-air channels from legal sources only.
+**Goal:** free-to-air live channels from official sources, organised by region.
 
-_UI/UX: follow [`docs/ui-spec.md`](docs/ui-spec.md) (16:9 thumbnails, LIVE badge)._
+Part A (research) is done: `data/live-channels.json` drafted and decisions applied. Part B is built here.
+
+Regions (Kenya row first for all profiles):
+
+| Region | Channels (only those verified as official, live and not blocked in Kenya) |
+|---|---|
+| Kenya | Citizen TV, NTV Kenya, KTN News, K24, KBC Channel 1, TV47 |
+| Africa | Africanews, SABC News, eNCA, Channels TV, Arise News, TVC News |
+| Europe | DW News, France 24 (English), Euronews, Sky News, TRT World, GB News |
+| China | CGTN (official English live feeds) |
+| USA | ABC News Live, NBC News NOW, CBS News 24/7, Bloomberg Television, LiveNOW from FOX, NASA |
+| New York | PIX11, ABC7 New York, NBC New York, CBS News New York (only with official free live streams) |
+| World | Al Jazeera English, WION, NDTV 24x7, NHK World-Japan, Arirang, Reuters |
 
 Tasks:
-
-- [ ] `data/live-channels.json` with `LiveChannel` entries, only `approved: true` shown. Sources: broadcasters' own official YouTube live streams (embed via `live_stream?channel=<channelId>`), and broadcasters' own officially published public HLS streams (URL plus the broadcaster page that publishes it). **Never** third-party IPTV aggregator lists or any stream not published by the broadcaster.
-- [ ] Categories: News, Documentary/Science, Sports, Kenya & Africa, Entertainment.
-- [ ] `scripts/check-live.ts` health check: marks `isOnline` and `lastCheckedAt`; offline channels are hidden. Budget: a YouTube live lookup (`search.list eventType=live`) costs 100 units, so the check runs at most once or twice a day within the quota budget; HLS channels are checked by fetching the manifest.
-- [ ] `/live` page (grid by category) and a "Live TV" home row; channel logos from the channel's own thumbnail.
-- [ ] Player live mode: no progress saving, no seek bar for live HLS (hls.js, only where the stream is officially published); YouTube live uses the embed.
-- [ ] Sports note on `/live` and sports pages: most live matches are **not** free; link to the "Where to watch in Kenya" panel.
+- [ ] Only `approved: true` channels from `data/live-channels.json`. Sources: the broadcaster's own YouTube live stream, or its own officially published public HLS stream.
+- [ ] **Quota-safe status checks:** store each channel's `liveVideoId`; check daily with `videos.list` (1 unit: `liveBroadcastContent`, `regionRestriction`). Re-discover a live ID with `search.list` only when the stored one has ended, at most weekly. HLS channels are checked by fetching the manifest.
+- [ ] Hide channels that are offline or blocked in Kenya.
+- [ ] `/live` page: regional rows of 16:9 cards (logo, name, country flag, red "LIVE" dot) and a "Now watching" player. Live TV row on Explore's home.
+- [ ] Live mode in the player: no progress saving, no seek bar for live HLS.
 
 Acceptance:
-
-- Every visible channel passes the health check; an offline channel disappears from the grid.
-- Live playback saves no progress and shows no seek bar for HLS.
+- Every visible channel plays in Maurice's browser in Kenya, or is hidden.
 - Each channel is traceable to the broadcaster's own page or channel.
+- Zero console errors; Playwright screenshots at 1440 and 375 px.
+
+---
+
+## Phase 6c — Sports (football, basketball, combat, rugby only)
+
+**Goal:** official sports highlights, replays and documentaries for exactly four sports. Part A (channel research) is done; approved channels are in `data/youtube-sources.json`.
+
+| Sport | Official sources (approved list) |
+|---|---|
+| Football | Premier League, LaLiga, Bundesliga, Serie A, Ligue 1, FIFA, CAF, UEFA (where it publishes highlights), Harambee Stars / FKF if official |
+| Basketball | NBA, EuroLeague, FIBA, Basketball Africa League (BAL) |
+| Combat | UFC, PFL, ONE Championship, Matchroom Boxing, Top Rank, DAZN Boxing |
+| Rugby | World Rugby (incl. HSBC SVNS / Kenya Shujaa), Six Nations, Premiership Rugby, URC, Super Rugby, official national-team channels |
+
+Tasks:
+- [ ] Ingest approved sports channels only; all other sports are excluded.
+- [ ] Data: `sport` (`football` | `basketball` | `combat` | `rugby`), `league`, `videoKind` (`highlights` | `full-match` | `documentary` | `live`), `publishedAt`.
+- [ ] Sports are exempt from the 20-minute minimum; keep ≥ ~2 minutes (skip shorts/teasers).
+- [ ] **Geo-blocking:** exclude videos whose `regionRestriction` blocks Kenya.
+- [ ] Daily incremental refresh (`playlistItems`), newest first.
+- [ ] `/sports` page with a sport switcher (Football · Basketball · Combat · Rugby). Rows per sport: Latest Highlights, Full Matches & Replays, By League/Promotion, Documentaries. Landscape cards with league logo, date and duration.
+- [ ] "Watch live in Kenya" panel per league from `data/sports-where-to-watch.json` (hand-curated; Maurice verifies it before it's shown). State clearly that most live matches are not free.
+- [ ] Sports stay out of Maurice's and RGee's recommender homes unless they opt in later; they appear on `/sports` and in Explore.
+
+Acceptance:
+- Sports rows contain only the four sports; no geo-blocked videos.
+- A daily refresh adds new highlights within quota.
+- Zero console errors; Playwright screenshots at 1440 and 375 px.
 
 ---
 
 ## Phase 7 — Search and browse
 
-**Goal:** find anything fast across the FULL catalog (tens of thousands of titles).
-
-_UI/UX: follow [`docs/ui-spec.md`](docs/ui-spec.md) §3 Browse and search (genre dropdown, filter chips, as-you-type grid, popular-titles empty state)._
+**Goal:** find anything fast across the full catalog.
 
 Tasks:
-
-- [ ] `/search` with instant results. At this scale an in-browser index is too large: use server-side search over the catalog DB (SQLite FTS5) behind an API route, with client-side debouncing; keep results under 100 ms.
-- [ ] Filters: kind (movie / series / documentary), genre, topic (e.g. Sports), decade, length bucket, language, **quality (HD only)**, **Free to watch only**, provider.
-- [ ] Browse and genre pages cover the whole catalog with pagination or virtualised lists (no unbounded lists).
-- [ ] Netflix-style Genres menu, Movies page, Series page, Sports page and Documentaries page using the same filters.
-- [ ] Empty states and "did you mean" for no results.
+- [ ] `/search` with server-side SQLite FTS5 search behind an API route, debounced, results under 100 ms.
+- [ ] Filters: kind, genre, topic (incl. sport), decade, length bucket, language, HD only, Free to watch only, provider; respects the "Free only" toggle.
+- [ ] Results update as you type; empty state suggests popular titles; "did you mean" for no results.
+- [ ] Sensitive titles appear blurred in results.
 
 Acceptance:
-
 - Search returns results in < 100 ms against the full catalog.
 - Filters combine correctly, including HD only + Free to watch.
-- Deep pages of any genre are reachable (not limited to ~40).
 
 ---
 
 ## Phase 8 — My List, Continue Watching and suggestions
 
-**Goal:** a personal watch history per profile, and suggestions built from it.
-
-_UI/UX: follow [`docs/ui-spec.md`](docs/ui-spec.md) (Continue Watching lime progress bar; match % in card previews comes from `suggest.ts`)._
+**Goal:** personal history per profile, feeding the recommenders.
 
 Tasks:
-
-- [ ] Watchlist and watch progress stored in localStorage, namespaced per profile.
-- [ ] "Continue watching" row (sorted by most recent, hides items > 95% watched).
-- [ ] "My List" page.
-- [ ] Manual "I've watched this" toggle for catalog-only titles (watched on Netflix, etc.).
-- [ ] Export/import list as JSON (simple backup).
-- [ ] `src/lib/suggest.ts` (client-side, per profile):
-  - "Because you watched X" rows from `tmdbRecommendationIds` of titles in that profile's history.
-  - "Top picks for you": score unwatched titles by genre/keyword overlap with the profile's watched + watchlisted titles, weighted by rating and popularity.
-  - "More like this" on every title detail page (also used by Phase 5).
-  - Fall back to Trending when the profile has no history yet.
+- [ ] Watchlist and watch progress in localStorage, namespaced per profile.
+- [ ] Continue Watching row (most recent first; hides items > 95% watched) and My List page.
+- [ ] Manual "I've watched this" toggle for catalog-only titles.
+- [ ] Export/import lists as JSON.
+- [ ] `src/lib/suggest.ts` (per profile): "Because you watched X" from `tmdbRecommendationIds`; Top Picks scored by genre/keyword overlap with watched, watchlisted and thumbs-up titles (weighted by rating and popularity, penalised by thumbs-down / "Not for me"); "More like this"; falls back to the profile's taste rows when there's no history. Must respect each profile's language/kind settings.
 
 Acceptance:
-
 - The three profiles' lists, progress and suggestions are completely separate.
 - Data survives reloads and browser restarts.
-- A profile with no history shows Trending instead of empty suggestion rows.
+- Rating titles visibly changes that profile's Top Picks.
 
 ---
 
 ## Phase 9 — Polish, QA and legal page
 
-**Goal:** production quality.
-
-_UI/UX: follow [`docs/ui-spec.md`](docs/ui-spec.md) §3 Accessibility and Motion (keyboard row navigation, Esc closes modals, lime focus ring, reduced motion, WCAG AA for every token pair)._
-
 Tasks:
-
-- [ ] Accessibility pass: focus states, alt text, aria labels on controls, colour contrast.
+- [ ] Accessibility pass (focus states, alt text, aria labels, WCAG AA contrast, keyboard row navigation, reduced motion).
 - [ ] SEO basics: metadata per page, Open Graph images, `robots.txt`, sitemap.
 - [ ] `/about` page: what the site is, content sources and licensing, attributions, contact.
 - [ ] Performance: image sizes, lazy rows, bundle check.
 - [ ] Error boundaries on every route.
-- [ ] Full manual QA checklist in `docs/qa-checklist.md`; run it and report results.
+- [ ] Deferred items: classic TV episode grouping; review uncertain matches; better artwork for unmatched Archive uploads.
+- [ ] Full QA checklist in `docs/qa-checklist.md`; run it and report.
 
 Acceptance:
-
 - Lighthouse ≥ 90 for accessibility and best practices; ≥ 85 for performance on mobile.
-- Every QA checklist item passes, or is logged as an open issue.
+- Every QA item passes or is logged as an open issue.
 
 ---
 
 ## Phase 10 — Deploy to watch.mauriceokeyo.com
 
-**Goal:** live on the internet.
-
 Tasks:
-
-- [ ] Push to a GitHub repo (ask Maurice for the name and whether it should be private).
-- [ ] Walk Maurice through importing the repo into Vercel and adding the environment variables.
-- [ ] Set up scheduled re-ingestion (Vercel Cron or a GitHub Action, weekly) so the catalog stays fresh.
-- [ ] Give Maurice the exact DNS record to add at his domain registrar for the subdomain (CNAME → Vercel), then verify HTTPS works.
-- [ ] Post-deploy smoke test on the live URL (home, a detail page, both player types, search).
+- [ ] Push to a GitHub repo (ask Maurice for the name and visibility). `data/catalog.db` stays out of git.
+- [ ] Catalog hosting: Turso free tier (SQLite-compatible). Confirm current free-tier limits and Maurice's approval first; verify all queries are indexed.
+- [ ] Walk Maurice through importing the repo into Vercel and adding environment variables.
+- [ ] Scheduled refreshes: catalog weekly; sports and live-channel checks daily (GitHub Action or Vercel Cron), within API quotas.
+- [ ] Give Maurice the exact DNS record for the subdomain (CNAME → Vercel); verify HTTPS.
+- [ ] Post-deploy smoke test on the live URL (home for each profile, Free, a detail page, both player types, Live TV, Sports, search).
 
 Acceptance:
-
 - The site loads over HTTPS at the chosen subdomain.
-- Weekly catalog refresh is scheduled and has run once successfully.
+- Scheduled refreshes have run once successfully.
 
 ---
 
 ## Phase 11 (optional, later) — Accounts and sync
 
 Only if Maurice asks:
-
-- Supabase (free tier): auth (magic link), and move watchlist and progress from localStorage to the database so they sync across devices.
+- Supabase (free tier): magic-link auth; move watchlist, progress and feedback from localStorage to the database so they sync across devices.
 - Optional "Request a title" form.
 - Optional PWA install so it feels like an app on phones and TVs.

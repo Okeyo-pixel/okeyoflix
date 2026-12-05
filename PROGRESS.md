@@ -2,9 +2,25 @@
 
 ## Current phase
 
-Phase 5 — Title detail page: built (2026-12-05). Waiting for Maurice before Phase 6. NEXT_STEPS §9 Part B waits for Phase 6.
+Phase 5 — Title detail page: built, plus the media-rule fix (2026-12-05). Open: "More like this" doesn't use the active profile's taste yet; the 1,000-title sample. BUILD_PLAN.md (replaced by Maurice, 5 Dec) is the source of truth for scope.
 
 ## Completed
+
+### Media rule "one video at a time" + Phase 5 trailer fixes (2026-12-05)
+
+- **Cause:** `cacheComponents` makes Next keep a route you left (and a closed modal) mounted but hidden in React `<Activity>`. Their YouTube iframes kept playing, and the hero kept running behind the modal.
+- **Fix:** `src/lib/media.ts` is the single media controller. On-demand videos `claimMedia()` (stopping all others) and register a stop/pause; the hero is "ambient" and plays only when nothing is claimed, no modal is open, the tab is visible and it's in view, coming back muted after any interruption. Every video stops on effect cleanup, which also runs when a route is hidden: the iframe is blanked (`about:blank`) and removed. `visibilitychange` pauses everything. The modal reports open/close to the controller (the old window event is gone).
+- **Trailer layout:** while a title trailer plays, "Close trailer" sits in a bar above the video, separate from the modal ✕; nothing covers YouTube's controls (checked at 1440 and 375).
+- **Esc fix:** Esc now closes the modal from anywhere in the document (focus fell to `<body>` when the trailer replaced the button, so Esc did nothing). Esc can't reach the page while focus is inside the YouTube player itself; the ✕ still works.
+- **Media test (Playwright, localhost:3000, 1440px):** hero → modal → its trailer → close trailer → another title → its trailer → Esc → /movies → back. Playing videos at each step: 1, 0, 1, 0, 0, 1, 1 (hero resumed muted), 0, 1 (hero muted). Closed trailers and the hidden home hero were absent from the DOM. Console: 0 errors after allowing `compute-pressure` on the YouTube iframes (YouTube's own script asked for it).
+- Hover previews have no trailers yet and the player/live TV don't exist; they must use the controller when built (Phase 6/6b).
+
+### RGee profile update (BUILD_PLAN Profile 2) and Lighthouse fixes (2026-12-05)
+
+- **New rows:** Campus Life & Young Adults (50), African Stories, Romance & Rom-Coms (168, Korean romance mixed in), Reality TV (8: Kardashians, Too Hot to Handle, Love Is Blind, Drag Race…), K-Dramas (31; romance/campus only). Order: Top Picks, Soapy Dramas, Teen, Campus, African, Romance, Reality, K-Dramas, then "Because you liked…".
+- **Settings:** languages English + Swahili (other languages still pass when they stream in Kenya, e.g. the seed *Elite*); Korean only in K-Dramas and Romance (new row option `allowKinds`); boosts +0.5 for African titles and +0.3 for titles on Kenyan services (new optional `Taste.boosts` / `kenyaBoost`); African and reality titles need only 6.3 with 50 votes (`Taste.lowerBar`, never applied to Critically Acclaimed). New endless themes lead her feed: Campus Love Stories, Nollywood Romance, Binge-Worthy African Series, Feel-Good Rom-Coms, Drama-Filled Reality.
+- **Seeds:** the export now resolves seeds added after the last ingest locally (title + its TMDB recommendations; no API calls).
+- **Lighthouse fixes:** rows use `content-visibility: auto` (hover previews are portaled, so nothing gets clipped); title page headings follow h1 → h2 → h3 (modal h2 → h3 → h4). Home headings were already in order. Lighthouse itself was not re-run this round.
 
 ### RGee: procedural ban narrowed to case-of-the-week shows (2026-12-05)
 
@@ -233,6 +249,11 @@ plus the create-next-app scaffold.
 - Blender open movies are all under 20 min, so they yield 0 under the feature-length rule.
 
 ## Open issues
+
+- **African Stories is hidden (fewer than 6 titles).** The catalog has no origin-country data, and Blood & Water, Shanty Town, The Wedding Party, Young Famous & African, Real Housewives of Nairobi and Grown-ish were never ingested. The keyword proxy mostly found Hollywood films set in Africa, which are now excluded. Needs Maurice's approval: a TMDB ingest run (free) discovering KE/NG/ZA titles + adding `originCountries` to `Title` (data-model change).
+- **Reality TV row is short (8).** Same fix (more reality titles from that ingest).
+- **"More like this" isn't profile-aware yet** (BUILD_PLAN Phase 5): it uses TMDB recommendations + genre/decade, not the active profile's taste rules.
+- **Phase 5 sample:** 40 random titles checked (all OK); the plan asks for 1,000.
 
 - **Sports where-to-watch is unverified:** Maurice to check `data/sports-where-to-watch.json` and set `verified: true` per league; until then the sports panel stays hidden.
 - **Unknown title URLs return HTTP 200** (the not-found page streams after the status is sent, a Next.js partial-prerendering limitation). The page shown is correct; only the status code is wrong. Revisit at Phase 9/10.

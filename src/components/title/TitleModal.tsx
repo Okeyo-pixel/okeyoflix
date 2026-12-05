@@ -3,9 +3,7 @@
 import { useRouter } from "next/navigation";
 import { createContext, type ReactNode, useContext, useEffect, useId, useRef } from "react";
 import { CloseIcon } from "@/components/icons";
-
-/** Tells the page underneath (the hero trailer) that a modal opened or closed. */
-export const MODAL_EVENT = "okeyoflix:modal";
+import { modalChanged } from "@/lib/media";
 
 /** The dialog's label id (unique per open modal: closed ones stay in the DOM, hidden). */
 const LabelContext = createContext<string | undefined>(undefined);
@@ -31,20 +29,27 @@ export function TitleModal({ children }: { children: ReactNode }) {
     const html = document.documentElement;
     const overflow = html.style.overflow;
     html.style.overflow = "hidden";
-    window.dispatchEvent(new CustomEvent(MODAL_EVENT, { detail: { open: true } }));
+    // Media rule: an open modal pauses the hero trailer (src/lib/media.ts). The cleanup also
+    // runs when Next hides a closed modal in <Activity>.
+    modalChanged(1);
+    // Esc on the document, not just the panel: focus falls to <body> when the trailer
+    // replaces the button that had it. (Only the visible modal's effect is active: Next
+    // hides closed ones in <Activity>, which runs this cleanup.)
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      e.preventDefault();
+      router.back();
+    };
+    document.addEventListener("keydown", onEsc);
     return () => {
+      document.removeEventListener("keydown", onEsc);
       html.style.overflow = overflow;
-      window.dispatchEvent(new CustomEvent(MODAL_EVENT, { detail: { open: false } }));
+      modalChanged(-1);
       previous?.focus?.({ preventScroll: true });
     };
-  }, []);
+  }, [router]);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Escape") {
-      e.stopPropagation();
-      router.back();
-      return;
-    }
     if (e.key !== "Tab" || !panel.current) return;
     // Focus trap: wrap Tab / Shift+Tab inside the panel.
     const items = [...panel.current.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
