@@ -66,6 +66,12 @@ export function CardArt({
             unoptimized={attempt === 1}
             onError={onError}
             className={`object-cover ${blur}`}
+            // Letterboxed art (scripts/scan-thumbs.ts): zoom the black bars out of the frame.
+            style={
+              wide && card.artCrop && !concealed
+                ? { transform: `scale(${(1 / (1 - 2 * card.artCrop)).toFixed(3)})` }
+                : undefined
+            }
           />
         ) : (
           <>

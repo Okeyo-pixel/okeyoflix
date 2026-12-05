@@ -2,8 +2,7 @@
 
 ## Waiting on Maurice
 
-1. **Sports "Watch live in Kenya" list:** verify the league → Kenyan broadcaster list in the Phase 6 report (from `data/sports-where-to-watch.json`). The panel stays hidden until confirmed.
-2. **Artwork pass: letterbox / black-frame detection.** Spotting black bars inside YouTube `maxresdefault` thumbnails (letterboxed films) and "mostly black" frames needs the pixels decoded. OK to add `sharp` (free, open source; already in `node_modules` as Next.js's image library) as a dev dependency for a one-off weekly scan? It would download the small 320×180 `mqdefault` of ~34,000 videos (~500 MB, in the background, resumable) and store a crop/black flag per video for the export. Everything else in the artwork pass ships without it.
+(none)
 
 ## Current phase
 
@@ -274,6 +273,9 @@ plus the create-next-app scaffold.
 ## Decisions
 
 ### Answers from Maurice (2026-12-05)
+
+- **Sports broadcaster list:** confirmed. All 19 leagues marked `verified` (by Maurice, 5 Dec); the "Watch live in Kenya" panel now shows on /sports and sports titles.
+- **sharp:** add it (dev dependency) for the thumbnail scan. Done: `scripts/scan-thumbs.ts` (letterbox bars ≥ 9% each side, blank frames ≥ 97% black), results in `data/thumb-scan.json`, used by the export.
 
 - **Turso client:** add `@libsql/client` and continue. Done (adapter above).
 

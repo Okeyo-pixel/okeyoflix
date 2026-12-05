@@ -235,7 +235,21 @@ console.log(`file-name titles: ${renamed} renamed, ${noRows.size} kept out of ro
 // designed tiles, and league channel logos for the sports corner badge.
 const LOGO_DIR = "public/channel-logos";
 const logoFiles = new Set(fs.existsSync(LOGO_DIR) ? fs.readdirSync(LOGO_DIR) : []);
-const artCtx: ArtContext = { channelLogos: new Map(), leagueLogos: new Map() };
+const artCtx: ArtContext = {
+  channelLogos: new Map(),
+  leagueLogos: new Map(),
+  // Letterbox / blank-frame flags (scripts/scan-thumbs.ts); missing file = no flags.
+  thumbScan: new Map(
+    Object.entries(
+      fs.existsSync("data/thumb-scan.json")
+        ? (JSON.parse(fs.readFileSync("data/thumb-scan.json", "utf8")) as Record<
+            string,
+            { top: number; bottom: number; dark: boolean }
+          >)
+        : {},
+    ),
+  ),
+};
 for (const f of logoFiles) artCtx.channelLogos.set(f.replace(/\.jpg$/, ""), `/channel-logos/${f}`);
 for (const ch of (
   JSON.parse(fs.readFileSync("data/youtube-sources.json", "utf8")) as {

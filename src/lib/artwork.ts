@@ -19,6 +19,8 @@ export interface ArtChoice {
   badgeUrl: string | null;
   /** Designed tile without a logo: where the video comes from. */
   sourceLabel: string | null;
+  /** Letterboxed art: fraction of the height to zoom away at the top and bottom (each). */
+  artCrop?: number;
 }
 
 /** What the export knows about local logo files. */
@@ -27,6 +29,8 @@ export interface ArtContext {
   channelLogos: Map<string, string>;
   /** league name → its official channel's logo path. */
   leagueLogos: Map<string, string>;
+  /** videoId → scan result (scripts/scan-thumbs.ts); empty when not scanned yet. */
+  thumbScan?: Map<string, { top: number; bottom: number; dark: boolean }>;
 }
 
 const TMDB = /^https:\/\/image\.tmdb\.org\/t\/p\/(w\d+|original)\//;
@@ -54,7 +58,17 @@ export function chooseArt(t: Title, ctx: ArtContext): ArtChoice {
   }
   // YouTube: only the 1280-wide maxresdefault (no built-in letterbox bars).
   const yt = [t.posterUrl, t.backdropUrl].find((u) => u && YT_MAXRES.test(u));
-  if (yt) return { ...base, art: "landscape", artUrl: yt, sourceLabel: null };
+  const scan = yt ? ctx.thumbScan?.get(yt.split("/")[4]) : undefined;
+  if (yt && !scan?.dark) {
+    const crop = scan && scan.top > 0 ? +Math.max(scan.top, scan.bottom).toFixed(3) : 0;
+    return {
+      ...base,
+      art: "landscape",
+      artUrl: yt,
+      sourceLabel: null,
+      ...(crop ? { artCrop: crop } : {}),
+    };
+  }
 
   const provider =
     ps.type === "direct" ? ps.provider : ps.type === "archive" ? "archive" : t.source;

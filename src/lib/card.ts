@@ -36,6 +36,8 @@ export interface CardTitle {
   badgeUrl?: string | null;
   /** Designed tile without a logo: "Internet Archive", "NASA"… */
   sourceLabel?: string | null;
+  /** Letterboxed 16:9 art: fraction to zoom away at the top and bottom (each). */
+  artCrop?: number;
   /** Blurred until revealed (NEXT_STEPS §6.2). */
   sensitive: boolean;
 }
