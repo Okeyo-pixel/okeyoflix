@@ -14,6 +14,12 @@ import Database from "better-sqlite3";
 import { PAGES } from "../src/config/pages.ts";
 import { SPORTS, sportRows } from "../src/config/sports.ts";
 import { PROFILES, QUALITY, SHARED_ROWS } from "../src/config/profiles.ts";
+import {
+  type ArtContext,
+  chooseArt,
+  cleanFileTitle,
+  looksLikeFileName,
+} from "../src/lib/artwork.ts";
 import { toCard } from "../src/lib/card.ts";
 import { isPlayable, isSensitive, resolveRule, type RuleContext } from "../src/lib/rules.ts";
 import {
@@ -209,10 +215,44 @@ for (const t of titles) {
 }
 console.log(`display titles cleaned: ${cleaned}`);
 
+// Raw file-name titles (BUILD_PLAN backlog 0): Archive / Wikimedia / NASA items whose title
+// is a file name ("Make_A_Wish_1937") get a readable title; items with nothing readable stay
+// searchable and playable but are kept out of rows, hero and decks.
+const noRows = new Set<string>();
+let renamed = 0;
+for (const t of titles) {
+  if (t.source === "tmdb" || t.source === "youtube" || !looksLikeFileName(t.title)) continue;
+  const c = cleanFileTitle(t.title);
+  if (c === null) noRows.add(t.id);
+  else if (c !== t.title) {
+    t.title = c;
+    renamed++;
+  }
+}
+console.log(`file-name titles: ${renamed} renamed, ${noRows.size} kept out of rows`);
+
+// Card artwork (backlog 0): official channel logos (scripts/fetch-channel-logos.ts) for
+// designed tiles, and league channel logos for the sports corner badge.
+const LOGO_DIR = "public/channel-logos";
+const logoFiles = new Set(fs.existsSync(LOGO_DIR) ? fs.readdirSync(LOGO_DIR) : []);
+const artCtx: ArtContext = { channelLogos: new Map(), leagueLogos: new Map() };
+for (const f of logoFiles) artCtx.channelLogos.set(f.replace(/\.jpg$/, ""), `/channel-logos/${f}`);
+for (const ch of (
+  JSON.parse(fs.readFileSync("data/youtube-sources.json", "utf8")) as {
+    channels: { channelId: string; league?: string; approved: boolean }[];
+  }
+).channels) {
+  const logo = artCtx.channelLogos.get(ch.channelId);
+  if (ch.approved && ch.league && logo && !artCtx.leagueLogos.has(ch.league)) {
+    artCtx.leagueLogos.set(ch.league, logo);
+  }
+}
+
 // Sensitive titles (NEXT_STEPS §6.2) stay everywhere, flagged so the UI blurs them; they're
 // kept out of hero pools and a row's first slot.
 for (const t of titles) t.isSensitive = isSensitive(t);
-const visible = titles.filter((t) => !hiddenIds.has(t.id));
+const searchable = titles.filter((t) => !hiddenIds.has(t.id));
+const visible = searchable.filter((t) => !noRows.has(t.id));
 console.log(`sensitive (shown blurred): ${titles.filter((t) => t.isSensitive).length}`);
 
 const db = new Database(tmp);
@@ -304,7 +344,7 @@ db.transaction((list: Title[]) => {
     });
     insBlob.run(
       t.id,
-      JSON.stringify(toCard(t, providers[t.id] ?? [])),
+      JSON.stringify(toCard(t, providers[t.id] ?? [], chooseArt(t, artCtx))),
       // brotli-compressed JSON keeps the shipped file small
       zlib.brotliCompressSync(JSON.stringify(t), {
         params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 },
@@ -339,7 +379,7 @@ db.exec(`
       .split(/[^\p{L}\p{N}]+/u)
       .filter((w) => w.length >= 3);
   db.transaction(() => {
-    for (const t of visible) {
+    for (const t of searchable) {
       const rowid = rowidOf.get(t.id) as number;
       const extra = [t.league ?? "", t.sport ?? "", ...t.cast.slice(0, 5).map((c) => c.name)].join(
         " ",
@@ -358,7 +398,7 @@ db.exec(`
     const insTerm = db.prepare("INSERT INTO terms VALUES (?, ?)");
     for (const [w, n] of termCount) insTerm.run(w, n);
   })();
-  console.log(`search: ${visible.length} titles indexed, ${termCount.size} terms`);
+  console.log(`search: ${searchable.length} titles indexed, ${termCount.size} terms`);
 }
 
 // ---------------------------------------------------------------- facets (filtered grids)

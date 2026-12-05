@@ -1,3 +1,4 @@
+import type { ArtChoice } from "./artwork";
 import type { QualityLabel, Title, TitleKind, WatchProvider } from "./types";
 
 /** Small, serialisable view of a title for cards and rows (client props stay light). */
@@ -21,17 +22,27 @@ export interface CardTitle {
   /** Kenya providers to show on the card (subscription/free first; max 3, de-duplicated). */
   providers: { name: string; logoUrl: string | null }[];
   /**
-   * Shape of the card art: a TMDB "poster" (2:3), a "landscape" thumbnail (YouTube / Archive /
-   * Wikimedia, 16:9: never cropped into a portrait frame), or "none".
+   * Card art (src/lib/artwork.ts, chosen at export): a TMDB "poster" (2:3), "landscape" 16:9
+   * art (TMDB backdrop or 1280-wide YouTube maxres; never cropped into a portrait frame), or a
+   * "designed" tile (channel logo + title) when the only art is poor. "none": exports made
+   * before the artwork pass.
    */
-  art: "poster" | "landscape" | "none";
+  art: "poster" | "landscape" | "designed" | "none";
+  /** The image for poster/landscape art. */
+  artUrl?: string | null;
+  /** Designed tile: the channel's official logo. */
+  logoUrl?: string | null;
+  /** Sports: league / promotion logo badge. */
+  badgeUrl?: string | null;
+  /** Designed tile without a logo: "Internet Archive", "NASA"… */
+  sourceLabel?: string | null;
   /** Blurred until revealed (NEXT_STEPS §6.2). */
   sensitive: boolean;
 }
 
 const KIND_ORDER: Record<string, number> = { flatrate: 0, free: 1, ads: 2, rent: 3, buy: 4 };
 
-export function toCard(t: Title, providers: WatchProvider[] = []): CardTitle {
+export function toCard(t: Title, providers: WatchProvider[] = [], art?: ArtChoice): CardTitle {
   const preferred =
     providers.find((p) => p.kind === "flatrate" || p.kind === "free" || p.kind === "ads") ??
     providers[0];
@@ -56,11 +67,13 @@ export function toCard(t: Title, providers: WatchProvider[] = []): CardTitle {
       .filter((p, i, all) => all.findIndex((q) => q.name === p.name) === i)
       .slice(0, 3)
       .map((p) => ({ name: p.name, logoUrl: p.logoUrl })),
-    art: t.posterUrl?.startsWith("https://image.tmdb.org/")
-      ? "poster"
-      : t.posterUrl || t.backdropUrl
-        ? "landscape"
-        : "none",
+    ...(art ?? {
+      art: t.posterUrl?.startsWith("https://image.tmdb.org/")
+        ? "poster"
+        : t.posterUrl || t.backdropUrl
+          ? "landscape"
+          : "none",
+    }),
     sensitive: t.isSensitive === true,
   };
 }

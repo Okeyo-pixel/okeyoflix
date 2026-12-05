@@ -3,12 +3,26 @@
 ## Waiting on Maurice
 
 1. **Sports "Watch live in Kenya" list:** verify the league → Kenyan broadcaster list in the Phase 6 report (from `data/sports-where-to-watch.json`). The panel stays hidden until confirmed.
+2. **Artwork pass: letterbox / black-frame detection.** Spotting black bars inside YouTube `maxresdefault` thumbnails (letterboxed films) and "mostly black" frames needs the pixels decoded. OK to add `sharp` (free, open source; already in `node_modules` as Next.js's image library) as a dev dependency for a one-off weekly scan? It would download the small 320×180 `mqdefault` of ~34,000 videos (~500 MB, in the background, resumable) and store a crop/black flag per video for the export. Everything else in the artwork pass ships without it.
 
 ## Current phase
 
-Phases 6, 6b, 6c, 7 and 8 are done. Parallel backlog items 1, 2, 4 (including the Turso adapter), 5 and 6 are done. Next, in Maurice's order (5 Dec): ~~(4) "1 Issue" on /live~~, ~~(2) Live TV clicks and logos~~, ~~(1) Phase 8 remove / Clear all / Undo~~, then backlog 0 (artwork quality pass), then backlog 3 (accessibility).
+Phases 6, 6b, 6c, 7 and 8 are done. Parallel backlog items 1, 2, 4 (including the Turso adapter), 5 and 6 are done. Next, in Maurice's order (5 Dec): ~~(4) "1 Issue" on /live~~, ~~(2) Live TV clicks and logos~~, ~~(1) Phase 8 remove / Clear all / Undo~~, ~~backlog 0 (artwork)~~, backlog 3 (accessibility) in progress; then Phase 7 "Smarter search" (new, 5 Dec).
 
 ## Completed
+
+### Artwork quality pass (backlog 0, 2026-12-05)
+
+| Item | Result |
+|---|---|
+| Art choice at export | `src/lib/artwork.ts` → card `art`, `artUrl`, `logoUrl`, `badgeUrl`, `sourceLabel` (no per-request work). TMDB art always wins. |
+| Mix (export catalog-20261205115723.db) | TMDB poster 20,249; 16:9 art 34,410 (TMDB backdrop or 1280-wide YouTube `maxresdefault`); designed tiles 9,736 (3,004 YouTube with only `hqdefault`, 5,960 Archive, 298 Wikimedia, 474 TMDB without art) |
+| `hqdefault` | Never shown on a card any more (it has built-in bars and is < 1280 wide) |
+| Designed tile | Official channel logo (`scripts/fetch-channel-logos.ts`, 132 channels, 3 YouTube units, `public/channel-logos/`, 2 MB) over a logo-tinted dark gradient, clean title, length and source ("Internet Archive", "NASA"…); 2,875 tiles have a channel logo |
+| Sports | League/promotion logo badge (bottom-right) on 5,664 sports cards |
+| File-name titles | 1,456 renamed ("Make_A_Wish_1937" → "Make A Wish", NASA asset ids and timestamps stripped); 266 with nothing readable kept out of rows/hero (still searchable) |
+| Not done | Letterbox / mostly-black detection inside `maxresdefault`: needs image decoding (see Waiting on Maurice #2) |
+| Visual | /free and /sports at 1440 and 375: clean tiles, badges visible, 0 console errors |
 
 ### Phase 8 removals (2026-12-05, Maurice's testing)
 
