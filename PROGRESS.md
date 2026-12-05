@@ -6,9 +6,23 @@
 
 ## Current phase
 
-Phases 6, 6b, 6c, 7 and 8 are done. Parallel backlog items 1, 2, 4 (including the Turso adapter), 5 and 6 are done. Next, in Maurice's order (5 Dec): ~~(4) "1 Issue" on /live~~, ~~(2) Live TV clicks and logos~~, (1) Phase 8 remove / Clear all / Undo, then backlog 0 (artwork quality pass), then backlog 3 (accessibility).
+Phases 6, 6b, 6c, 7 and 8 are done. Parallel backlog items 1, 2, 4 (including the Turso adapter), 5 and 6 are done. Next, in Maurice's order (5 Dec): ~~(4) "1 Issue" on /live~~, ~~(2) Live TV clicks and logos~~, ~~(1) Phase 8 remove / Clear all / Undo~~, then backlog 0 (artwork quality pass), then backlog 3 (accessibility).
 
 ## Completed
+
+### Phase 8 removals (2026-12-05, Maurice's testing)
+
+| Check (Playwright, 1440 and 375) | Result |
+|---|---|
+| + / ✓ toggle (cards, preview, modal, hero) | Removing via ✓ goes through the same removal + Undo toast |
+| My List × on a card | Removed, toast "Removed “Breaking Bad” from My List", Undo restores it in its old position |
+| Clear My List / Clear history | Native `<dialog>` confirmation (Esc cancels); Undo restores everything |
+| Remove from history (Watched, Continue Watching on Home) | Progress for the title (all episodes) and its "I've watched this" mark cleared; card leaves both rows; Undo restores |
+| Toast | Gone after 5 s; above the mobile tab bar; `role="status"` |
+| × visibility | Hover/focus on desktop; always shown on touch and below 768 px; bottom-right, clear of badges |
+| Card shapes | Posters 2:3, YouTube/Archive art 16:9 (separate grids, no black bars) |
+| Top Picks | Reads the same lists and progress, so a removed title stops counting as a signal |
+| Console | 0 errors |
 
 ### Live TV fixes (2026-12-05, Maurice's testing)
 

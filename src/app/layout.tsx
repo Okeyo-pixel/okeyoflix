@@ -1,3 +1,4 @@
+import { UndoToast } from "@/components/ui/UndoToast";
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { Suspense } from "react";
@@ -45,6 +46,7 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
         <Suspense fallback={null}>
           <BottomTabBar />
         </Suspense>
+        <UndoToast />
       </body>
     </html>
   );

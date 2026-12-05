@@ -352,13 +352,13 @@ Tasks:
 - [ ] Watchlist and watch progress in localStorage, namespaced per profile.
 - [ ] Continue Watching row (most recent first; hides items > 95% watched) and My List page.
 - [ ] Manual "I've watched this" toggle for catalog-only titles.
-- [ ] **Remove (reported 5 Dec, 14:26):**
+- [x] **Remove (reported 5 Dec, 14:26):**
   - **Saved / My List:** the + button toggles to ✓ ("In My List"); clicking it again removes the title (cards, hover preview, detail modal, hero). Each card on the My List page has a remove (×) button on hover/focus (always visible on mobile).
   - **Watched / Continue Watching:** each card has "Remove from history", which clears its progress; it disappears from Continue Watching and Watched.
   - A "Clear all" for each section, with a confirmation dialog.
   - "Undo" toast for 5 s after any removal.
   - All per profile; removals also feed `suggest.ts` (a removed title no longer counts as a positive signal).
-- [ ] **Fix: My List / Watched cards** show YouTube thumbnails inside portrait frames with black bars. Use the card rules (landscape 16:9 cards for landscape art; portrait only for real posters).
+- [x] **Fix: My List / Watched cards** show YouTube thumbnails inside portrait frames with black bars. Use the card rules (landscape 16:9 cards for landscape art; portrait only for real posters).
 - [ ] Export/import lists as JSON.
 - [ ] `src/lib/suggest.ts` (per profile): "Because you watched X" from `tmdbRecommendationIds`; Top Picks scored by genre/keyword overlap with watched, watchlisted and thumbs-up titles (weighted by rating and popularity, penalised by thumbs-down / "Not for me"); "More like this"; falls back to the profile's taste rows when there's no history. Must respect each profile's language/kind settings.
 

@@ -3,6 +3,7 @@
 import { CircleButton } from "@/components/ui/Button";
 import { CheckIcon, EyeOffIcon, PlusIcon, ThumbDownIcon, ThumbUpIcon } from "@/components/icons";
 import { toggleInList, useList } from "@/lib/prefs-store";
+import { removeFromMyList } from "@/lib/removals";
 import { useActiveProfile } from "@/lib/profile-store";
 
 /**
@@ -20,7 +21,9 @@ export function FeedbackButtons({ id, title }: { id: string; title: string }) {
     <>
       <CircleButton
         label={inList ? `Remove ${title} from My List` : `Add ${title} to My List`}
-        onClick={() => toggleInList(profile, "my-list", id)}
+        onClick={() =>
+          inList ? removeFromMyList(profile, id, title) : toggleInList(profile, "my-list", id)
+        }
       >
         {inList ? <CheckIcon /> : <PlusIcon />}
       </CircleButton>

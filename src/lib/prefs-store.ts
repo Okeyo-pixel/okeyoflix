@@ -143,6 +143,17 @@ export function toggleInList(profile: ProfileId, name: FeedbackList, id: string)
   if (name === "hidden") syncPrefCookies(profile);
 }
 
+/** Current ids of a list (outside React). */
+export function readListNow(profile: ProfileId, name: FeedbackList): string[] {
+  return readList(key(profile, name));
+}
+
+/** Replace a list (removals, Clear all, Undo). */
+export function setList(profile: ProfileId, name: FeedbackList, ids: string[]): void {
+  setRaw(key(profile, name), JSON.stringify(ids));
+  if (name === "hidden") syncPrefCookies(profile);
+}
+
 // ------------------------------------------------------------------ sensitive content
 
 export function useAlwaysSensitive(profile: ProfileId | null | undefined): boolean {

@@ -54,6 +54,38 @@ export function saveProgress(profile: ProfileId, key: string, t: number, d: numb
   }
 }
 
+function writeAll(profile: ProfileId, all: Record<string, Progress>): void {
+  try {
+    localStorage.setItem(storageKey(profile), JSON.stringify(all));
+  } catch {
+    /* blocked: best-effort */
+  }
+  notifyStored();
+}
+
+/**
+ * Remove the progress of these titles (all their episodes too), or of every title when `ids`
+ * is null. Returns the removed entries, for Undo.
+ */
+export function takeProgress(profile: ProfileId, ids: string[] | null): Record<string, Progress> {
+  const all = readAll(profile);
+  const set = ids && new Set(ids);
+  const taken: Record<string, Progress> = {};
+  for (const k of Object.keys(all)) {
+    if (!set || set.has(k.split("#")[0])) {
+      taken[k] = all[k];
+      delete all[k];
+    }
+  }
+  writeAll(profile, all);
+  return taken;
+}
+
+/** Put removed entries back (Undo). */
+export function restoreProgress(profile: ProfileId, entries: Record<string, Progress>): void {
+  writeAll(profile, { ...readAll(profile), ...entries });
+}
+
 /** "12:34" or "1:02:03". */
 export function clock(seconds: number): string {
   const s = Math.max(0, Math.floor(seconds));

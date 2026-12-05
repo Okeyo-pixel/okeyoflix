@@ -2,11 +2,13 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { PosterCard } from "@/components/cards/PosterCard";
+import { RemovableCard } from "@/components/cards/RemovableCard";
 import { Row } from "@/components/rows/Row";
 import type { CardTitle } from "@/lib/card";
 import { useHistory } from "@/lib/history";
 import { useFreeOnly, useList } from "@/lib/prefs-store";
 import { useActiveProfile } from "@/lib/profile-store";
+import { removeFromHistory } from "@/lib/removals";
 
 interface Suggestions {
   topPicks: CardTitle[];
@@ -82,7 +84,13 @@ export function PersonalRows() {
       {cw.length > 0 && (
         <Row title="Continue Watching">
           {cw.map((c) => (
-            <PosterCard key={c.id} card={c} wide progress={frac.get(c.id) || undefined} />
+            <RemovableCard
+              key={c.id}
+              label={`Remove ${c.title} from history`}
+              onRemove={() => removeFromHistory(profile, c.id, c.title)}
+            >
+              <PosterCard card={c} wide progress={frac.get(c.id) || undefined} />
+            </RemovableCard>
           ))}
         </Row>
       )}

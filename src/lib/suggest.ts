@@ -137,7 +137,9 @@ export async function suggestFor(profile: ProfileId, s: Signals, limit = 24): Pr
 
   // Because You Watched: the most recent watched title that has recommendations.
   let because: Suggestions["because"] = null;
-  const watchedTitles = new Map((await getTitlesByIds(s.watched.slice(0, 10))).map((t) => [t.id, t]));
+  const watchedTitles = new Map(
+    (await getTitlesByIds(s.watched.slice(0, 10))).map((t) => [t.id, t]),
+  );
   for (const id of s.watched.slice(0, 10)) {
     const t = watchedTitles.get(id);
     if (!t || t.tmdbRecommendationIds.length === 0) continue;
