@@ -402,6 +402,13 @@ Tasks:
 - [ ] Performance: image sizes, lazy rows, bundle check.
 - [x] Error boundaries on every route.
 - [ ] Deferred items: classic TV episode grouping; review uncertain matches; better artwork for unmatched Archive uploads.
+- [ ] **Rights audit (gate for Phase 10, added 5 Dec).** Archive licences are uploader-asserted, so audit every playable title before the site goes public:
+  1. Count Archive/direct items per collection and licence type, including how many rely on a trusted collection with no licence URL.
+  2. Flag Archive items that match a well-known TMDB title (high popularity or vote count) or were made by a major studio, and Archive items dated 1978 or later.
+  3. Flag YouTube items that look like full copyrighted films but come from a channel that is not the studio or distributor.
+  4. Write everything to `data/rights-audit.json`, report counts per category, and list the 50 most suspicious items with reasons.
+  5. **Hide flagged items** from rows, search, heroes and playback until Maurice reviews them. Never delete; keep a `rights_status` field (`ok` | `flagged` | `reviewed-ok`) on each source so reviewed items stay visible.
+  6. Re-run it as part of the weekly rebuild so new uploads are checked too.
 - [ ] Full QA checklist in `docs/qa-checklist.md`; run it and report.
 
 Acceptance:
@@ -413,6 +420,8 @@ Acceptance:
 ## Phase 10 — Deploy to watch.mauriceokeyo.com
 
 Tasks:
+- [ ] **Gate: do not deploy until the Phase 9 rights audit has run and every flagged item is hidden or reviewed.** Also deploy with search engines kept out: `robots.txt` disallow-all and `noindex` meta (personal site).
+- [ ] **When you reach this phase, post ONE short checklist of exactly what you need from Maurice** (GitHub repo name and visibility, Vercel account, Turso account and token, DNS access for mauriceokeyo.com), and keep working on everything that doesn't depend on those.
 - [ ] Push to a GitHub repo (ask Maurice for the name and visibility). `data/catalog.db` stays out of git.
 - [ ] Catalog hosting: Turso free tier (SQLite-compatible). Confirm current free-tier limits and Maurice's approval first; verify all queries are indexed.
 - [ ] Walk Maurice through importing the repo into Vercel and adding environment variables.
