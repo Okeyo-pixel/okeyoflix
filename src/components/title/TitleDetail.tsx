@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { FeedbackButtons, HiddenNotice } from "@/components/cards/FeedbackButtons";
+import { FeedbackButtons, HiddenNotice, WatchedToggle } from "@/components/cards/FeedbackButtons";
 import { PosterCard } from "@/components/cards/PosterCard";
 import { MetaBadge, QualityBadge } from "@/components/ui/Badge";
 import { SITE_NAME } from "@/config/site";
@@ -128,6 +128,7 @@ export function TitleDetail({
             <div className="flex items-center gap-2 [&>button]:size-11 [&>button_svg]:size-5">
               <FeedbackButtons id={t.id} title={t.title} />
             </div>
+            {!playable && <WatchedToggle id={t.id} />}
           </div>
           <HiddenNotice id={t.id} />
         </div>

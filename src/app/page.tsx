@@ -3,6 +3,7 @@ import { Hero } from "@/components/hero/Hero";
 import { LiveRow } from "@/components/live/LiveRow";
 import { HomeGate, ProfileSync } from "@/components/profile/HomeGate";
 import { EndlessRows } from "@/components/rows/EndlessRows";
+import { PersonalRows } from "@/components/rows/PersonalRows";
 import { RowList } from "@/components/rows/RowList";
 import { RowSkeleton } from "@/components/ui/Skeleton";
 import { buildFeed, dealHero, readPrefs, type Prefs } from "@/lib/feed";
@@ -63,6 +64,10 @@ function ProfileHome({ prefs }: { prefs: Prefs }) {
         <div className="h-24" />
       )}
       <div className={hero ? "-mt-16 md:-mt-[9vw]" : ""}>
+        {/* Continue Watching, Top Picks, Because You Watched: from this browser's history. */}
+        <div className="relative z-10 space-y-6 md:space-y-8 [&:not(:empty)]:mb-6 md:[&:not(:empty)]:mb-8">
+          <PersonalRows />
+        </div>
         <RowList
           scope={profile}
           feed={feed}

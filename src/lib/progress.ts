@@ -1,5 +1,6 @@
 "use client";
 
+import { notifyStored } from "./prefs-store";
 import type { ProfileId } from "./types";
 
 /**
@@ -47,6 +48,7 @@ export function saveProgress(profile: ProfileId, key: string, t: number, d: numb
     .slice(0, MAX_ENTRIES);
   try {
     localStorage.setItem(storageKey(profile), JSON.stringify(Object.fromEntries(entries)));
+    notifyStored();
   } catch {
     /* storage full or blocked: progress is best-effort */
   }

@@ -52,3 +52,6 @@ next-env.d.ts
 /data/catalog-*.db.tmp
 /data/catalog.json
 /data/catalog.json.tmp
+
+# Playwright MCP screenshots, logs and scratch scripts
+.playwright-mcp/

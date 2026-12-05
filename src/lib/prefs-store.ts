@@ -18,7 +18,8 @@ import type { ProfileId } from "./types";
  *     server never picks them again for this profile.
  *   - "Always show sensitive content" (§6.2), off by default
  */
-export type FeedbackList = "my-list" | "liked" | "disliked" | "hidden";
+/** "watched": "I've watched this" (catalog-only titles, Phase 8). */
+export type FeedbackList = "my-list" | "liked" | "disliked" | "hidden" | "watched";
 type ListName = FeedbackList | "recent-heroes";
 
 /** Newest hidden ids kept in the cookie (the full list stays in localStorage). */
@@ -207,4 +208,81 @@ export function recordHero(profile: ProfileId, id: string): void {
     JSON.stringify([id, ...list.filter((x) => x !== id)].slice(0, 3)),
   );
   syncPrefCookies(profile);
+}
+
+// ------------------------------------------------------------------ raw values, export/import
+
+/** A stored string that re-renders on change (e.g. watch progress, written by src/lib/progress.ts). */
+export function useStoredRaw(k: string | null): string | null {
+  return useSyncExternalStore(
+    subscribe,
+    () => (k ? getRaw(k) : null),
+    () => null,
+  );
+}
+
+/** Tell subscribers that another module wrote localStorage directly (progress). */
+export function notifyStored(): void {
+  listeners.forEach((l) => l());
+}
+
+const EXPORT_LISTS: FeedbackList[] = ["my-list", "liked", "disliked", "hidden", "watched"];
+
+/** Everything this profile has stored, as one JSON-able object (Phase 8 export). */
+export function exportProfile(profile: ProfileId): Record<string, unknown> {
+  const lists = Object.fromEntries(EXPORT_LISTS.map((n) => [n, readList(key(profile, n))]));
+  let progress: unknown = {};
+  try {
+    progress = JSON.parse(getRaw(`okeyoflix:${profile}:progress`) ?? "{}");
+  } catch {
+    /* keep {} */
+  }
+  return {
+    app: "okeyoflix",
+    version: 1,
+    profile,
+    exportedAt: new Date().toISOString(),
+    lists,
+    progress,
+  };
+}
+
+/**
+ * Merge an export into this profile: lists are unioned (imported ids first), progress keeps
+ * the newer entry per title. Returns how many ids/entries were added, or null if invalid.
+ */
+export function importProfile(profile: ProfileId, data: unknown): number | null {
+  if (!data || typeof data !== "object") return null;
+  const d = data as { app?: unknown; lists?: Record<string, unknown>; progress?: unknown };
+  if (d.app !== "okeyoflix" || !d.lists || typeof d.lists !== "object") return null;
+  let added = 0;
+  for (const n of EXPORT_LISTS) {
+    const incoming = Array.isArray(d.lists[n])
+      ? (d.lists[n] as unknown[]).filter((x): x is string => typeof x === "string").slice(0, 2000)
+      : [];
+    const cur = readList(key(profile, n));
+    const merged = [...new Set([...incoming, ...cur])];
+    added += merged.length - cur.length;
+    if (merged.length !== cur.length) setRaw(key(profile, n), JSON.stringify(merged));
+  }
+  if (d.progress && typeof d.progress === "object") {
+    const pk = `okeyoflix:${profile}:progress`;
+    let cur: Record<string, { at?: number }> = {};
+    try {
+      cur = JSON.parse(getRaw(pk) ?? "{}") as typeof cur;
+    } catch {
+      /* start empty */
+    }
+    for (const [k, v] of Object.entries(d.progress as Record<string, unknown>)) {
+      const e = v as { t?: unknown; d?: unknown; at?: unknown };
+      if (typeof e?.t !== "number" || typeof e.d !== "number" || typeof e.at !== "number") continue;
+      if (!cur[k] || (cur[k].at ?? 0) < e.at) {
+        if (!cur[k]) added++;
+        cur[k] = { t: e.t, d: e.d, at: e.at } as (typeof cur)[string];
+      }
+    }
+    setRaw(pk, JSON.stringify(cur));
+  }
+  if (added > 0) syncPrefCookies(profile);
+  return added;
 }

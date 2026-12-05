@@ -64,3 +64,26 @@ export function HiddenNotice({ id }: { id: string }) {
     </p>
   );
 }
+
+/**
+ * "I've watched this" (BUILD_PLAN Phase 8) for catalog-only titles, watched elsewhere. Feeds
+ * Top Picks and Because You Watched like in-site viewing does.
+ */
+export function WatchedToggle({ id }: { id: string }) {
+  const profile = useActiveProfile();
+  const watched = useList(profile, "watched").includes(id);
+  if (!profile) return null;
+  return (
+    <button
+      type="button"
+      aria-pressed={watched}
+      onClick={() => toggleInList(profile, "watched", id)}
+      className={`inline-flex h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold [&_svg]:size-4 ${
+        watched ? "border-accent text-accent" : "border-line text-fg hover:bg-hover"
+      }`}
+    >
+      {watched ? <CheckIcon /> : <PlusIcon />}
+      {watched ? "Watched" : "I’ve watched this"}
+    </button>
+  );
+}
