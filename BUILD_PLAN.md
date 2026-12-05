@@ -337,11 +337,11 @@ Acceptance:
 **Goal:** personal history per profile, feeding the recommenders.
 
 Tasks:
-- [ ] Watchlist and watch progress in localStorage, namespaced per profile.
-- [ ] Continue Watching row (most recent first; hides items > 95% watched) and My List page.
-- [ ] Manual "I've watched this" toggle for catalog-only titles.
-- [ ] Export/import lists as JSON.
-- [ ] `src/lib/suggest.ts` (per profile): "Because you watched X" from `tmdbRecommendationIds`; Top Picks scored by genre/keyword overlap with watched, watchlisted and thumbs-up titles (weighted by rating and popularity, penalised by thumbs-down / "Not for me"); "More like this"; falls back to the profile's taste rows when there's no history. Must respect each profile's language/kind settings.
+- [x] Watchlist and watch progress in localStorage, namespaced per profile.
+- [x] Continue Watching row (most recent first; hides items > 95% watched) and My List page.
+- [x] Manual "I've watched this" toggle for catalog-only titles.
+- [x] Export/import lists as JSON.
+- [x] `src/lib/suggest.ts` (per profile): "Because you watched X" from `tmdbRecommendationIds`; Top Picks scored by genre/keyword overlap with watched, watchlisted and thumbs-up titles (weighted by rating and popularity, penalised by thumbs-down / "Not for me"); "More like this"; falls back to the profile's taste rows when there's no history. Must respect each profile's language/kind settings.
 
 Acceptance:
 - The three profiles' lists, progress and suggestions are completely separate.

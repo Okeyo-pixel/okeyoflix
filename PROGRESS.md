@@ -7,7 +7,7 @@
 
 ## Current phase
 
-Phases 6, 6b, 6c and 7 are done. Phase 8 code is committed (browser checks next). Parallel backlog: items 1, 2, 4 (workflows; Turso adapter waits on a dependency answer), 5 and 6 done; item 3 (accessibility pass) next.
+Phases 6, 6b, 6c and 7 are done. Phase 8 is done. Parallel backlog: items 1, 2, 4 (workflows; Turso adapter waits on a dependency answer), 5 and 6 done; item 3 (accessibility pass) next.
 
 ## Completed
 
@@ -16,6 +16,7 @@ Phases 6, 6b, 6c and 7 are done. Phase 8 code is committed (browser checks next)
 - **Playability:** files 7,544 OK; 330 Wikimedia files unchecked because Wikimedia rate-limits generic clients (they play in the browser). Rate limits and timeouts are now "unknown", not "broken"; the earlier run had hidden ~330 Wikimedia films for that reason, and they are back. YouTube 31,945 OK, 5,644 blocked in Kenya, 406 age-restricted, 12 removed (761 units). Final export: 6,062 sources dropped (all real reasons), 64,395 titles.
 - **30-title player test** (dev server, 1440×900, 10 YouTube, 8 Archive, 6 Wikimedia, 6 TMDB-matched free titles, Play pressed after load): **30/30**. 29 played full-size (1440×810, inside the window) within 0.5–8.8 s; one Ligue 1 highlight showed the specific "owner doesn't allow this video to play outside YouTube" reason.
 - **Build:** lint, typecheck and production build pass.
+- **Phase 8 checks** (dev server, Playwright): with a half-watched *The Simpsons* and *Criminal Minds* on My List, Explore's home shows Continue Watching, Top Picks for You and Because You Watched The Simpsons; a thumbs-up on a horror film changes Top Picks (The Fly, Scream VI, Upgrade…); Maurice's home shows none of Explore's history; /my-list shows Saved 1 and Watched 1 at 1440 and 375 px (no overflow); 0 console errors. `/api/suggest` answers in ~0.15 s; on the dev server the rows appear ~10 s after navigation, mostly the page's own load and hydration (production timing comes with the accessibility/performance pass).
 - **Parallel backlog:** Phase 8 client code (Continue Watching, Top Picks, Because You Watched, /my-list with JSON export/import, "I've watched this"); /about, error boundaries, robots.txt, sitemap, Open Graph images; refresh workflows (disabled until Phase 10); `docs/qa-checklist.md`; sports broadcaster research with source links in `data/sports-where-to-watch.json` (still `verified: false`, hidden).
 
 ### Hero shuffle deck + Phase 7 search (2026-12-05)
