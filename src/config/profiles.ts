@@ -56,14 +56,19 @@ const GEM_QUALITY = { minRating: 7.0, movieVotes: 40, seriesVotes: 25, maxVotes:
 const ACCLAIMED = { minRating: 8.0, movieVotes: 1000, seriesVotes: 500 };
 const NEW_QUALITY = { minRating: 7.0, movieVotes: 40, seriesVotes: 25 };
 
-/** Manual list of procedurals the keyword check can miss (names or ids). */
+/**
+ * Case-of-the-week procedurals never in RGee's feed (§6.3; whole feed since 5 Dec). Maurice
+ * (5 Dec): the ban targets case-of-the-week shows (ER, CSI, Law & Order), NOT soapy hospital /
+ * relationship dramas (Grey's Anatomy, Private Practice, Call the Midwife, Suits...). TMDB
+ * gives Grey's and Chicago Med the same keywords (hospital, doctor, medical drama), so the
+ * medical ones are named here; keywords below only catch explicit procedural markers.
+ */
 const PROCEDURAL_TITLES = [
+  // Medical, case of the week
   "ER",
   "Holby City",
   "Casualty",
   "Chicago Med",
-  "Chicago Fire",
-  "Chicago P.D.",
   "The Good Doctor",
   "Doctors",
   "New Amsterdam",
@@ -71,29 +76,44 @@ const PROCEDURAL_TITLES = [
   "Code Black",
   "The Resident",
   "House",
+  "The Trauma Code: Heroes on Call",
+  // Police, crime, first responders
+  "Chicago Fire",
+  "Chicago P.D.",
   "9-1-1",
+  "CSI: Crime Scene Investigation",
+  "CSI: Miami",
+  "CSI: NY",
+  "CSI: Vegas",
+  "Law & Order",
+  "Law & Order: Special Victims Unit",
+  "Law & Order: Criminal Intent",
+  "Law & Order: Organized Crime",
+  "NCIS",
+  "NCIS: Los Angeles",
+  "NCIS: New Orleans",
+  "Criminal Minds",
+  "Bones",
+  "Castle",
+  "The Mentalist",
+  "Hawaii Five-0",
+  "Hawaii Five-O",
+  "Cops",
 ];
 
-/** Medical, police and crime procedurals: never in RGee's feed (§6.3; whole feed since 5 Dec). */
+/** Explicit procedural markers only (no "hospital", "doctor", "lawyer"...: see above). */
 const PROCEDURAL_KEYWORDS = [
-  "hospital",
-  "doctor",
-  "medical drama",
-  "surgeon",
-  "nurse",
-  "emergency room",
-  "paramedic",
-  "police",
-  "police procedural",
-  "police officer",
-  "detective",
-  "fbi",
-  "crime investigation",
-  "murder investigation",
-  "forensic",
   "procedural",
-  "lawyer",
-  "courtroom",
+  "police procedural",
+  "medical procedural",
+  "procedural drama",
+  "crime investigation",
+  "criminal investigation",
+  "murder investigation",
+  "crime scene investigation",
+  "forensic",
+  "forensic science",
+  "fbi",
 ];
 
 interface RecommenderSpec {
@@ -357,8 +377,8 @@ const MAURICE: RecommenderSpec = {
 const RGEE: RecommenderSpec = {
   id: "rgee",
   name: "RGee",
-  // No medical / police / crime procedurals anywhere in her feed (Maurice, 2026-12-05).
-  // Grey's Anatomy stays: it's one of her seed favourites.
+  // No case-of-the-week procedurals anywhere in her feed (Maurice, 2026-12-05); soapy
+  // hospital / relationship dramas are fine. Grey's Anatomy (a seed) is always kept.
   audience: {
     ...AUDIENCE,
     excludeKeywords: PROCEDURAL_KEYWORDS,

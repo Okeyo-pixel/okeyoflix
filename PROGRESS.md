@@ -6,6 +6,14 @@ Phase 5 — Title detail page: built (2026-12-05). Waiting for Maurice before Ph
 
 ## Completed
 
+### RGee: procedural ban narrowed to case-of-the-week shows (2026-12-05)
+
+- **Maurice's clarification:** the ban targets case-of-the-week procedurals (ER, CSI, Law & Order), not soapy hospital/relationship dramas. Grey's Anatomy stays.
+- **Why the old filter was wrong:** TMDB gives Grey's Anatomy and Chicago Med the same keywords (hospital, doctor, medical drama), so keywords like "hospital", "doctor", "nurse", "lawyer", "police" and "detective" also removed ~295 popular non-procedural titles (Private Practice, Call the Midwife, Nurse Jackie, Scrubs, Suits, The Good Wife, Everwood…).
+- **Now:** `PROCEDURAL_KEYWORDS` (`src/config/profiles.ts`) holds only explicit procedural markers (procedural, police/medical procedural, crime/criminal/murder investigation, crime scene investigation, forensic, FBI). Medical case-of-the-week shows are named in `PROCEDURAL_TITLES`, which also gained CSI, Law & Order, NCIS (all variants), Criminal Minds, Bones, Castle, The Mentalist, Hawaii Five-0 and Cops.
+- **Result (export only, no re-ingest):** RGee's endless feed 212 → 228 rows. Back in her rows: Grey's Anatomy, Private Practice, Call the Midwife, Nurse Jackie, Scrubs, The Good Wife, Everwood. Absent: ER, Chicago Med/Fire, The Good Doctor, House, New Amsterdam, The Resident, CSI, Law & Order (+ SVU), NCIS, Criminal Minds, Bones, Castle, 9-1-1.
+- **Change from the earlier note:** Grey's Anatomy now also appears in Soapy Dramas (it was only kept out because the old keyword list classed it as a procedural). Say if you'd rather keep it out of that row.
+
 ### Phase 5 — Title detail page (2026-12-05)
 
 - **Modal + page:** client navigation to `/title/[slug]` opens a centred modal over the current page (intercepting route `app/@modal/(.)title/[slug]`); a direct load or refresh renders the full page (`app/title/[slug]`). Esc, the close button, a click outside or Back closes it; focus is trapped inside; page scroll locked; fade + scale (none with reduced motion); full screen on phones. The hero trailer pauses while a modal is open. Cards in "More like this" replace the history entry, so Back still closes the modal.
