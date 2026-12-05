@@ -927,9 +927,9 @@
       "approvedBy": "pre-approved per BUILD_PLAN 6b (2026-12-05); Maurice to review"
     },
     {
-      "id": "live-africanews-franc-ais",
+      "id": "live-africanews-francais",
       "name": "africanews (français)",
-      "logoUrl": "/live-logos/live-africanews-franc-ais.jpg",
+      "logoUrl": "/live-logos/live-africanews-francais.jpg",
       "category": "news",
       "region": "africa",
       "country": "CG",
@@ -1116,9 +1116,9 @@
       "approvedBy": "pre-approved per BUILD_PLAN 6b (2026-12-05); Maurice to review"
     },
     {
-      "id": "live-cgtn-franc-ais",
+      "id": "live-cgtn-francais",
       "name": "CGTN Français",
-      "logoUrl": "/live-logos/live-cgtn-franc-ais.jpg",
+      "logoUrl": "/live-logos/live-cgtn-francais.jpg",
       "category": "news",
       "region": "china",
       "country": "CN",
@@ -1137,9 +1137,9 @@
       "approvedBy": "pre-approved per BUILD_PLAN 6b (2026-12-05); Maurice to review"
     },
     {
-      "id": "live-cgtn-espan-ol",
+      "id": "live-cgtn-espanol",
       "name": "CGTN Español",
-      "logoUrl": "/live-logos/live-cgtn-espan-ol.jpg",
+      "logoUrl": "/live-logos/live-cgtn-espanol.jpg",
       "category": "news",
       "region": "china",
       "country": "CN",
