@@ -19,6 +19,14 @@ Working name: **OkeyoFlix** (Maurice may rename it; keep the name in one config 
 - **Visual checks:** use the Playwright MCP browser against **http://localhost:3000** (the dev server), screenshot at 1440px and 375px. **Zero console errors and zero Next.js dev "Issues"** is an acceptance criterion for every phase.
 - **UI:** all UI work follows `docs/ui-spec.md` (Netflix layout and behaviour, Positivus colours).
 - **Sensitive content:** explicit/exploitation titles (`isSensitive`) stay in the catalog, rows, grids and search, but posters and backdrops are **blurred** with a dark overlay, an eye-slash icon and "Sensitive content — tap to reveal" (like Telegram/X). A tap reveals for the session only. Never used as hero or a row's first visible title; no autoplay; Play asks for confirmation. Per-profile "Always show sensitive content" setting (default OFF). Rules live in `src/lib/rules.ts`.
+- **Parallel backlog (added 5 Dec):** whenever a background job is running (export, ingest, checks) and the next step depends on it, immediately pick the next unfinished item from this list. These never touch files or databases a running job writes. Work through them in order, commit each separately, and return to the main task when the job finishes:
+  1. Phase 8 client code: My List page, Continue Watching row, "I've watched this" toggle, export/import JSON, `suggest.ts` scoring (reads the current catalog only).
+  2. Phase 9 `/about` page (sources, licensing, attributions, contact); error boundaries on every route; SEO metadata, Open Graph images, `robots.txt`, sitemap generator.
+  3. Phase 9 accessibility pass on built pages (focus states, aria labels, keyboard row navigation, reduced motion).
+  4. Phase 10 prep, without deploying or pushing: `npm run refresh:daily` script, GitHub Actions workflow files for the refresh schedule (disabled until Phase 10), Turso adapter behind `src/lib/catalog.ts` (tested locally against a copy, not the live file).
+  5. Research for Maurice to verify: `data/sports-where-to-watch.json` draft (league → Kenyan broadcaster, with source links), kept hidden in the UI.
+  6. `docs/qa-checklist.md` draft for Phase 9.
+  Never sit idle while a shell is running if anything on this list is unfinished.
 - **One video at a time (media rule):** a single global media controller (e.g. `src/lib/media.ts`, React context) owns ALL playback — the hero trailer, hover-preview trailers, modal trailers, the player and live TV. Starting any video pauses every other video first. Closing a trailer, closing the modal, opening a different title, navigating to another page, switching profile, or the hover preview ending must **fully stop and unmount** that video (destroy the YouTube iframe or `<video>` element — not just hide it). The hero trailer pauses when a modal opens or a hover preview plays, and stays paused/muted after the modal closes (it may resume only if it is back in view and nothing else is playing). All media pauses when the browser tab is hidden (`visibilitychange`). No audio may ever continue from a video that is not visible.
 - **Reports:** short — a summary table, acceptance results, a one-line visual check, URLs to open, and decisions needed.
 - Lighthouse is installed as a dev dependency; run mobile audits yourself.
@@ -378,7 +386,7 @@ Tasks:
 
   - Every job logs quota used and fails safely (the previous catalog stays live if a job fails).
   - Turso: write only changed rows (row-write budget); never full-table rewrites on daily jobs.
-- [ ] Until deployment, Maurice can run `npm run refresh:daily` locally to get the same daily update (add this script).
+- [x] Until deployment, Maurice can run `npm run refresh:daily` locally to get the same daily update (add this script).
 - [ ] Give Maurice the exact DNS record for the subdomain (CNAME → Vercel); verify HTTPS.
 - [ ] Post-deploy smoke test on the live URL (home for each profile, Free, a detail page, both player types, Live TV, Sports, search).
 

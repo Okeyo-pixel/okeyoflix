@@ -1,12 +1,19 @@
 {
-  "_about": "Where to watch LIVE matches in Kenya, per league (BUILD_PLAN Phase 5, NEXT_STEPS §9.2). Hand-curated DRAFT written 2026-12-05 from general knowledge, NOT checked against the rights holders. Nothing here is shown on the site until an entry has verified: true (set by Maurice after checking). Most live matches are NOT free: the title page says so.",
+  "_about": "Where to watch LIVE matches in Kenya, per league (BUILD_PLAN Phase 5, NEXT_STEPS §9.2). Hand-curated DRAFT written 2026-12-05 from general knowledge, NOT checked against the rights holders. 5 Dec: research notes and source links added per league (\"research\", \"sources\") for Maurice to verify. Nothing here is shown on the site until an entry has verified: true (set by Maurice after checking). Most live matches are NOT free: the title page says so.",
   "leagues": [
     {
       "league": "Premier League",
       "sport": "football",
-      "match": ["premier league", "epl"],
+      "match": [
+        "premier league",
+        "epl"
+      ],
       "broadcasters": [
-        { "name": "SuperSport", "platform": "DStv / GOtv", "freeToAir": false },
+        {
+          "name": "SuperSport",
+          "platform": "DStv / GOtv",
+          "freeToAir": false
+        },
         {
           "name": "Showmax",
           "platform": "Showmax Premier League plan (mobile)",
@@ -15,12 +22,21 @@
         }
       ],
       "verified": false,
-      "verifiedBy": null
+      "verifiedBy": null,
+      "research": "TV holder in Kenya not confirmed by a public source found on 5 Dec; DStv Kenya lists the 2025/26 season on SuperSport. Radio rights: Standard Group.",
+      "sources": [
+        "https://www.dstv.com/en-ke/news/129397/multichoice-to-air-the-new-football-season-games-on-dstv",
+        "https://hapakenya.com/2025/08/11/get-ready-for-kick-off-dstv-gotv-showmax-to-air-2025-26-football-season",
+        "https://tech-ish.com/2025/08/14/radio-stations-broadcast-epl-in-kenya/"
+      ]
     },
     {
       "league": "UEFA Champions League",
       "sport": "football",
-      "match": ["champions league", "ucl"],
+      "match": [
+        "champions league",
+        "ucl"
+      ],
       "broadcasters": [
         {
           "name": "SuperSport",
@@ -30,12 +46,21 @@
         }
       ],
       "verified": false,
-      "verifiedBy": null
+      "verifiedBy": null,
+      "research": "SuperSport (DStv/GOtv) for 2025/26 (reported non-exclusive to 2026/27); Canal+/SuperSport exclusive in English-speaking Africa from 2027/28.",
+      "sources": [
+        "https://www.dstv.com/en-ke/news/129397/multichoice-to-air-the-new-football-season-games-on-dstv",
+        "https://sportbusiness.com/news/supersport-retains-champions-league-pay-tv-rights-in-africa",
+        "https://campaigns.supersport.com/news/65422e6a-c912-44b8-a521-65a2a09f64a7/ucl-is-here-to-stay-canal-secures-top-european-football-until-2031"
+      ]
     },
     {
       "league": "LaLiga",
       "sport": "football",
-      "match": ["laliga", "la liga"],
+      "match": [
+        "laliga",
+        "la liga"
+      ],
       "broadcasters": [
         {
           "name": "StarTimes",
@@ -45,12 +70,19 @@
         }
       ],
       "verified": false,
-      "verifiedBy": null
+      "verifiedBy": null,
+      "research": "StarTimes non-exclusive rights in sub-Saharan territories incl. Kenya to 2028/29; SuperSport also lists LaLiga on DStv Kenya.",
+      "sources": [
+        "https://www.sportcal.com/media/sportytv-lands-laliga-and-serie-a-rights-renews-efl-deal/",
+        "https://www.dstv.com/en-ke/news/129397/multichoice-to-air-the-new-football-season-games-on-dstv"
+      ]
     },
     {
       "league": "Bundesliga",
       "sport": "football",
-      "match": ["bundesliga"],
+      "match": [
+        "bundesliga"
+      ],
       "broadcasters": [
         {
           "name": "StarTimes",
@@ -60,12 +92,19 @@
         }
       ],
       "verified": false,
-      "verifiedBy": null
+      "verifiedBy": null,
+      "research": "CONFLICTING: StarTimes all-media 2024/25-2026/27 vs reports naming Canal+ in Kenya; Bundesliga also runs its own direct-to-consumer service in Kenya.",
+      "sources": [
+        "https://www.graphic.com.gh/sports/sports-news/startimes-renew-broadcasting-rights-of-bundesliga.html",
+        "https://www.sportcal.com/media/bundesliga-expands-dtc-coverage-in-africa-to-kenya-nigeria/"
+      ]
     },
     {
       "league": "Serie A",
       "sport": "football",
-      "match": ["serie a"],
+      "match": [
+        "serie a"
+      ],
       "broadcasters": [
         {
           "name": "StarTimes",
@@ -75,12 +114,19 @@
         }
       ],
       "verified": false,
-      "verifiedBy": null
+      "verifiedBy": null,
+      "research": "SportyTV free-to-air rights in English-speaking sub-Saharan Africa, sublicensed in Kenya; SuperSport also lists Serie A on DStv Kenya. Draft says StarTimes: likely wrong.",
+      "sources": [
+        "https://www.sportcal.com/media/sportytv-lands-laliga-and-serie-a-rights-renews-efl-deal/",
+        "https://www.dstv.com/en-ke/news/129397/multichoice-to-air-the-new-football-season-games-on-dstv"
+      ]
     },
     {
       "league": "Ligue 1",
       "sport": "football",
-      "match": ["ligue 1"],
+      "match": [
+        "ligue 1"
+      ],
       "broadcasters": [
         {
           "name": "StarTimes",
@@ -90,12 +136,18 @@
         }
       ],
       "verified": false,
-      "verifiedBy": null
+      "verifiedBy": null,
+      "research": "No public source found on 5 Dec; needs checking.",
+      "sources": []
     },
     {
       "league": "Africa Cup of Nations (CAF)",
       "sport": "football",
-      "match": ["afcon", "africa cup of nations", "caf"],
+      "match": [
+        "afcon",
+        "africa cup of nations",
+        "caf"
+      ],
       "broadcasters": [
         {
           "name": "KBC",
@@ -103,15 +155,24 @@
           "freeToAir": true,
           "note": "Check national free-to-air rights per tournament"
         },
-        { "name": "SuperSport", "platform": "DStv / GOtv", "freeToAir": false }
+        {
+          "name": "SuperSport",
+          "platform": "DStv / GOtv",
+          "freeToAir": false
+        }
       ],
       "verified": false,
-      "verifiedBy": null
+      "verifiedBy": null,
+      "research": "No public source found on 5 Dec; needs checking.",
+      "sources": []
     },
     {
       "league": "Harambee Stars (FKF)",
       "sport": "football",
-      "match": ["harambee stars", "fkf"],
+      "match": [
+        "harambee stars",
+        "fkf"
+      ],
       "broadcasters": [
         {
           "name": "KBC / FKF TV",
@@ -121,53 +182,102 @@
         }
       ],
       "verified": false,
-      "verifiedBy": null
+      "verifiedBy": null,
+      "research": "No public source found on 5 Dec; needs checking.",
+      "sources": []
     },
     {
       "league": "NBA",
       "sport": "basketball",
-      "match": ["nba"],
+      "match": [
+        "nba"
+      ],
       "broadcasters": [
-        { "name": "NBA League Pass", "platform": "NBA app", "freeToAir": false },
-        { "name": "ESPN Africa", "platform": "DStv", "freeToAir": false, "note": "Check" }
+        {
+          "name": "NBA League Pass",
+          "platform": "NBA app",
+          "freeToAir": false
+        },
+        {
+          "name": "ESPN Africa",
+          "platform": "DStv",
+          "freeToAir": false,
+          "note": "Check"
+        }
       ],
       "verified": false,
-      "verifiedBy": null
+      "verifiedBy": null,
+      "research": "NBA League Pass sold in Kenya, including via Safaricom.",
+      "sources": [
+        "https://africa.nba.com/league-pass",
+        "https://support.watch.nba.com/hc/en-us/articles/28094433043351-League-Pass-with-Safaricom"
+      ]
     },
     {
       "league": "Basketball Africa League",
       "sport": "basketball",
-      "match": ["basketball africa league", "bal"],
+      "match": [
+        "basketball africa league",
+        "bal"
+      ],
       "broadcasters": [
-        { "name": "NBA app / partner TV", "platform": "Check per season", "freeToAir": false }
+        {
+          "name": "NBA app / partner TV",
+          "platform": "Check per season",
+          "freeToAir": false
+        }
       ],
       "verified": false,
-      "verifiedBy": null
+      "verifiedBy": null,
+      "research": "2026 season: Canal+ (pan-Africa), TV5 Monde and national broadcasters; Kenyan free-to-air partner not named.",
+      "sources": [
+        "https://www.thisdaylive.com/2026/03/28/record-marketing-merchandising-partners-back-2026-bal-season"
+      ]
     },
     {
       "league": "EuroLeague",
       "sport": "basketball",
-      "match": ["euroleague"],
+      "match": [
+        "euroleague"
+      ],
       "broadcasters": [
-        { "name": "EuroLeague TV", "platform": "EuroLeague pass", "freeToAir": false }
+        {
+          "name": "EuroLeague TV",
+          "platform": "EuroLeague pass",
+          "freeToAir": false
+        }
       ],
       "verified": false,
-      "verifiedBy": null
+      "verifiedBy": null,
+      "research": "No public source found on 5 Dec; needs checking.",
+      "sources": []
     },
     {
       "league": "FIBA",
       "sport": "basketball",
-      "match": ["fiba"],
+      "match": [
+        "fiba"
+      ],
       "broadcasters": [
-        { "name": "Courtside 1891", "platform": "FIBA's own streaming service", "freeToAir": false }
+        {
+          "name": "Courtside 1891",
+          "platform": "FIBA's own streaming service",
+          "freeToAir": false
+        }
       ],
       "verified": false,
-      "verifiedBy": null
+      "verifiedBy": null,
+      "research": "ESPN Africa holds an exclusive FIBA deal across sub-Saharan Africa (check whether Courtside 1891 is available in Kenya).",
+      "sources": [
+        "https://about.fiba.basketball/en/news/exclusive-agreement-brings-fiba-basketball-to-espn-africa-viewers-across-sub-saharan-region"
+      ]
     },
     {
       "league": "UFC",
       "sport": "combat",
-      "match": ["ufc"],
+      "match": [
+        "ufc"
+      ],
       "broadcasters": [
         {
           "name": "UFC Fight Pass",
@@ -177,12 +287,17 @@
         }
       ],
       "verified": false,
-      "verifiedBy": null
+      "verifiedBy": null,
+      "research": "No public source found on 5 Dec; needs checking.",
+      "sources": []
     },
     {
       "league": "ONE Championship",
       "sport": "combat",
-      "match": ["one championship", "one fc"],
+      "match": [
+        "one championship",
+        "one fc"
+      ],
       "broadcasters": [
         {
           "name": "ONE Championship",
@@ -192,12 +307,17 @@
         }
       ],
       "verified": false,
-      "verifiedBy": null
+      "verifiedBy": null,
+      "research": "No public source found on 5 Dec; needs checking.",
+      "sources": []
     },
     {
       "league": "Boxing (DAZN)",
       "sport": "combat",
-      "match": ["dazn", "matchroom"],
+      "match": [
+        "dazn",
+        "matchroom"
+      ],
       "broadcasters": [
         {
           "name": "DAZN",
@@ -207,12 +327,18 @@
         }
       ],
       "verified": false,
-      "verifiedBy": null
+      "verifiedBy": null,
+      "research": "No public source found on 5 Dec; needs checking.",
+      "sources": []
     },
     {
       "league": "HSBC SVNS (World Rugby Sevens)",
       "sport": "rugby",
-      "match": ["svns", "sevens", "shujaa"],
+      "match": [
+        "svns",
+        "sevens",
+        "shujaa"
+      ],
       "broadcasters": [
         {
           "name": "SuperSport",
@@ -222,31 +348,68 @@
         }
       ],
       "verified": false,
-      "verifiedBy": null
+      "verifiedBy": null,
+      "research": "No public source found on 5 Dec; needs checking.",
+      "sources": []
     },
     {
       "league": "Six Nations",
       "sport": "rugby",
-      "match": ["six nations"],
-      "broadcasters": [{ "name": "SuperSport", "platform": "DStv / GOtv", "freeToAir": false }],
+      "match": [
+        "six nations"
+      ],
+      "broadcasters": [
+        {
+          "name": "SuperSport",
+          "platform": "DStv / GOtv",
+          "freeToAir": false
+        }
+      ],
       "verified": false,
-      "verifiedBy": null
+      "verifiedBy": null,
+      "research": "Six Nations broadcaster list shows SuperSport across African countries (page undated).",
+      "sources": [
+        "https://sixnationsrugby.com/en/m6n/where-to-watch-guinness-six-nations"
+      ]
     },
     {
       "league": "United Rugby Championship",
       "sport": "rugby",
-      "match": ["united rugby championship", "urc"],
-      "broadcasters": [{ "name": "SuperSport", "platform": "DStv / GOtv", "freeToAir": false }],
+      "match": [
+        "united rugby championship",
+        "urc"
+      ],
+      "broadcasters": [
+        {
+          "name": "SuperSport",
+          "platform": "DStv / GOtv",
+          "freeToAir": false
+        }
+      ],
       "verified": false,
-      "verifiedBy": null
+      "verifiedBy": null,
+      "research": "SuperSport/DStv exclusive in sub-Saharan Africa (renewed June 2026).",
+      "sources": [
+        "https://springboks.rugby/news-features/articles/2026/6/3/supersport-and-dstv-extend-exclusive-vodacom-urc-rights-in-sub-saharan-africa"
+      ]
     },
     {
       "league": "Super Rugby",
       "sport": "rugby",
-      "match": ["super rugby"],
-      "broadcasters": [{ "name": "SuperSport", "platform": "DStv / GOtv", "freeToAir": false }],
+      "match": [
+        "super rugby"
+      ],
+      "broadcasters": [
+        {
+          "name": "SuperSport",
+          "platform": "DStv / GOtv",
+          "freeToAir": false
+        }
+      ],
       "verified": false,
-      "verifiedBy": null
+      "verifiedBy": null,
+      "research": "No public source found on 5 Dec; needs checking.",
+      "sources": []
     }
   ]
 }
