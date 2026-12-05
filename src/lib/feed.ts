@@ -114,7 +114,7 @@ export interface FeedRow {
  * each row samples ~40 titles from its ~200-title pool, and no title appears twice on the
  * page. "Top 10" stays stable (TMDB trending order).
  */
-export function buildFeed(
+export async function buildFeed(
   scope: string,
   rows: RowInfo[],
   opts: {
@@ -122,7 +122,7 @@ export function buildFeed(
     hidden?: string[];
     top10?: { label: string; fromRowId: string; position: number };
   },
-): FeedRow[] {
+): Promise<FeedRow[]> {
   // Hidden ("Not for me") titles count as already used, so no row picks them.
   const used = new Set<string>(opts.hidden);
   const out: FeedRow[] = [];
@@ -131,8 +131,8 @@ export function buildFeed(
   if (opts.top10) {
     const ids = (
       opts.freeOnly
-        ? getRowPool(scope, opts.top10.fromRowId, true).map((p) => p.id)
-        : getRowIds(scope, opts.top10.fromRowId, 20)
+        ? (await getRowPool(scope, opts.top10.fromRowId, true)).map((p) => p.id)
+        : await getRowIds(scope, opts.top10.fromRowId, 20)
     )
       .filter((id) => !used.has(id))
       .slice(0, 10);
@@ -156,7 +156,7 @@ export function buildFeed(
       .map(({ r }) => r),
   ];
   for (const info of ordered) {
-    const picked = samplePool(getRowPool(scope, info.id, opts.freeOnly), ROW_SIZE, used);
+    const picked = samplePool(await getRowPool(scope, info.id, opts.freeOnly), ROW_SIZE, used);
     // A sensitive title is never a row's first (most visible) card.
     const firstSafe = picked.findIndex((p) => !p.sensitive);
     if (firstSafe > 0) picked.unshift(...picked.splice(firstSafe, 1));
@@ -176,7 +176,7 @@ const PAID_HERO_SHARE = 0.25;
  * Random hero from the scope's pool: free titles ~3 in 4 loads (always, with free-only),
  * weighted toward HD and trailers, skipping the profile's last few picks.
  */
-export function pickHero(
+export async function pickHero(
   scope: string,
   opts: {
     freeOnly: boolean;
@@ -187,19 +187,19 @@ export function pickHero(
     /** Prefs.pinnedHero: keep the hero already on screen (no re-roll on refresh). */
     pinned?: string | null;
   },
-): HeroTitle | null {
+): Promise<HeroTitle | null> {
   // Same page re-rendered: keep its hero if it is still allowed (not hidden, free-only ok).
   const prefix = `${scope}~`;
   if (opts.pinned?.startsWith(prefix)) {
     const id = opts.pinned.slice(prefix.length);
-    const item = getHeroPool(scope).find((h) => h.id === id);
+    const item = (await getHeroPool(scope)).find((h) => h.id === id);
     if (item && !opts.hidden?.includes(id) && (!opts.freeOnly || item.playable)) {
-      const [title] = getTitlesByIds([id]);
+      const [title] = await getTitlesByIds([id]);
       if (title) return toHero(title, loadProviders());
     }
   }
   const skip = new Set([...opts.recent, ...(opts.hidden ?? [])]);
-  const pool = getHeroPool(scope).filter((h) => !skip.has(h.id));
+  const pool = (await getHeroPool(scope)).filter((h) => !skip.has(h.id));
   const free = pool.filter((h) => h.playable);
   const paid = pool.filter((h) => !h.playable);
   let from: HeroPoolItem[];
@@ -208,7 +208,7 @@ export function pickHero(
   else from = free.length === 0 || Math.random() < PAID_HERO_SHARE ? paid : free;
   if (from.length === 0) return null;
   const [id] = sample(from, 1, new Set());
-  const [title] = getTitlesByIds([id]);
+  const [title] = await getTitlesByIds([id]);
   return title ? toHero(title, loadProviders()) : null;
 }
 
@@ -225,7 +225,7 @@ export interface DealtHero {
  * heroes, then 1 paid; recommender homes deal from one mixed deck. router.refresh keeps the
  * hero on screen (pinned). Falls back to the old weighted pick for catalogs without decks.
  */
-export function dealHero(
+export async function dealHero(
   scope: string,
   opts: {
     freeOnly: boolean;
@@ -233,21 +233,21 @@ export function dealHero(
     pinned?: string | null;
     decks: Record<string, string>;
   },
-): DealtHero {
+): Promise<DealtHero> {
   const prefix = `${scope}~`;
   if (opts.pinned?.startsWith(prefix)) {
     const id = opts.pinned.slice(prefix.length);
-    if (!opts.hidden?.includes(id) && deckOf(scope, id) !== null) {
-      const [title] = getTitlesByIds([id]);
+    if (!opts.hidden?.includes(id) && (await deckOf(scope, id)) !== null) {
+      const [title] = await getTitlesByIds([id]);
       if (title && (!opts.freeOnly || title.primarySource.type !== "external")) {
         return { hero: toHero(title, loadProviders()), deck: null };
       }
     }
   }
-  const meta = getDeckMeta(scope);
+  const meta = await getDeckMeta(scope);
   if (!meta) {
     return {
-      hero: pickHero(scope, { freeOnly: opts.freeOnly, recent: [], hidden: opts.hidden }),
+      hero: await pickHero(scope, { freeOnly: opts.freeOnly, recent: [], hidden: opts.hidden }),
       deck: null,
     };
   }
@@ -264,9 +264,9 @@ export function dealHero(
     state.k++;
     const n = d === 2 ? meta.all : d === 1 ? meta.free : meta.paid;
     if (n === 0) break;
-    const id = getDeckId(scope, d, dealIndex(state, d, n));
+    const id = await getDeckId(scope, d, dealIndex(state, d, n));
     if (!id || hidden.has(id)) continue;
-    const [title] = getTitlesByIds([id]);
+    const [title] = await getTitlesByIds([id]);
     if (!title) continue;
     if (opts.freeOnly && title.primarySource.type === "external") continue;
     return {

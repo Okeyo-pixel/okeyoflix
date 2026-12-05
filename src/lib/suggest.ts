@@ -23,16 +23,16 @@ function kenya(): Set<string> {
  * anime / K-drama / kids' animation, RGee's case-of-the-week procedurals) and get the list
  * re-ranked by taste match, keeping TMDB's order as the main signal. Primary-key reads only.
  */
-export function moreLikeThis(
+export async function moreLikeThis(
   candidateIds: string[],
   profile: ProfileId | null,
   hidden: string[],
   limit = 18,
-): CardTitle[] {
+): Promise<CardTitle[]> {
   const skip = new Set(hidden);
   const ids = candidateIds.filter((id) => !skip.has(id));
   const spec = profile ? PROFILES[profile] : null;
-  if (!spec?.taste || !spec.audience) return getCardsByIds(ids.slice(0, limit));
+  if (!spec?.taste || !spec.audience) return await getCardsByIds(ids.slice(0, limit));
 
   const ctx: RuleContext = {
     currentYear: 0,
@@ -41,13 +41,13 @@ export function moreLikeThis(
     taste: spec.taste,
     audience: spec.audience,
   };
-  const titles = getTitlesByIds(ids).filter((t) => fitsAudience(t, spec.audience!, ctx));
+  const titles = (await getTitlesByIds(ids)).filter((t) => fitsAudience(t, spec.audience!, ctx));
   const n = titles.length;
   const score = new Map(
     titles.map((t, i) => [t.id, 1.5 * (1 - i / Math.max(1, n)) + tasteMatch(t, spec.taste!, ctx)]),
   );
   const ranked = [...titles].sort((a, b) => (score.get(b.id) ?? 0) - (score.get(a.id) ?? 0));
-  return getCardsByIds(ranked.slice(0, limit).map((t) => t.id));
+  return await getCardsByIds(ranked.slice(0, limit).map((t) => t.id));
 }
 
 // ------------------------------------------------------------------ Phase 8: history-based
@@ -78,12 +78,12 @@ const MAX_CANDIDATES = 600;
  * "Not for me" titles never appear; Maurice/RGee keep their audience rules (languages, kinds).
  * Empty when there is no history (the home keeps its taste rows). Primary-key reads only.
  */
-export function suggestFor(profile: ProfileId, s: Signals, limit = 24): Suggestions {
+export async function suggestFor(profile: ProfileId, s: Signals, limit = 24): Promise<Suggestions> {
   const spec = PROFILES[profile];
   const positive = [...new Set([...s.liked, ...s.watched, ...s.myList])].slice(0, MAX_SIGNALS);
   if (positive.length === 0) return { topPicks: [], because: null };
-  const seeds = getTitlesByIds(positive);
-  const negative = getTitlesByIds(s.disliked.slice(0, MAX_SIGNALS));
+  const seeds = await getTitlesByIds(positive);
+  const negative = await getTitlesByIds(s.disliked.slice(0, MAX_SIGNALS));
   const exclude = new Set([...positive, ...s.disliked, ...s.hidden]);
   const ctx: RuleContext | null = spec.audience
     ? {
@@ -115,7 +115,7 @@ export function suggestFor(profile: ProfileId, s: Signals, limit = 24): Suggesti
   const candIds = [...new Set(seeds.flatMap((t) => t.tmdbRecommendationIds))]
     .filter((id) => !exclude.has(id))
     .slice(0, MAX_CANDIDATES);
-  const cands = getTitlesByIds(candIds).filter(
+  const cands = (await getTitlesByIds(candIds)).filter(
     (t) => fits(t) && !t.sport && (!ctx || fitsAudience(t, spec.audience!, ctx)),
   );
   const score = (t: (typeof cands)[number]): number => {
@@ -137,11 +137,11 @@ export function suggestFor(profile: ProfileId, s: Signals, limit = 24): Suggesti
 
   // Because You Watched: the most recent watched title that has recommendations.
   let because: Suggestions["because"] = null;
-  const watchedTitles = new Map(getTitlesByIds(s.watched.slice(0, 10)).map((t) => [t.id, t]));
+  const watchedTitles = new Map((await getTitlesByIds(s.watched.slice(0, 10))).map((t) => [t.id, t]));
   for (const id of s.watched.slice(0, 10)) {
     const t = watchedTitles.get(id);
     if (!t || t.tmdbRecommendationIds.length === 0) continue;
-    const cards = moreLikeThis(
+    const cards = await moreLikeThis(
       t.tmdbRecommendationIds.filter((x) => !exclude.has(x)),
       profile,
       s.hidden,
@@ -151,5 +151,5 @@ export function suggestFor(profile: ProfileId, s: Signals, limit = 24): Suggesti
       break;
     }
   }
-  return { topPicks: getCardsByIds(ranked), because };
+  return { topPicks: await getCardsByIds(ranked), because };
 }

@@ -12,7 +12,7 @@ import { getTitleDetail, popularSlugs, sportsWhereToWatch } from "@/lib/title";
  * client navigation to /title/[slug] from anywhere in the app. A refresh shows the full page.
  */
 export async function generateStaticParams() {
-  return popularSlugs().map((slug) => ({ slug }));
+  return (await popularSlugs()).map((slug) => ({ slug }));
 }
 
 export default function TitleModalPage({ params }: PageProps<"/title/[slug]">) {
@@ -31,7 +31,7 @@ async function ModalBody({ params }: Pick<PageProps<"/title/[slug]">, "params">)
   if (!data) notFound();
   // Per profile: its audience rules, "Not for me" titles and taste (cookies, per request).
   const prefs = await readPrefs();
-  const similar = moreLikeThis(data.similarIds, prefs.profile, prefs.hidden);
+  const similar = await moreLikeThis(data.similarIds, prefs.profile, prefs.hidden);
   return (
     <TitleDetail
       data={data}

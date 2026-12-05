@@ -6,7 +6,7 @@ import type { Decade, LengthBucket, TitleKind } from "@/lib/types";
  * Title search (BUILD_PLAN Phase 7): FTS5 over the full catalog, with filters. The client
  * debounces; responses are cached briefly (the catalog only changes on export).
  */
-export function GET(req: NextRequest) {
+export async function GET(req: NextRequest) {
   const sp = req.nextUrl.searchParams;
   const str = (k: string) => sp.get(k)?.trim() || undefined;
   const q: SearchQuery = {
@@ -21,7 +21,7 @@ export function GET(req: NextRequest) {
     free: sp.get("free") === "1",
     provider: str("provider"),
   };
-  const result = searchCards(q);
+  const result = await searchCards(q);
   return NextResponse.json(result, {
     headers: { "Cache-Control": "public, max-age=300, stale-while-revalidate=3600" },
   });

@@ -15,7 +15,7 @@ import { getTitleDetail, popularSlugs, sportsWhereToWatch } from "@/lib/title";
  * served from the shared App Shell, rendered on first visit and then cached (ISR).
  */
 export async function generateStaticParams() {
-  return popularSlugs().map((slug) => ({ slug }));
+  return (await popularSlugs()).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/title/[slug]">): Promise<Metadata> {
@@ -49,7 +49,7 @@ async function TitleBody({ params }: Pick<PageProps<"/title/[slug]">, "params">)
   if (!data) notFound();
   // Per profile: its audience rules, "Not for me" titles and taste (cookies, per request).
   const prefs = await readPrefs();
-  const similar = moreLikeThis(data.similarIds, prefs.profile, prefs.hidden);
+  const similar = await moreLikeThis(data.similarIds, prefs.profile, prefs.hidden);
   return (
     <TitleDetail
       data={data}

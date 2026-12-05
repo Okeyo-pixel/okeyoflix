@@ -1,8 +1,6 @@
 // Server-only module (uses node:fs via better-sqlite3): import from server components / route handlers.
-import fs from "node:fs";
-import path from "node:path";
 import zlib from "node:zlib";
-import Database from "better-sqlite3";
+import { catalogDriver, localHandle } from "./catalog-driver";
 import type { CardTitle } from "./card";
 import type { Decade, LengthBucket, QualityLabel, Title, TitleKind } from "./types";
 
@@ -15,44 +13,6 @@ import type { Decade, LengthBucket, QualityLabel, Title, TitleKind } from "./typ
 /** Title JSON is stored brotli-compressed (see scripts/export-catalog.ts). */
 function decode(data: Buffer): Title {
   return JSON.parse(zlib.brotliDecompressSync(data).toString("utf8")) as Title;
-}
-
-/**
- * data/catalog.json names the current export (scripts/export-catalog.ts writes a new versioned
- * file each time). It's re-checked at most every 10 s, so a fresh export goes live without
- * restarting the server. Falls back to data/catalog.db (pre-versioning exports).
- */
-const DATA_DIR = path.join(process.cwd(), "data");
-const RECHECK_MS = 10_000;
-let db: Database.Database | null = null;
-let openFile = "";
-let checkedAt = -Infinity;
-
-function currentFile(): string {
-  try {
-    const p = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "catalog.json"), "utf8")) as {
-      file?: string;
-    };
-    if (p.file && /^catalog-\d{14}\.db$/.test(p.file)) return p.file;
-  } catch {
-    /* no pointer yet */
-  }
-  return "catalog.db";
-}
-
-function conn(): Database.Database {
-  // performance.now(): elapsed-time check only (Date.now() is disallowed while prerendering).
-  const now = performance.now();
-  if (db && now - checkedAt < RECHECK_MS) return db;
-  checkedAt = now;
-  const file = currentFile();
-  if (!db || file !== openFile) {
-    const next = new Database(path.join(DATA_DIR, file), { readonly: true, fileMustExist: true });
-    db?.close();
-    db = next;
-    openFile = file;
-  }
-  return db;
 }
 
 // ------------------------------------------------------------------ query helper + dev log
@@ -68,10 +28,10 @@ const checkedPlans = new Set<string>();
 
 function checkPlan(sql: string, args: unknown[]): void {
   if (checkedPlans.has(sql)) return;
+  const local = localHandle();
+  if (!local) return; // Turso: plans are checked by scripts/check-turso.ts
   checkedPlans.add(sql);
-  const plan = conn()
-    .prepare(`EXPLAIN QUERY PLAN ${sql}`)
-    .all(...args) as { detail: string }[];
+  const plan = local.prepare(`EXPLAIN QUERY PLAN ${sql}`).all(...args) as { detail: string }[];
   // "SCAN x" without an index = reads every row. (SCAN ... USING INDEX walks an index range.)
   // An FTS5 MATCH ("VIRTUAL TABLE INDEX n:M…") reads only the matching rows: not a scan.
   const scans = plan.filter(
@@ -86,17 +46,17 @@ function checkPlan(sql: string, args: unknown[]): void {
   }
 }
 
-function run<T>(
+async function run<T>(
   label: string,
   sql: string,
   args: unknown[],
   mode: "all" | "get",
   rowsRead?: number,
-): T {
+): Promise<T> {
   if (DEV) checkPlan(sql, args);
   const start = performance.now();
-  const stmt = conn().prepare(sql);
-  const result = (mode === "all" ? stmt.all(...args) : stmt.get(...args)) as T;
+  const d = catalogDriver();
+  const result = (mode === "all" ? await d.all(sql, args) : await d.get(sql, args)) as T;
   if (LOG) {
     const n = Array.isArray(result) ? result.length : result ? 1 : 0;
     console.log(
@@ -160,8 +120,8 @@ function pageArgs(page?: number, pageSize?: number): { page: number; pageSize: n
 }
 
 /** Pre-counted facet size across the given kinds (no row reads). */
-function facetSize(facet: string, kinds: string[]): number {
-  const rows = run<{ n: number }[]>(
+async function facetSize(facet: string, kinds: string[]): Promise<number> {
+  const rows = await run<{ n: number }[]>(
     "facet_counts",
     `SELECT n FROM facet_counts WHERE facet = ? AND kind IN (${kinds.map(() => "?").join(",")})`,
     [facet, ...kinds],
@@ -175,16 +135,16 @@ function facetSize(facet: string, kinds: string[]): number {
  * and check the remaining filters on its denormalised columns. Reads ≈ that facet's size
  * (or just offset + page size when it's the only filter), never the whole catalog.
  */
-function browseRows<C extends "card" | "data">(
+async function browseRows<C extends "card" | "data">(
   column: C,
   q: BrowseQuery,
-): {
+): Promise<{
   rows: Record<C, C extends "card" ? string : Buffer>[];
   total: number;
   page: number;
   pageSize: number;
   next: Paged<unknown>["next"];
-} {
+}> {
   // kind "*" facet entries cover "any kind" as one ordered range (no merge/sort).
   const kinds: string[] = [q.kind ?? "*"];
   // Candidate driving facets for the active filters; the smallest one wins.
@@ -195,9 +155,11 @@ function browseRows<C extends "card" | "data">(
   if (q.documentary) candidates.push("doc");
   if (q.decade) candidates.push(`d:${q.decade}`);
   if (q.lengthBucket) candidates.push(`l:${q.lengthBucket}`);
-  const sized = candidates.map((c) => ({ facet: c, n: facetSize(c, kinds) }));
+  const sized = await Promise.all(
+    candidates.map(async (c) => ({ facet: c, n: await facetSize(c, kinds) })),
+  );
   sized.sort((a, b) => a.n - b.n);
-  const driver = sized[0] ?? { facet: "all", n: facetSize("all", kinds) };
+  const driver = sized[0] ?? { facet: "all", n: await facetSize("all", kinds) };
 
   const where = [`f.facet = ?`, `f.kind IN (${kinds.map(() => "?").join(",")})`];
   const args: (string | number)[] = [driver.facet, ...kinds];
@@ -246,14 +208,16 @@ function browseRows<C extends "card" | "data">(
     ? -1
     : residual === 0
       ? driver.n
-      : run<{ n: number }>(
-          `count ${driver.facet}`,
-          `SELECT COUNT(*) AS n FROM ${from} ${clause}`,
-          args,
-          "get",
-          driver.n,
+      : (
+          await run<{ n: number }>(
+            `count ${driver.facet}`,
+            `SELECT COUNT(*) AS n FROM ${from} ${clause}`,
+            args,
+            "get",
+            driver.n,
+          )
         ).n;
-  const rows = run<Record<C, C extends "card" ? string : Buffer>[]>(
+  const rows = await run<Record<C, C extends "card" ? string : Buffer>[]>(
     `page ${driver.facet}`,
     `SELECT b.${column} AS ${column}, f.popularity AS _pop, f.id AS _id
      FROM ${from} JOIN title_blobs b ON b.id = f.id
@@ -288,8 +252,8 @@ function paged<T>(
 }
 
 /** Full titles (heavier: decodes each row). */
-export function browse(query: BrowseQuery = {}): Paged<Title> {
-  const r = browseRows("data", query);
+export async function browse(query: BrowseQuery = {}): Promise<Paged<Title>> {
+  const r = await browseRows("data", query);
   return paged(
     r.rows.map((x) => decode(x.data as Buffer)),
     r.total,
@@ -300,8 +264,8 @@ export function browse(query: BrowseQuery = {}): Paged<Title> {
 }
 
 /** Cards only (fast): for grids. */
-export function browseCards(query: BrowseQuery = {}): Paged<CardTitle> {
-  const r = browseRows("card", query);
+export async function browseCards(query: BrowseQuery = {}): Promise<Paged<CardTitle>> {
+  const r = await browseRows("card", query);
   return paged(
     r.rows.map((x) => JSON.parse(x.card as string) as CardTitle),
     r.total,
@@ -324,8 +288,8 @@ export interface RowInfo {
 }
 
 /** Rows for a profile ("maurice") or page ("page:movies"), in display order. */
-export function getRows(scope: string): RowInfo[] {
-  return run<RowInfo[]>(
+export async function getRows(scope: string): Promise<RowInfo[]> {
+  return await run<RowInfo[]>(
     `rows ${scope}`,
     "SELECT id, label, type, total FROM rows WHERE scope = ? ORDER BY pos",
     [scope],
@@ -333,47 +297,56 @@ export function getRows(scope: string): RowInfo[] {
   );
 }
 
-export function getRow(scope: string, rowId: string): RowInfo | null {
+export async function getRow(scope: string, rowId: string): Promise<RowInfo | null> {
   return (
-    run<RowInfo | undefined>(
+    (await run<RowInfo | undefined>(
       `row ${scope}/${rowId}`,
       "SELECT id, label, type, total FROM rows WHERE scope = ? AND id = ?",
       [scope, rowId],
       "get",
-    ) ?? null
+    )) ?? null
   );
 }
 
-export function getRowCards(scope: string, rowId: string, offset = 0, limit = 40): CardTitle[] {
-  return run<{ card: string }[]>(
-    `row cards ${scope}/${rowId}`,
-    `SELECT b.card FROM row_items r JOIN title_blobs b ON b.id = r.title_id
+export async function getRowCards(
+  scope: string,
+  rowId: string,
+  offset = 0,
+  limit = 40,
+): Promise<CardTitle[]> {
+  return (
+    await run<{ card: string }[]>(
+      `row cards ${scope}/${rowId}`,
+      `SELECT b.card FROM row_items r JOIN title_blobs b ON b.id = r.title_id
      WHERE r.scope = ? AND r.row_id = ? ORDER BY r.pos LIMIT ? OFFSET ?`,
-    [scope, rowId, limit, offset],
-    "all",
-    offset + limit,
+      [scope, rowId, limit, offset],
+      "all",
+      offset + limit,
+    )
   ).map((r) => JSON.parse(r.card) as CardTitle);
 }
 
-export function getRowIds(scope: string, rowId: string, limit = 40): string[] {
-  return run<{ title_id: string }[]>(
-    `row ids ${scope}/${rowId}`,
-    "SELECT title_id FROM row_items WHERE scope = ? AND row_id = ? ORDER BY pos LIMIT ?",
-    [scope, rowId, limit],
-    "all",
+export async function getRowIds(scope: string, rowId: string, limit = 40): Promise<string[]> {
+  return (
+    await run<{ title_id: string }[]>(
+      `row ids ${scope}/${rowId}`,
+      "SELECT title_id FROM row_items WHERE scope = ? AND row_id = ? ORDER BY pos LIMIT ?",
+      [scope, rowId, limit],
+      "all",
+    )
   ).map((r) => r.title_id);
 }
-export function getRowPage(
+export async function getRowPage(
   scope: string,
   rowId: string,
   page = 1,
   pageSize = 40,
-): Paged<CardTitle> {
-  const info = getRow(scope, rowId);
+): Promise<Paged<CardTitle>> {
+  const info = await getRow(scope, rowId);
   const p = pageArgs(page, pageSize);
   if (!info) return paged([], 0, 1, p.pageSize);
   return paged(
-    getRowCards(scope, rowId, (p.page - 1) * p.pageSize, p.pageSize),
+    await getRowCards(scope, rowId, (p.page - 1) * p.pageSize, p.pageSize),
     info.total,
     p.page,
     p.pageSize,
@@ -396,14 +369,20 @@ const POOL = 200;
  * A row's sampling pool: its first ~200 titles with weights (NEXT_STEPS 5.3). freeOnly keeps
  * playable titles (scans at most the row's stored list, by primary key).
  */
-export function getRowPool(scope: string, rowId: string, freeOnly = false): PoolItem[] {
-  return run<{ id: string; w: number; sensitive: number }[]>(
-    `pool ${scope}/${rowId}${freeOnly ? " free" : ""}`,
-    `SELECT title_id AS id, w, sensitive FROM row_items WHERE scope = ? AND row_id = ?${
-      freeOnly ? " AND playable = 1" : ""
-    } ORDER BY pos LIMIT ?`,
-    [scope, rowId, POOL],
-    "all",
+export async function getRowPool(
+  scope: string,
+  rowId: string,
+  freeOnly = false,
+): Promise<PoolItem[]> {
+  return (
+    await run<{ id: string; w: number; sensitive: number }[]>(
+      `pool ${scope}/${rowId}${freeOnly ? " free" : ""}`,
+      `SELECT title_id AS id, w, sensitive FROM row_items WHERE scope = ? AND row_id = ?${
+        freeOnly ? " AND playable = 1" : ""
+      } ORDER BY pos LIMIT ?`,
+      [scope, rowId, POOL],
+      "all",
+    )
   ).map((r) => ({ id: r.id, w: r.w, sensitive: r.sensitive === 1 }));
 }
 
@@ -411,19 +390,21 @@ export interface HeroPoolItem extends PoolItem {
   playable: boolean;
 }
 
-export function getHeroPool(scope: string): HeroPoolItem[] {
-  return run<{ id: string; w: number; playable: number }[]>(
-    `hero pool ${scope}`,
-    "SELECT title_id AS id, w, playable FROM hero_pool WHERE scope = ? ORDER BY pos",
-    [scope],
-    "all",
+export async function getHeroPool(scope: string): Promise<HeroPoolItem[]> {
+  return (
+    await run<{ id: string; w: number; playable: number }[]>(
+      `hero pool ${scope}`,
+      "SELECT title_id AS id, w, playable FROM hero_pool WHERE scope = ? ORDER BY pos",
+      [scope],
+      "all",
+    )
   ).map((r) => ({ id: r.id, w: r.w, playable: r.playable === 1 }));
 }
 
 // ------------------------------------------------------------------ titles
 
-export function getTitleBySlug(slug: string): Title | null {
-  const row = run<{ data: Buffer } | undefined>(
+export async function getTitleBySlug(slug: string): Promise<Title | null> {
+  const row = await run<{ data: Buffer } | undefined>(
     `title ${slug}`,
     "SELECT b.data FROM titles t JOIN title_blobs b ON b.id = t.id WHERE t.slug = ?",
     [slug],
@@ -432,9 +413,9 @@ export function getTitleBySlug(slug: string): Title | null {
   return row ? decode(row.data) : null;
 }
 
-export function getTitlesByIds(ids: string[]): Title[] {
+export async function getTitlesByIds(ids: string[]): Promise<Title[]> {
   if (ids.length === 0) return [];
-  const rows = run<{ id: string; data: Buffer }[]>(
+  const rows = await run<{ id: string; data: Buffer }[]>(
     `titles ×${ids.length}`,
     `SELECT id, data FROM title_blobs WHERE id IN (${ids.map(() => "?").join(",")})`,
     ids,
@@ -445,9 +426,9 @@ export function getTitlesByIds(ids: string[]): Title[] {
   return ids.flatMap((id) => byId.get(id) ?? []);
 }
 
-export function getCardsByIds(ids: string[]): CardTitle[] {
+export async function getCardsByIds(ids: string[]): Promise<CardTitle[]> {
   if (ids.length === 0) return [];
-  const rows = run<{ id: string; card: string }[]>(
+  const rows = await run<{ id: string; card: string }[]>(
     `cards ×${ids.length}`,
     `SELECT id, card FROM title_blobs WHERE id IN (${ids.map(() => "?").join(",")})`,
     ids,
@@ -458,19 +439,21 @@ export function getCardsByIds(ids: string[]): CardTitle[] {
 }
 
 /** Genres present for a kind (or all kinds), most titles first (pre-counted at export). */
-export function genresFor(kind?: TitleKind, documentary?: boolean): string[] {
+export async function genresFor(kind?: TitleKind, documentary?: boolean): Promise<string[]> {
   const doc = documentary === undefined ? -1 : documentary ? 1 : 0;
-  return run<{ genre: string }[]>(
-    `genres ${kind ?? "*"}/${doc}`,
-    "SELECT genre FROM genres WHERE kind = ? AND doc = ? ORDER BY n DESC",
-    [kind ?? "*", doc],
-    "all",
+  return (
+    await run<{ genre: string }[]>(
+      `genres ${kind ?? "*"}/${doc}`,
+      "SELECT genre FROM genres WHERE kind = ? AND doc = ? ORDER BY n DESC",
+      [kind ?? "*", doc],
+      "all",
+    )
   ).map((r) => r.genre);
 }
 
 /** Total titles (stored at export, so no table scan). */
-export function catalogCount(): number {
-  const row = run<{ value: string } | undefined>(
+export async function catalogCount(): Promise<number> {
+  const row = await run<{ value: string } | undefined>(
     "count",
     "SELECT value FROM meta WHERE key = 'count'",
     [],
@@ -487,8 +470,8 @@ export interface ExtraRowInfo {
 }
 
 /** Number of endless-feed rows for a scope (pre-counted in meta). */
-export function extraRowCount(scope: string): number {
-  const row = run<{ value: string } | undefined>(
+export async function extraRowCount(scope: string): Promise<number> {
+  const row = await run<{ value: string } | undefined>(
     `extra count ${scope}`,
     "SELECT value FROM meta WHERE key = ?",
     [`extra:${scope}`],
@@ -498,8 +481,12 @@ export function extraRowCount(scope: string): number {
 }
 
 /** Endless-feed rows `pos` in [from, from + n): a primary-key range read. */
-export function getExtraRows(scope: string, from: number, n: number): ExtraRowInfo[] {
-  return run<ExtraRowInfo[]>(
+export async function getExtraRows(
+  scope: string,
+  from: number,
+  n: number,
+): Promise<ExtraRowInfo[]> {
+  return await run<ExtraRowInfo[]>(
     `extra rows ${scope} ${from}+${n}`,
     "SELECT id, label FROM extra_rows WHERE scope = ? AND pos >= ? AND pos < ? ORDER BY pos",
     [scope, from, from + n],
@@ -549,7 +536,7 @@ function ftsQuery(ws: string[]): string {
  * Full-catalog title search (FTS5 index; filters on the matched rows only), ranked by text
  * relevance and popularity. Under 100 ms for the full catalog.
  */
-export function searchCards(sq: SearchQuery): SearchResult {
+export async function searchCards(sq: SearchQuery): Promise<SearchResult> {
   const start = performance.now();
   const ws = words(sq.q);
   if (ws.length === 0) return { items: [], suggestion: null, ms: 0 };
@@ -568,7 +555,7 @@ export function searchCards(sq: SearchQuery): SearchResult {
   if (sq.hd) add("t.quality = ?", "HD");
   if (sq.free) add("t.playable = ?", 1);
   if (sq.provider) add("m.providers LIKE ?", `%|${sq.provider}|%`);
-  const rows = run<{ id: string; r: number; popularity: number }[]>(
+  const rows = await run<{ id: string; r: number; popularity: number }[]>(
     "search",
     `SELECT t.id, bm25(title_fts, 10.0, 1.0) AS r, t.popularity FROM title_fts
        JOIN titles t ON t.rowid = title_fts.rowid
@@ -583,38 +570,40 @@ export function searchCards(sq: SearchQuery): SearchResult {
     .sort((a, b) => score(b) - score(a))
     .slice(0, sq.limit ?? 48)
     .map((x) => x.id);
-  const items = getCardsByIds(ids);
-  const suggestion = items.length === 0 ? didYouMean(ws) : null;
+  const items = await getCardsByIds(ids);
+  const suggestion = items.length === 0 ? await didYouMean(ws) : null;
   return { items, suggestion, ms: Math.round(performance.now() - start) };
 }
 
 /** Closest known title word per word (same first two letters, edit distance ≤ 2). */
-function didYouMean(ws: string[]): string | null {
+async function didYouMean(ws: string[]): Promise<string | null> {
   let changed = false;
-  const out = ws.map((w) => {
-    if (w.length < 3) return w;
-    const prefix = w.slice(0, 2);
-    const cands = run<{ term: string; n: number }[]>(
-      "terms",
-      "SELECT term, n FROM terms WHERE term >= ? AND term < ? LIMIT 3000",
-      [prefix, `${prefix}\uffff`],
-      "all",
-    );
-    if (cands.some((c) => c.term === w)) return w;
-    let best: { term: string; d: number; n: number } | null = null;
-    for (const c of cands) {
-      if (Math.abs(c.term.length - w.length) > 2) continue;
-      const d = editDistance(w, c.term);
-      if (d <= 2 && (!best || d < best.d || (d === best.d && c.n > best.n))) {
-        best = { term: c.term, d, n: c.n };
+  const out = await Promise.all(
+    ws.map(async (w) => {
+      if (w.length < 3) return w;
+      const prefix = w.slice(0, 2);
+      const cands = await run<{ term: string; n: number }[]>(
+        "terms",
+        "SELECT term, n FROM terms WHERE term >= ? AND term < ? LIMIT 3000",
+        [prefix, `${prefix}\uffff`],
+        "all",
+      );
+      if (cands.some((c) => c.term === w)) return w;
+      let best: { term: string; d: number; n: number } | null = null;
+      for (const c of cands) {
+        if (Math.abs(c.term.length - w.length) > 2) continue;
+        const d = editDistance(w, c.term);
+        if (d <= 2 && (!best || d < best.d || (d === best.d && c.n > best.n))) {
+          best = { term: c.term, d, n: c.n };
+        }
       }
-    }
-    if (best) {
-      changed = true;
-      return best.term;
-    }
-    return w;
-  });
+      if (best) {
+        changed = true;
+        return best.term;
+      }
+      return w;
+    }),
+  );
   return changed ? out.join(" ") : null;
 }
 
@@ -633,8 +622,8 @@ function editDistance(a: string, b: string): number {
 }
 
 /** Search filter options stored at export: "providers" or "languages", most titles first. */
-export function metaList(key: "providers" | "languages"): string[] {
-  const row = run<{ value: string } | undefined>(
+export async function metaList(key: "providers" | "languages"): Promise<string[]> {
+  const row = await run<{ value: string } | undefined>(
     `meta ${key}`,
     "SELECT value FROM meta WHERE key = ?",
     [key],
@@ -654,8 +643,8 @@ export interface DeckMeta {
   all: number;
 }
 
-export function getDeckMeta(scope: string): DeckMeta | null {
-  const row = run<{ value: string } | undefined>(
+export async function getDeckMeta(scope: string): Promise<DeckMeta | null> {
+  const row = await run<{ value: string } | undefined>(
     `deck meta ${scope}`,
     "SELECT value FROM meta WHERE key = ?",
     [`deck:${scope}`],
@@ -665,8 +654,12 @@ export function getDeckMeta(scope: string): DeckMeta | null {
 }
 
 /** Title id at a deck position (primary-key lookup). deck: 1 free, 0 paid, 2 mixed. */
-export function getDeckId(scope: string, deck: 0 | 1 | 2, pos: number): string | null {
-  const row = run<{ id: string } | undefined>(
+export async function getDeckId(
+  scope: string,
+  deck: 0 | 1 | 2,
+  pos: number,
+): Promise<string | null> {
+  const row = await run<{ id: string } | undefined>(
     `deck ${scope}/${deck}`,
     "SELECT id FROM hero_deck WHERE scope = ? AND deck = ? AND pos = ?",
     [scope, deck, pos],
@@ -676,8 +669,8 @@ export function getDeckId(scope: string, deck: 0 | 1 | 2, pos: number): string |
 }
 
 /** Is this title in the scope's hero deck? Returns its deck, or null. (Indexed.) */
-export function deckOf(scope: string, id: string): 0 | 1 | 2 | null {
-  const row = run<{ deck: 0 | 1 | 2 } | undefined>(
+export async function deckOf(scope: string, id: string): Promise<0 | 1 | 2 | null> {
+  const row = await run<{ deck: 0 | 1 | 2 } | undefined>(
     `deck has ${scope}`,
     "SELECT deck FROM hero_deck WHERE scope = ? AND id = ?",
     [scope, id],

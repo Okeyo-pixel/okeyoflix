@@ -24,7 +24,7 @@ import type { ProvidersByTitle } from "@/lib/types";
 export const metadata: Metadata = { title: "Design system", robots: { index: false } };
 
 /** Dev-only style guide for approving the look (docs/ui-spec.md §4). */
-export default function DesignPage() {
+export default async function DesignPage() {
   if (process.env.NODE_ENV === "production") notFound();
 
   const providers = JSON.parse(
@@ -32,16 +32,16 @@ export default function DesignPage() {
   ) as ProvidersByTitle;
   const card = (t: Parameters<typeof toCard>[0]): CardTitle => toCard(t, providers[t.id] ?? []);
 
-  const playable = browse({ playable: true, kind: "movie", pageSize: 60 })
+  const playable = (await browse({ playable: true, kind: "movie", pageSize: 60 }))
     .items.filter((t) => t.posterUrl && t.backdropUrl)
     .slice(0, 8)
     .map(card);
-  const catalogOnly = browse({ playable: false, pageSize: 60 })
+  const catalogOnly = (await browse({ playable: false, pageSize: 60 }))
     .items.filter((t) => t.posterUrl && providers[t.id]?.length)
     .slice(0, 8)
     .map(card);
   const sample = playable.flatMap((p, i) => (catalogOnly[i] ? [catalogOnly[i], p] : [p]));
-  const docs = browse({ documentary: true, playable: true, pageSize: 12 }).items.map(card);
+  const docs = (await browse({ documentary: true, playable: true, pageSize: 12 })).items.map(card);
   const [featured] = sample;
 
   return (

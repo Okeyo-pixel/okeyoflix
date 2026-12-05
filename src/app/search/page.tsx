@@ -22,15 +22,15 @@ async function SearchBody({ searchParams }: Pick<PageProps<"/search">, "searchPa
   const prefs = await readPrefs();
   const q = typeof sp.q === "string" ? sp.q : "";
   // Empty state: popular titles (respecting "Free only").
-  const popular = browseCards({ pageSize: 18, playable: prefs.freeOnly ? true : undefined }).items;
+  const popular = (await browseCards({ pageSize: 18, playable: prefs.freeOnly ? true : undefined })).items;
   return (
     <SearchClient
       initialQuery={q}
       freeOnly={prefs.freeOnly}
       popular={popular}
-      genres={genresFor()}
-      providers={metaList("providers").slice(0, 20)}
-      languages={metaList("languages")}
+      genres={await genresFor()}
+      providers={(await metaList("providers")).slice(0, 20)}
+      languages={await metaList("languages")}
     />
   );
 }

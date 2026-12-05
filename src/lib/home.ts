@@ -7,8 +7,8 @@ import { lengthLabel, toCard } from "./card";
 import type { ProvidersByTitle, Title } from "./types";
 
 /** Rows the server can render now (rule rows). Personal/suggestion/live rows come later. */
-export function renderableRows(scope: string): RowInfo[] {
-  return getRows(scope).filter((r) => r.type === "rule");
+export async function renderableRows(scope: string): Promise<RowInfo[]> {
+  return (await getRows(scope)).filter((r) => r.type === "rule");
 }
 
 // The hero is picked per request from a pre-built pool: see pickHero in ./feed.ts.

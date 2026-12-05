@@ -14,7 +14,7 @@ const CANDIDATES = 80;
  * random offset chosen per page load, so every load walks the (pre-interleaved) row list from
  * a different place and samples fresh titles (fresh on refresh, §5.3). Primary-key reads only.
  */
-export function GET(req: NextRequest) {
+export async function GET(req: NextRequest) {
   const sp = req.nextUrl.searchParams;
   const scope = sp.get("scope") ?? "";
   const valid = isProfileId(scope) || (scope.startsWith("page:") && scope.slice(5) in PAGES);
@@ -26,25 +26,31 @@ export function GET(req: NextRequest) {
   const page = scope.startsWith("page:") ? PAGES[scope.slice(5) as PageId] : null;
   const freeOnly = !!page?.playable || req.cookies.get(FREE_ONLY_COOKIE)?.value === "1";
 
-  const count = extraRowCount(scope);
+  const count = await extraRowCount(scope);
   const from = batch * BATCH;
   if (count === 0 || from >= count) return NextResponse.json({ rows: [], done: true });
   const n = Math.min(BATCH, count - from);
   // Window [start + from, + n) on the row list, wrapping at the end (at most two range reads).
   const a = (start + from) % count;
   const infos = [
-    ...getExtraRows(scope, a, n),
-    ...getExtraRows(scope, 0, Math.max(0, a + n - count)),
+    ...(await getExtraRows(scope, a, n)),
+    ...(await getExtraRows(scope, 0, Math.max(0, a + n - count))),
   ];
 
-  const rows = infos.map((info) => {
-    const picked = samplePool(getRowPool(scope, `x:${info.id}`, freeOnly), CANDIDATES, new Set());
-    return {
-      id: `x:${info.id}`,
-      label: info.label,
-      ids: picked.map((p) => p.id),
-    };
-  });
+  const rows = await Promise.all(
+    infos.map(async (info) => {
+      const picked = samplePool(
+        await getRowPool(scope, `x:${info.id}`, freeOnly),
+        CANDIDATES,
+        new Set(),
+      );
+      return {
+        id: `x:${info.id}`,
+        label: info.label,
+        ids: picked.map((p) => p.id),
+      };
+    }),
+  );
   return NextResponse.json(
     { rows, done: from + n >= count },
     { headers: { "Cache-Control": "private, no-store" } },

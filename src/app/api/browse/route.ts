@@ -7,7 +7,7 @@ import { parseFilters, toQuery } from "@/lib/filters";
  * Next page of a section's filtered grid, for infinite scroll. `after` is the keyset cursor
  * ("<popularity>~<id>") returned by the previous page, so deep pages stay as cheap as the first.
  */
-export function GET(req: NextRequest) {
+export async function GET(req: NextRequest) {
   const sp = Object.fromEntries(req.nextUrl.searchParams);
   const pageId = sp.section as PageId;
   const spec = PAGES[pageId];
@@ -19,7 +19,7 @@ export function GET(req: NextRequest) {
   if (sep < 1 || !Number.isFinite(popularity)) {
     return NextResponse.json({ error: "bad cursor" }, { status: 400 });
   }
-  const result = browseCards({
+  const result = await browseCards({
     ...toQuery(filters, {
       kind: spec.kind ?? undefined,
       documentary: spec.documentary,

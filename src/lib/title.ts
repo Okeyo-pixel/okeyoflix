@@ -27,7 +27,7 @@ export interface TitleDetailData {
 
 const CANDIDATES = 60;
 
-function similarIds(t: Title): string[] {
+async function similarIds(t: Title): Promise<string[]> {
   const seen = new Set([t.id]);
   const out: CardTitle[] = [];
   const add = (cards: CardTitle[]) => {
@@ -39,7 +39,7 @@ function similarIds(t: Title): string[] {
     }
   };
   // TMDB's own recommendations first (primary-key lookups; ids outside the catalog drop out).
-  add(getCardsByIds(t.tmdbRecommendationIds.slice(0, 40)));
+  add(await getCardsByIds(t.tmdbRecommendationIds.slice(0, 40)));
   // Then popular titles of the same kind, narrowest match first (each an indexed facet walk):
   // same genre and decade (a 1921 silent comedy gets 1920s comedies), then same genre and
   // free/paid, then same genre; uploads without genres get documentaries or free titles.
@@ -59,7 +59,7 @@ function similarIds(t: Title): string[] {
       ];
   for (const q of steps) {
     if (out.length >= CANDIDATES) break;
-    add(browseCards({ ...q, pageSize: 60 }).items);
+    add((await browseCards({ ...q, pageSize: 60 })).items);
   }
   return out.map((c) => c.id);
 }
@@ -71,23 +71,23 @@ function similarIds(t: Title): string[] {
 export async function getTitleDetail(slug: string): Promise<TitleDetailData | null> {
   "use cache";
   cacheLife("hours");
-  const title = getTitleBySlug(slug);
+  const title = await getTitleBySlug(slug);
   if (!title) return null;
   const playable = title.primarySource.type !== "external";
   return {
     title,
     providers: playable ? [] : (loadProviders()[title.id] ?? []),
-    similarIds: similarIds(title),
+    similarIds: await similarIds(title),
   };
 }
 
 /** Prerendered at build: every profile's hero pool (the titles most likely to be opened). */
-export function popularSlugs(): string[] {
+export async function popularSlugs(): Promise<string[]> {
   const ids = new Set<string>();
   for (const scope of Object.keys(PROFILES)) {
-    for (const h of getHeroPool(scope)) ids.add(h.id);
+    for (const h of await getHeroPool(scope)) ids.add(h.id);
   }
-  return getCardsByIds([...ids]).map((c) => c.slug);
+  return (await getCardsByIds([...ids])).map((c) => c.slug);
 }
 
 // ------------------------------------------------------------------ sports (Phase 5)

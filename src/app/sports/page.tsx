@@ -39,8 +39,8 @@ async function SportsBody({ searchParams }: Pick<PageProps<"/sports">, "searchPa
   const spec = SPORTS.find((s) => s.id === param) ?? SPORTS[0];
   const scope = `sports:${spec.id}`;
   const prefs = await readPrefs();
-  const rows = renderableRows(scope);
-  const feed = buildFeed(scope, rows, { freeOnly: false, hidden: prefs.hidden });
+  const rows = await renderableRows(scope);
+  const feed = await buildFeed(scope, rows, { freeOnly: false, hidden: prefs.hidden });
   const live = liveInKenya(spec.id);
 
   return (

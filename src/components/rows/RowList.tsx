@@ -15,7 +15,7 @@ const EAGER_ROWS = 4;
  * Renders a page's rows (already sampled for this request by buildFeed): the first few on the
  * server, the rest lazily from their chosen ids, so de-duplication holds across the page.
  */
-export function RowList({
+export async function RowList({
   scope,
   feed,
   extra,
@@ -26,6 +26,10 @@ export function RowList({
   extra?: { at: number; node: ReactNode };
 }) {
   const seeAll = (id: string) => `/rows/${scopeToParam(scope)}/${encodeURIComponent(id)}`;
+  // Cards for the server-rendered rows (Top 10 and the first few), fetched in parallel.
+  const eager = await Promise.all(
+    feed.map((r, i) => (r.top10 || i < EAGER_ROWS ? getCardsByIds(r.ids) : null)),
+  );
   return (
     <div className="relative z-10 space-y-6 md:space-y-8">
       {feed.map((r, i) => {
@@ -44,7 +48,7 @@ export function RowList({
     if (r.top10) {
       return (
         <Row key={r.info.id} title={r.info.label}>
-          {getCardsByIds(r.ids).map((c, j) => (
+          {(eager[i] ?? []).map((c, j) => (
             <Top10Card key={c.id} card={c} rank={j + 1} />
           ))}
         </Row>
@@ -55,7 +59,7 @@ export function RowList({
         <LazyRow key={r.info.id} ids={r.ids} title={r.info.label} seeAllHref={seeAll(r.info.id)} />
       );
     }
-    const cards = getCardsByIds(r.ids);
+    const cards = eager[i] ?? [];
     const wide = isLandscapeRow(cards);
     return (
       <Row key={r.info.id} title={r.info.label} seeAllHref={seeAll(r.info.id)}>

@@ -12,7 +12,7 @@ import type { Episode, PlaybackSource } from "@/lib/types";
  */
 export async function generateMetadata({ params }: PageProps<"/watch/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const t = getTitleBySlug(slug);
+  const t = await getTitleBySlug(slug);
   return { title: t ? t.title : "Not found", robots: { index: false } };
 }
 
@@ -33,7 +33,7 @@ function byOrder(a: Episode, b: Episode): number {
 async function WatchBody({ params, searchParams }: PageProps<"/watch/[slug]">) {
   const { slug } = await params;
   const { e } = await searchParams;
-  const t = getTitleBySlug(slug);
+  const t = await getTitleBySlug(slug);
   if (!t) notFound();
 
   // Series: the requested episode, else the first one.

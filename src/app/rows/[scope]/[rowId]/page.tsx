@@ -10,7 +10,7 @@ export async function generateMetadata({
   params,
 }: PageProps<"/rows/[scope]/[rowId]">): Promise<Metadata> {
   const { scope, rowId } = await params;
-  const row = getRow(paramToScope(scope), decodeURIComponent(rowId));
+  const row = await getRow(paramToScope(scope), decodeURIComponent(rowId));
   return { title: row?.label ?? "Row" };
 }
 
@@ -37,10 +37,10 @@ async function RowGrid({
   const sp = await searchParams;
   const scope = paramToScope(scopeParam);
   const rowId = decodeURIComponent(rawId);
-  const row = getRow(scope, rowId);
+  const row = await getRow(scope, rowId);
   if (!row || row.type !== "rule") notFound();
   const page = Math.max(1, Number(Array.isArray(sp.page) ? sp.page[0] : sp.page) || 1);
-  const result = getRowPage(scope, rowId, page, 48);
+  const result = await getRowPage(scope, rowId, page, 48);
   const base = `/rows/${scopeParam}/${encodeURIComponent(rowId)}`;
   return (
     <div className="space-y-6 px-4 pt-20 md:px-12 md:pt-28">

@@ -33,7 +33,7 @@ export async function SectionPage({
   const prefs = await readPrefs();
   // The Free page is always free-only; elsewhere the profile's "Free only" toggle decides.
   const freeOnly = spec.playable === true || prefs.freeOnly;
-  const genres = genresFor(spec.kind ?? undefined, spec.documentary).filter(
+  const genres = (await genresFor(spec.kind ?? undefined, spec.documentary)).filter(
     (g) => !(spec.documentary && g === "Documentary"),
   );
   const hrefFor: Record<string, string> = Object.fromEntries([
@@ -66,8 +66,8 @@ export async function SectionPage({
     playable: freeOnly ? true : undefined,
   });
   const infinite = spec.playable === true;
-  const infiniteGrid = () => {
-    const first = browseCards({ ...query, page: 1 });
+  const infiniteGrid = async () => {
+    const first = await browseCards({ ...query, page: 1 });
     const params = new URLSearchParams(filterHref(path, filters, {}).split("?")[1] ?? "");
     params.set("section", pageId);
     if (freeOnly) params.set("freeOnly", "1");
@@ -89,10 +89,10 @@ export async function SectionPage({
         {header(false)}
         <div className="px-4 md:px-12">
           {infinite ? (
-            infiniteGrid()
+            await infiniteGrid()
           ) : (
             <CardGrid
-              result={browseCards(query)}
+              result={await browseCards(query)}
               pageHref={(p) => filterHref(path, filters, { page: p })}
             />
           )}
@@ -102,14 +102,14 @@ export async function SectionPage({
   }
 
   const scope = `page:${pageId}`;
-  const rows = renderableRows(scope);
-  const { hero, deck } = dealHero(scope, {
+  const rows = await renderableRows(scope);
+  const { hero, deck } = await dealHero(scope, {
     freeOnly,
     hidden: prefs.hidden,
     pinned: prefs.pinnedHero,
     decks: prefs.decks,
   });
-  const feed = buildFeed(scope, rows, { freeOnly, hidden: prefs.hidden });
+  const feed = await buildFeed(scope, rows, { freeOnly, hidden: prefs.hidden });
   return (
     <div className="pb-8">
       {/* Header sits over the top of the hero (like Netflix), in flow so it can't collide. */}

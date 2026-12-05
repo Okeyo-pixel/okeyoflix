@@ -34,20 +34,20 @@ async function Home() {
 const LIVE_ROW_AT = 3;
 
 /** Fresh on every load (NEXT_STEPS 5.3): random hero, re-sampled rows, lightly shuffled order. */
-function ProfileHome({ prefs }: { prefs: Prefs }) {
+async function ProfileHome({ prefs }: { prefs: Prefs }) {
   const profile = prefs.profile!;
-  const rows = renderableRows(profile);
+  const rows = await renderableRows(profile);
   // Shuffle deck (BUILD_PLAN Phase 4): the next hero of this profile's deck, no repeats
   // until the whole deck has been shown.
-  const { hero, deck } = dealHero(profile, {
+  const { hero, deck } = await dealHero(profile, {
     freeOnly: prefs.freeOnly,
     hidden: prefs.hidden,
     pinned: prefs.pinnedHero,
     decks: prefs.decks,
   });
   const trending = rows.find((r) => r.id === "trending");
-  const liveRow = getRows(profile).find((r) => r.type === "live");
-  const feed = buildFeed(profile, rows, {
+  const liveRow = (await getRows(profile)).find((r) => r.type === "live");
+  const feed = await buildFeed(profile, rows, {
     freeOnly: prefs.freeOnly,
     hidden: prefs.hidden,
     // Top 10 (Explore only: recommender homes have no trending row) stays in trending order.
