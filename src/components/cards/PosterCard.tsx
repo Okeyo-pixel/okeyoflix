@@ -159,7 +159,6 @@ export function PosterCard({
         replace={replace}
         scroll={!replace}
         data-card
-        aria-label={`${card.title}${card.year ? ` (${card.year})` : ""}`}
         onMouseEnter={onEnter}
         onMouseLeave={onLeave}
         onFocus={close}
@@ -179,6 +178,8 @@ export function PosterCard({
               : "aspect-[2/3] w-[calc((100vw-2*var(--pad))/var(--n)-0.5rem)]"
         } ${forceState === "focus" ? "outline-2 outline-offset-2 outline-accent" : ""}`}
       >
+        {/* Accessible name: the title first, then the visible badge text (WCAG 2.5.3). */}
+        <span className="sr-only">{`${card.title}${card.year ? ` (${card.year})` : ""}`}</span>
         <CardArt
           card={card}
           wide={wide}

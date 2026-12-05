@@ -13,7 +13,6 @@ export function LiveCard({ channel, active = false }: { channel: LiveCardData; a
     <Link
       href={`/live?c=${encodeURIComponent(channel.id)}`}
       scroll={false}
-      aria-label={`Watch ${channel.name} live`}
       aria-current={active ? "true" : undefined}
       // Width 170–300px: ~6 per row at 1440px, ~2 at 375px (inline: no generated-CSS dependency).
       style={{ width: "clamp(170px, 15vw, 300px)" }}

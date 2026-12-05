@@ -115,7 +115,7 @@ export function LivePlayer({
             type="button"
             onClick={play}
             className="group absolute inset-0 grid place-items-center"
-            aria-label={`Play ${channel.name} live`}
+            aria-label={`Watch live: ${channel.name}`}
           >
             {(channel.thumbUrl ?? channel.logoUrl) && (
               // Plain img: a live frame, no need for next/image optimisation here.
