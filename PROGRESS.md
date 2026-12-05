@@ -14,7 +14,7 @@ Phase 7 "Smarter search" is done (5 Dec). Next: re-tick the replaced BUILD_PLAN.
 
 - **Data:** `scripts/refetch-credits.ts` (resumable, concurrency 4, 1 GB heap) fetched credits, companies and networks for all 20,919 TMDB titles (0 failed) into `data/credits.sqlite` (59 MB, gitignored). Thumbnail scan finished: 34,494 videos, 171 letterboxed (cropped), 16 mostly black (designed tile).
 - **Index** (`scripts/lib/search-index.ts`, run by the export): `title_fts(name, extra, body)` weighted 10/3/1 (titles; aliases, people, companies, keywords; overviews and video descriptions), `people`/`title_people`, `companies`/`title_companies`, `entities` + `entity_fts` + `entity_titles` (ordered, precomputed counts), `search_meta` with origin countries, `terms` vocabulary indexed by (first letter, length). 141,818 people, 15,898 companies, 1,061 networks, 28 services, 129 channels, 24 leagues; 472,686 links; 116,251 vocabulary words. Facets gained origin countries (`c:NG`, `c:KR`).
-- **DB size:** 214.6 MB → 330.4 MB (+116 MB, above the plan's "tens of MB"; mostly the 141k people and their links. Can be trimmed to people with ≥ 2 titles if Turso size matters).
+- **DB size:** 214.6 MB → 330.4 MB (+116 MB, above the plan's "tens of MB"; mostly the 141k people and their links. Maurice: keep all for now, revisit at Phase 10).
 - **Aliases** (`src/config/search-aliases.ts`): EPL, UCL, KPL, AFCON, BAL, sci-fi, rom-com, docu, k-drama, nollywood, bollywood, anime…; services (Netflix, Prime Video, Showmax, Disney+, Apple TV+, MUBI, free, YouTube, Archive, NASA, Wikimedia); leagues with team names.
 - **Query parser** (`src/lib/search-query.ts`, rule-based): aliases, genres, kinds, decades ("90s"), "short", "hd", "free", services, "movies like X". **Ranking** (`src/lib/smart-search.ts`): exact title > exact entity (name or alias) > prefix > word > fuzzy; boosts for popularity, Kenyan availability, free playback, and a slight taste boost for the active profile (up to +0.3, never filters).
 - **UI:** grouped results (Top result, Titles, People, Companies & Networks, Services, Channels & Leagues; "Showing: Netflix · Thriller"); entity pages `/person`, `/company`, `/service`, `/channel` `[slug]` with All / Movies / Series / Free chips and infinite paging (`/api/entity`, cursor = position); autocomplete combobox in the nav search box (`/api/autocomplete`, 6 suggestions, ↑/↓/Enter/Escape, "All results for…").
@@ -288,6 +288,8 @@ plus the create-next-app scaffold.
 
 ### Answers from Maurice (2026-12-05)
 
+- **Smart-search people (DB size):** keep all 141,818 people in the export for now (catalog 330.4 MB is fine). Revisit pruning (e.g. people with ≥ 2 titles) at Phase 10 with real Turso numbers.
+- **Showmax / Disney+ / Apple TV+ missing from JustWatch Kenya data:** nothing to do; keep the "originals" fallback pages (service's own TMDB network/company titles, with a note).
 - **Sports broadcaster list:** confirmed. All 19 leagues marked `verified` (by Maurice, 5 Dec); the "Watch live in Kenya" panel now shows on /sports and sports titles.
 - **sharp:** add it (dev dependency) for the thumbnail scan. Done: `scripts/scan-thumbs.ts` (letterbox bars ≥ 9% each side, blank frames ≥ 97% black), results in `data/thumb-scan.json`, used by the export.
 
