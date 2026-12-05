@@ -4,7 +4,7 @@
     "psychological-thrillers": 267,
     "epic-fantasy": 273,
     "mind-bending-mysteries": 214,
-    "documentaries": 24629,
+    "documentaries": 24721,
     "because-game-of-thrones": 17,
     "because-dark": 16,
     "because-gone-girl": 6,
@@ -13,9 +13,9 @@
     "new-trending-yours": 0,
     "binge-worthy-yours": 0,
     "trending": 127,
-    "free-to-watch": 40079,
-    "sports": 0,
-    "sports-documentaries": 0
+    "free-to-watch": 45743,
+    "sports": 5664,
+    "sports-documentaries": 92
   },
   "rgee": {
     "top-picks": 483,
@@ -34,19 +34,19 @@
     "new-trending-yours": 0,
     "binge-worthy-yours": 0,
     "trending": 127,
-    "free-to-watch": 40079,
-    "sports": 0,
-    "sports-documentaries": 0,
-    "documentaries": 24629
+    "free-to-watch": 45743,
+    "sports": 5664,
+    "sports-documentaries": 92,
+    "documentaries": 24721
   },
   "explore": {
-    "free-picks": 31685,
+    "free-picks": 37344,
     "critically-acclaimed": 623,
     "hidden-gems": 2432,
     "short-and-sweet": 815,
     "binge-worthy-series": 655,
     "classics": 949,
-    "new-this-year": 1625,
+    "new-this-year": 6741,
     "k-dramas": 605,
     "anime": 1257,
     "movies-action": 2072,
@@ -54,7 +54,7 @@
     "movies-animation": 1174,
     "movies-comedy": 3352,
     "movies-crime": 1524,
-    "movies-documentary": 24089,
+    "movies-documentary": 24181,
     "movies-drama": 5316,
     "movies-family": 1127,
     "movies-fantasy": 1197,
@@ -82,9 +82,9 @@
     "series-war-and-politics": 420,
     "series-western": 395,
     "trending": 127,
-    "free-to-watch": 40079,
-    "sports": 0,
-    "sports-documentaries": 0,
-    "documentaries": 24629
+    "free-to-watch": 45743,
+    "sports": 5664,
+    "sports-documentaries": 92,
+    "documentaries": 24721
   }
 }

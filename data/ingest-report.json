@@ -1,23 +1,23 @@
 {
-  "titles": 58731,
+  "titles": 64395,
   "catalogOnly": 18652,
-  "playable": 40079,
-  "playableDocumentaries": 22600,
+  "playable": 45743,
+  "playableDocumentaries": 22692,
   "byKind": {
-    "movie": 51383,
+    "movie": 57047,
     "series": 7348
   },
   "primarySource": {
     "external": 18652,
     "archive": 7393,
     "direct": 343,
-    "youtube": 32343
+    "youtube": 38007
   },
   "withMultipleSources": 83,
   "quality": {
     "catalog-only": 18652,
-    "SD": 8605,
-    "HD": 31474
+    "SD": 8610,
+    "HD": 37133
   },
   "seriesWithEpisodes": 12,
   "episodes": 67,
@@ -43,8 +43,6 @@
     "maurice/gems-yours=0",
     "maurice/new-trending-yours=0",
     "maurice/binge-worthy-yours=0",
-    "maurice/sports=0",
-    "maurice/sports-documentaries=0",
     "rgee/african-stories=1",
     "rgee/reality-tv=3",
     "rgee/k-dramas=0",
@@ -54,18 +52,35 @@
     "rgee/acclaimed-yours=0",
     "rgee/gems-yours=0",
     "rgee/new-trending-yours=0",
-    "rgee/binge-worthy-yours=0",
-    "rgee/sports=0",
-    "rgee/sports-documentaries=0",
-    "explore/sports=0",
-    "explore/sports-documentaries=0"
+    "rgee/binge-worthy-yours=0"
   ],
   "quotaAndRequests": {
-    "youtubeUnits": 0,
+    "youtubeUnits": 512,
     "tmdbRequests": 0,
     "archiveRequests": 0
   },
-  "seconds": 47,
-  "validationFailures": 0,
-  "problems": []
+  "seconds": 260,
+  "validationFailures": 3992,
+  "problems": [
+    "short runtime youtube-nro0-3h11KI",
+    "short runtime youtube-6iLZgM0mu2Q",
+    "short runtime youtube-_ySYnsbuXtE",
+    "short runtime youtube-uuG2xdvM3io",
+    "short runtime youtube-dnIZuy8DKLc",
+    "short runtime youtube-HczF-RON4Sw",
+    "short runtime youtube-S0Hkc2E8PJU",
+    "short runtime youtube-giqC_oz96xA",
+    "short runtime youtube-gha7xIkWFgo",
+    "short runtime youtube-dHZJ2ziKvSU",
+    "short runtime youtube-RlL526udGag",
+    "short runtime youtube-BYmTEhHddIM",
+    "short runtime youtube-QBGHJoQCZvQ",
+    "short runtime youtube-yI9E-PuCmOM",
+    "short runtime youtube-fuCJ51AXQV8",
+    "short runtime youtube-jGoR3l7RW6I",
+    "short runtime youtube-byPvzk7r_J8",
+    "short runtime youtube-mPPCvHDZ-OU",
+    "short runtime youtube-gNiadcqAv3Q",
+    "short runtime youtube-69ls1Q31Teo"
+  ]
 }

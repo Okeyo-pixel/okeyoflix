@@ -131,7 +131,8 @@ if (fs.existsSync("data/playability.json")) {
   const failing = (x: PlaybackSource): UnplayableReason | null => {
     const k = sourceKey(x);
     const c = k ? checks[k] : undefined;
-    return c && !c.ok ? c.reason : null;
+    // "network" (old runs: timeouts, rate limits) says nothing about the file: keep it.
+    return c && !c.ok && c.reason !== "network" ? c.reason : null;
   };
   let dropped = 0;
   let demoted = 0;

@@ -104,7 +104,18 @@ if (only !== "files") {
 }
 
 // ---------------------------------------------------------------- files
-async function fileReason(url: string): Promise<UnplayableReason | null> {
+/**
+ * Rate limits (429) and timeouts say nothing about the file: they return "skip" (no result is
+ * recorded, the source stays playable). After 5 rate-limited files in a row a host is skipped
+ * for the rest of the run instead of being hammered.
+ */
+const SKIP = "skip" as const;
+const hostStrikes = new Map<string, number>();
+const HOST_STRIKES = 5;
+
+async function fileReason(url: string): Promise<UnplayableReason | null | typeof SKIP> {
+  const host = new URL(url).host;
+  if ((hostStrikes.get(host) ?? 0) >= HOST_STRIKES) return SKIP;
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const res = await fetch(url, {
@@ -113,9 +124,14 @@ async function fileReason(url: string): Promise<UnplayableReason | null> {
         headers: { "User-Agent": UA },
         signal: AbortSignal.timeout(20_000),
       });
+      if (res.status === 429) {
+        hostStrikes.set(host, (hostStrikes.get(host) ?? 0) + 1);
+        return SKIP;
+      }
+      hostStrikes.set(host, 0);
       if (res.status === 404 || res.status === 410) return "http-404";
       if (res.status === 403 || res.status === 401) return "http-403";
-      if (res.status === 429 || res.status >= 500) {
+      if (res.status >= 500) {
         await new Promise((r) => setTimeout(r, 2000 * (attempt + 1)));
         continue;
       }
@@ -127,32 +143,34 @@ async function fileReason(url: string): Promise<UnplayableReason | null> {
       await new Promise((r) => setTimeout(r, 2000 * (attempt + 1)));
     }
   }
-  return "network";
+  return SKIP;
 }
 
 if (only !== "youtube") {
+  // Old runs stored transient failures as "network": forget them (unknown, not broken).
+  for (const [k, v] of Object.entries(results)) if (v.reason === "network") delete results[k];
   const due = files.filter((s) => {
     if (s.type !== "archive" && s.type !== "direct") return false;
     const prev = results[s.fileUrl];
-    // Network failures are retried on every run.
-    return (
-      all ||
-      !prev ||
-      prev.reason === "network" ||
-      Date.now() - Date.parse(prev.checkedAt) > FILE_RECHECK_MS
-    );
+    return all || !prev || Date.now() - Date.parse(prev.checkedAt) > FILE_RECHECK_MS;
   });
   console.log(`files due: ${due.length}`);
   let done = 0;
+  let skipped = 0;
   await pool(due, CONCURRENCY, async (s) => {
     if (s.type !== "archive" && s.type !== "direct") return;
-    set(s.fileUrl, await fileReason(s.fileUrl));
+    const r = await fileReason(s.fileUrl);
+    if (r === SKIP) skipped++;
+    else set(s.fileUrl, r);
     counters.archiveRequests++;
     if (++done % 250 === 0) {
       console.log(`  files ${done}/${due.length}`);
       save(); // checkpoint: a re-run resumes from here
     }
   });
+  const blocked = [...hostStrikes].filter(([, n]) => n >= HOST_STRIKES).map(([h]) => h);
+  console.log(`files skipped (rate-limited/unreachable, left unchanged): ${skipped}`);
+  if (blocked.length) console.log(`hosts rate-limiting this client: ${blocked.join(", ")}`);
 }
 
 save();
