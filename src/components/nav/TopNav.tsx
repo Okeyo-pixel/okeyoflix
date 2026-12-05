@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ChevronDownIcon, CloseIcon, SearchIcon } from "@/components/icons";
 import { ProfileAvatar } from "@/components/profile/ProfileAvatar";
+import { SearchAutocomplete } from "@/components/search/SearchAutocomplete";
 import { Logo } from "@/components/ui/Logo";
 import { isActive, NAV_LINKS } from "@/config/nav";
 import { PROFILE_META, PROFILE_ORDER } from "@/config/profile-meta";
@@ -104,9 +105,8 @@ export function TopNav() {
   );
 }
 
-/** Search icon that expands into an input; Enter goes to /search (Phase 7 adds live results). */
+/** Search icon that expands into an input with autocomplete; Enter goes to /search. */
 function SearchBox() {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const input = useRef<HTMLInputElement>(null);
@@ -128,23 +128,19 @@ function SearchBox() {
     );
   }
   return (
-    <form
+    <div
       role="search"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (q.trim()) router.push(`/search?q=${encodeURIComponent(q.trim())}`);
-      }}
       className="hidden h-9 items-center gap-2 border border-fg bg-bg/90 px-2 md:flex"
     >
       <SearchIcon size={18} />
-      <input
-        ref={input}
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
-        onBlur={() => !q && setOpen(false)}
-        placeholder="Titles, people, genres"
-        aria-label="Search titles"
+      <SearchAutocomplete
+        q={q}
+        setQ={setQ}
+        inputRef={input}
+        onClose={() => {
+          setQ("");
+          setOpen(false);
+        }}
         className="w-40 bg-transparent text-sm text-fg outline-none placeholder:text-muted lg:w-56"
       />
       {q && (
@@ -152,7 +148,7 @@ function SearchBox() {
           <CloseIcon size={16} />
         </button>
       )}
-    </form>
+    </div>
   );
 }
 

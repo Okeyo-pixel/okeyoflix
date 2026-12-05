@@ -21,6 +21,7 @@ import {
   looksLikeFileName,
 } from "../src/lib/artwork.ts";
 import { toCard } from "../src/lib/card.ts";
+import { buildSearchIndex } from "./lib/search-index.ts";
 import { isPlayable, isSensitive, resolveRule, type RuleContext } from "../src/lib/rules.ts";
 import {
   type PlaybackSource,
@@ -291,7 +292,7 @@ db.exec(`
   CREATE TABLE facets (
     facet TEXT NOT NULL, kind TEXT NOT NULL, popularity REAL NOT NULL, id TEXT NOT NULL,
     playable INTEGER NOT NULL, is_doc INTEGER NOT NULL, quality TEXT, decade TEXT,
-    length_bucket TEXT, genres TEXT NOT NULL,
+    length_bucket TEXT, genres TEXT NOT NULL, countries TEXT NOT NULL,
     PRIMARY KEY (facet, kind, popularity DESC, id)
   ) WITHOUT ROWID;
   -- Pre-counted facet sizes: single-filter totals need no row reads at all.
@@ -368,55 +369,20 @@ db.transaction((list: Title[]) => {
 })(titles);
 
 // ---------------------------------------------------------------- search (Phase 7)
-// FTS5 over title + extra words (original title words, league, top cast), keyed by the titles
-// rowid; search_meta holds the extra filter columns; terms feeds "did you mean".
-db.exec(`
-  CREATE VIRTUAL TABLE title_fts USING fts5(
-    name, extra, content='', tokenize='unicode61 remove_diacritics 2', prefix='2 3'
-  );
-  CREATE TABLE search_meta (
-    rowid INTEGER PRIMARY KEY, topics TEXT NOT NULL, language TEXT, providers TEXT NOT NULL,
-    sensitive INTEGER NOT NULL
-  );
-  CREATE TABLE terms (term TEXT PRIMARY KEY, n INTEGER NOT NULL) WITHOUT ROWID;
-`);
+// Titles, people, companies/networks, services, channels and leagues: scripts/lib/search-index.ts.
 {
-  const rowidOf = db.prepare("SELECT rowid FROM titles WHERE id = ?").pluck();
-  const insFts = db.prepare("INSERT INTO title_fts (rowid, name, extra) VALUES (?, ?, ?)");
-  const insMeta = db.prepare("INSERT INTO search_meta VALUES (?, ?, ?, ?, ?)");
-  const termCount = new Map<string, number>();
-  const words = (x: string): string[] =>
-    x
-      .toLowerCase()
-      .normalize("NFKD")
-      .replace(/[̀-ͯ]/g, "")
-      .split(/[^\p{L}\p{N}]+/u)
-      .filter((w) => w.length >= 3);
-  db.transaction(() => {
-    for (const t of searchable) {
-      const rowid = rowidOf.get(t.id) as number;
-      const extra = [t.league ?? "", t.sport ?? "", ...t.cast.slice(0, 5).map((c) => c.name)].join(
-        " ",
-      );
-      insFts.run(rowid, t.title, extra);
-      const topics = [...t.topics, ...(t.sport ? [t.sport] : [])];
-      insMeta.run(
-        rowid,
-        `|${topics.join("|")}|`,
-        t.originalLanguage,
-        `|${[...new Set((providers[t.id] ?? []).map((p) => p.name))].join("|")}|`,
-        t.isSensitive ? 1 : 0,
-      );
-      for (const w of words(t.title)) termCount.set(w, (termCount.get(w) ?? 0) + 1);
-    }
-    const insTerm = db.prepare("INSERT INTO terms VALUES (?, ?)");
-    for (const [w, n] of termCount) insTerm.run(w, n);
-  })();
-  console.log(`search: ${searchable.length} titles indexed, ${termCount.size} terms`);
+  const channelNames = new Map(
+    (
+      JSON.parse(fs.readFileSync("data/youtube-sources.json", "utf8")) as {
+        channels: { channelId: string; name: string }[];
+      }
+    ).channels.map((c) => [c.channelId, c.name]),
+  );
+  buildSearchIndex(db, searchable, providers, channelNames);
 }
 
 // ---------------------------------------------------------------- facets (filtered grids)
-const insFacet = db.prepare("INSERT INTO facets VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+const insFacet = db.prepare("INSERT INTO facets VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
 const facetCounts = new Map<string, number>();
 db.transaction(() => {
   for (const t of visible) {
@@ -431,6 +397,8 @@ db.transaction(() => {
       ...(t.isDocumentary ? ["doc"] : []),
       ...(t.decade ? [`d:${t.decade}`] : []),
       ...(t.lengthBucket ? [`l:${t.lengthBucket}`] : []),
+      // Origin countries (smart search: "nollywood" → NG, "k-drama" → KR).
+      ...t.originCountries.map((c) => `c:${c}`),
     ];
     // kind '*' entries serve "any kind" grids (Documentaries, Free) as one ordered range.
     for (const k of keys)
@@ -446,6 +414,7 @@ db.transaction(() => {
           t.decade,
           t.lengthBucket,
           `|${t.genres.join("|")}|`,
+          `|${t.originCountries.join("|")}|`,
         );
         facetCounts.set(`${k}\t${kind}`, (facetCounts.get(`${k}\t${kind}`) ?? 0) + 1);
       }

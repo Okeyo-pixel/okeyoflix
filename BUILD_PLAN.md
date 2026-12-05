@@ -13,7 +13,7 @@ Working name: **OkeyoFlix** (Maurice may rename it; keep the name in one config 
 ## Standing rules
 
 - **Autonomy (added 5 Dec):** don't idle waiting for "continue". After each phase: checks, commit, short report, then start the next phase. Stop and ask ONLY for: paid services or anything that costs money; dependencies not named in this plan; data-model changes beyond this plan; deleting files or data; approving content sources (YouTube/live channels, sports where-to-watch data); legal uncertainty or a genuine contradiction in the plan. While waiting on an answer, log it under **"Waiting on Maurice"** at the top of `PROGRESS.md` and keep working on anything that doesn't depend on it. Run long jobs in the background and work in parallel, never touching files a running job writes. If Maurice says "pause" or "stop", finish the current small step, commit, report and wait.
-- **Legal content only:** official broadcaster / rights-holder YouTube channels, Internet Archive items with clear licences (or trusted collections), Wikimedia Commons, NASA, Blender open movies. No IPTV aggregator lists, re-upload channels, scrapers or unofficial streams. Copyrighted titles are catalog-only, with "Where to watch in Kenya" links.
+- **Legal content only:** official broadcaster / rights-holder YouTube channels, Internet Archive items with clear licences (or trusted collections), Wikimedia Commons, NASA, Blender open movies. No IPTV aggregator lists, re-upload channels, scrapers or unofficial streams. **This includes pirate-app catalogues such as MovieBox and any unofficial API or scraper for them (decided 5 Dec): never use them.** Copyrighted titles are catalog-only, with "Where to watch in Kenya" links.
 - **Database efficiency (Turso free tier at Phase 10, ~500M row reads/month):** every catalog query uses an index or SQLite FTS5; no full-table scans on page load; row pools are pre-computed at ingestion/export; rows read per query are logged in dev.
 - **Dev server:** Maurice runs `npm run dev` himself. Never start another dev server. After each phase, tell him which URLs to open.
 - **Visual checks:** use the Playwright MCP browser against **http://localhost:3000** (the dev server), screenshot at 1440px and 375px. **Zero console errors and zero Next.js dev "Issues"** is an acceptance criterion for every phase.
@@ -160,7 +160,7 @@ Open (do before Phase 5):
   - **State:** stored in a small first-party cookie per profile (`seed`, `position`, `poolVersion`) so the SERVER picks the hero (consistent with the hero-consistency fix; no client re-roll). No ID lists in the cookie.
   - When the pool changes after a re-export (`poolVersion` differs), start a new cycle.
   - Lookups are indexed (position → title id), with no full-table scans.
-- [x] **Fix: the Next.js "1 Issue" badge is showing again** (home page, and on `/live` and `/live?c=live-channels-television` on 5 Dec, 14:26). Reproduce on `/live` with Playwright, read the issue through Next's dev MCP endpoint while that page is open, and fix it; zero issues.
+- [ ] **Fix: the Next.js "1 Issue" badge is showing again** (home page, and on `/live` and `/live?c=live-channels-television` on 5 Dec, 14:26). Reproduce on `/live` with Playwright, read the issue through Next's dev MCP endpoint while that page is open, and fix it; zero issues.
 - [ ] **Fix (reported 5 Dec): hero shows mismatched content.** The hero text showed *Night Stalker: The Hunt for a Serial Killer* while the backdrop and trailer were from *Severance*. Likely cause: the random hero is picked twice (server and client), or a previous hero's trailer/backdrop is reused. Fix:
   - Pick the hero ONCE per page load (server side), and pass that single title id to the client. The client must never re-roll it. No hydration mismatch warnings.
   - Backdrop, trailer, title, badges and buttons all derive from that one title id. Key the hero component by title id so a new hero fully remounts.
@@ -287,7 +287,7 @@ Tasks:
 - [ ] Only `approved: true` channels from `data/live-channels.json`. Sources: the broadcaster's own YouTube live stream, or its own officially published public HLS stream.
 - [ ] **Quota-safe status checks:** store each channel's `liveVideoId`; check daily with `videos.list` (1 unit: `liveBroadcastContent`, `regionRestriction`). Re-discover a live ID with `search.list` only when the stored one has ended, at most weekly. HLS channels are checked by fetching the manifest.
 - [ ] Hide channels that are offline or blocked in Kenya.
-- [x] `/live` page: regional rows of 16:9 cards (logo, name, country flag, red "LIVE" dot) and a "Now watching" player. Live TV row on Explore's home.
+- [ ] `/live` page: regional rows of 16:9 cards (logo, name, country flag, red "LIVE" dot) and a "Now watching" player. Live TV row on Explore's home.
 - [ ] Live mode in the player: no progress saving, no seek bar for live HLS.
 
 Acceptance:
@@ -333,14 +333,38 @@ Acceptance:
 **Goal:** find anything fast across the full catalog.
 
 Tasks:
-- [ ] `/search` with server-side SQLite FTS5 search behind an API route, debounced, results under 100 ms.
-- [ ] Filters: kind, genre, topic (incl. sport), decade, length bucket, language, HD only, Free to watch only, provider; respects the "Free only" toggle.
-- [ ] Results update as you type; empty state suggests popular titles; "did you mean" for no results.
-- [ ] Sensitive titles appear blurred in results.
+- [x] `/search` with server-side SQLite FTS5 search behind an API route, debounced, results under 100 ms.
+- [x] Filters: kind, genre, topic (incl. sport), decade, length bucket, language, HD only, Free to watch only, provider; respects the "Free only" toggle.
+- [x] Results update as you type; empty state suggests popular titles; "did you mean" for no results.
+- [x] Sensitive titles appear blurred in results.
+- [x] **Smarter search (requested 5 Dec, 14:58).** Search currently matches titles only: "EPL" returns just 7 videos because it can't map EPL to the Premier League, and actors, studios and streaming services find nothing useful. Make it understand:
+  - **People:** actors, directors, creators and writers (e.g. "tom hardy", "christopher nolan", "viola davis"). Needs credits data: top ~15 billed cast plus director(s)/creators per title from TMDB (`append_to_response=credits` or `/credits`). Refetch only for titles with a TMDB id; resumable, low concurrency, memory-safe, run as a background job. New tables: `people` (id, name, aliases, popularity, profilePath), `title_people` (title_id, person_id, role, billing_order, character).
+  - **Companies and networks:** production companies and TV networks (e.g. "A24", "HBO", "Marvel Studios", "BBC", "Showmax Originals") from TMDB `production_companies` and `networks` (reuse the stored detail payloads if they already hold them; otherwise fetch in the same refetch). New tables `companies`, `title_companies`.
+  - **Streaming services:** service names resolve to the Kenya provider filter using the provider data already stored (e.g. "netflix", "prime video", "showmax", "disney+", "apple tv"). Also "free", "youtube", "archive", "nasa".
+  - **Channels, leagues and teams (free videos):** index channel name, league and team names (Premier League, LaLiga, NBA, UFC, Six Nations, Harambee Stars, etc.) and match them in titles and descriptions.
+  - **Aliases / synonyms table** (hand-curated, easy to extend): EPL → English Premier League; UCL → Champions League; KPL → Kenyan Premier League; AFCON → Africa Cup of Nations; BAL → Basketball Africa League; sci-fi → science fiction; rom-com → romantic comedy; docu → documentary; k-drama → Korean drama; nollywood → Nigerian films; etc.
+  - **Query understanding (rule-based, no paid APIs, no LLM calls):** parse a query into entities + filters, e.g. "netflix thrillers", "tom hardy movies", "free documentaries", "90s comedies", "short horror", "a24 horror", "premier league highlights", "movies like dark" (uses `tmdbRecommendationIds` and keyword/genre overlap).
+  - **Also index** TMDB keywords and overviews (lower `bm25` weight than titles and names), plus YouTube/Archive descriptions for free videos.
+  - **Result layout (grouped):** Top result, Titles, People ("Actor · 42 titles"), Companies & Networks, Services, Channels & Leagues. Clicking a person/company/service/channel opens a filtered grid page (`/person/[slug]`, `/company/[slug]`, `/service/[slug]`, `/channel/[slug]`) using the normal card rules, filter chips and paging.
+  - **Ranking:** exact title > exact entity name > prefix > word match > fuzzy. Boosts for popularity, Kenya availability and free-playable titles; a slight taste boost for the active profile, but never hide results.
+  - **Autocomplete** dropdown in the nav search box (top ~6 suggestions labelled Title / Person / Company / Service; keyboard navigable; debounced).
+  - **Typo tolerance:** "did you mean" and fuzzy matches via a precomputed vocabulary of title/person/company words (edit distance ≤ 2, SymSpell-style delete index in SQLite), staying indexed.
+  - **Database rule:** FTS5 plus indexed joins only; no full-table scans; entity counts precomputed at export. Report the increase in `catalog.db` size (expect tens of MB).
+  - Search results follow the artwork card rules (landscape 16:9 for landscape art, no black bars); see Parallel backlog item 0.
 
 Acceptance:
 - Search returns results in < 100 ms against the full catalog.
 - Filters combine correctly, including HD only + Free to watch.
+- **Smart-search tests (Playwright, 1440 and 375 px, zero console errors):**
+  - "tom hardy" → a Person result plus his titles; "christopher nolan" → Person + films.
+  - "a24" and "hbo" → Company/Network results with their titles.
+  - "netflix thrillers" → only thrillers available on Netflix in Kenya.
+  - "showmax" → the Showmax catalogue grid.
+  - "epl" → hundreds of Premier League videos (not 7); "kpl" → Kenyan Premier League; "nba" and "ufc" likewise.
+  - "nollywood" → Nigerian films and series; "k-drama" → Korean dramas.
+  - "movies like dark" → Dark's recommendations; "free documentaries" → free documentaries only.
+  - Typos: "christofer nolan" and "free documentries" both suggest the right query.
+  - p95 latency < 100 ms on the dev server; autocomplete responds in < 80 ms.
 
 ---
 
@@ -352,13 +376,13 @@ Tasks:
 - [ ] Watchlist and watch progress in localStorage, namespaced per profile.
 - [ ] Continue Watching row (most recent first; hides items > 95% watched) and My List page.
 - [ ] Manual "I've watched this" toggle for catalog-only titles.
-- [x] **Remove (reported 5 Dec, 14:26):**
+- [ ] **Remove (reported 5 Dec, 14:26):**
   - **Saved / My List:** the + button toggles to ✓ ("In My List"); clicking it again removes the title (cards, hover preview, detail modal, hero). Each card on the My List page has a remove (×) button on hover/focus (always visible on mobile).
   - **Watched / Continue Watching:** each card has "Remove from history", which clears its progress; it disappears from Continue Watching and Watched.
   - A "Clear all" for each section, with a confirmation dialog.
   - "Undo" toast for 5 s after any removal.
   - All per profile; removals also feed `suggest.ts` (a removed title no longer counts as a positive signal).
-- [x] **Fix: My List / Watched cards** show YouTube thumbnails inside portrait frames with black bars. Use the card rules (landscape 16:9 cards for landscape art; portrait only for real posters).
+- [ ] **Fix: My List / Watched cards** show YouTube thumbnails inside portrait frames with black bars. Use the card rules (landscape 16:9 cards for landscape art; portrait only for real posters).
 - [ ] Export/import lists as JSON.
 - [ ] `src/lib/suggest.ts` (per profile): "Because you watched X" from `tmdbRecommendationIds`; Top Picks scored by genre/keyword overlap with watched, watchlisted and thumbs-up titles (weighted by rating and popularity, penalised by thumbs-down / "Not for me"); "More like this"; falls back to the profile's taste rows when there's no history. Must respect each profile's language/kind settings.
 

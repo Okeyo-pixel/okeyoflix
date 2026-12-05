@@ -6,9 +6,23 @@
 
 ## Current phase
 
-Phases 6, 6b, 6c, 7 and 8 are done. Parallel backlog items 1, 2, 4 (including the Turso adapter), 5 and 6 are done. Next, in Maurice's order (5 Dec): ~~(4) "1 Issue" on /live~~, ~~(2) Live TV clicks and logos~~, ~~(1) Phase 8 remove / Clear all / Undo~~, ~~backlog 0 (artwork)~~, backlog 3 (accessibility) in progress; then Phase 7 "Smarter search" (new, 5 Dec).
+Phase 7 "Smarter search" is done (5 Dec). Next: re-tick the replaced BUILD_PLAN.md against the code (Phases 4–9 and backlog, verified items only), then Lighthouse mobile re-run on production, then the remaining open BUILD_PLAN items in phase order.
 
 ## Completed
+
+### Phase 7: smarter search (2026-12-05)
+
+- **Data:** `scripts/refetch-credits.ts` (resumable, concurrency 4, 1 GB heap) fetched credits, companies and networks for all 20,919 TMDB titles (0 failed) into `data/credits.sqlite` (59 MB, gitignored). Thumbnail scan finished: 34,494 videos, 171 letterboxed (cropped), 16 mostly black (designed tile).
+- **Index** (`scripts/lib/search-index.ts`, run by the export): `title_fts(name, extra, body)` weighted 10/3/1 (titles; aliases, people, companies, keywords; overviews and video descriptions), `people`/`title_people`, `companies`/`title_companies`, `entities` + `entity_fts` + `entity_titles` (ordered, precomputed counts), `search_meta` with origin countries, `terms` vocabulary indexed by (first letter, length). 141,818 people, 15,898 companies, 1,061 networks, 28 services, 129 channels, 24 leagues; 472,686 links; 116,251 vocabulary words. Facets gained origin countries (`c:NG`, `c:KR`).
+- **DB size:** 214.6 MB → 330.4 MB (+116 MB, above the plan's "tens of MB"; mostly the 141k people and their links. Can be trimmed to people with ≥ 2 titles if Turso size matters).
+- **Aliases** (`src/config/search-aliases.ts`): EPL, UCL, KPL, AFCON, BAL, sci-fi, rom-com, docu, k-drama, nollywood, bollywood, anime…; services (Netflix, Prime Video, Showmax, Disney+, Apple TV+, MUBI, free, YouTube, Archive, NASA, Wikimedia); leagues with team names.
+- **Query parser** (`src/lib/search-query.ts`, rule-based): aliases, genres, kinds, decades ("90s"), "short", "hd", "free", services, "movies like X". **Ranking** (`src/lib/smart-search.ts`): exact title > exact entity (name or alias) > prefix > word > fuzzy; boosts for popularity, Kenyan availability, free playback, and a slight taste boost for the active profile (up to +0.3, never filters).
+- **UI:** grouped results (Top result, Titles, People, Companies & Networks, Services, Channels & Leagues; "Showing: Netflix · Thriller"); entity pages `/person`, `/company`, `/service`, `/channel` `[slug]` with All / Movies / Series / Free chips and infinite paging (`/api/entity`, cursor = position); autocomplete combobox in the nav search box (`/api/autocomplete`, 6 suggestions, ↑/↓/Enter/Escape, "All results for…").
+- **Typos:** "did you mean" over the vocabulary (edit distance ≤ 2, ≤ 1 for short words); when nothing matches, the corrected query's results are shown ("Showing results for christopher nolan.").
+- **Acceptance** (dev server): tom hardy → Person + 25 titles; christopher nolan → Person + 17 films; a24 → Studio (52); hbo → TV network (78) + HBO companies; netflix thrillers → Netflix service, thrillers only; showmax → 37 Showmax originals; epl → Premier League (221 videos, was 7); kpl → Kenyan Premier League (80); nba (198); ufc (87); nollywood and k-drama → Nigerian / Korean titles; movies like dark → Dark + 20 recommendations; free documentaries → free docs only; "christofer nolan" and "free documentries" → corrected with results. Server time p50 4 ms, **p95 24 ms**, max 81 ms (a corrected query runs twice); **autocomplete p95 14 ms**.
+- **Visual check:** search, entity pages and autocomplete at 1440 and 375 px; 0 console errors, no LCP warnings (first two grid rows load eagerly), no horizontal overflow. Lint, typecheck and production build pass.
+- **Differences from the plan:** typo candidates come from the `terms(first, len)` index instead of a SymSpell delete table (still indexed, same edit-distance limits). "Showmax", "Disney+" and "Apple TV+" have no Kenyan JustWatch listings, so their pages show the service's own originals (TMDB network/company), with a note on the page.
+
 
 ### Artwork quality pass (backlog 0, 2026-12-05)
 

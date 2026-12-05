@@ -15,12 +15,18 @@ export function InfiniteGrid({
   next: firstNext,
   total,
   query,
+  endpoint = "/api/browse",
+  wide = false,
 }: {
   initial: CardTitle[];
   next: Cursor;
   total: number;
-  /** URL params for /api/browse (section + filters). */
+  /** URL params for the endpoint (section + filters). */
   query: string;
+  /** Next-page API (same `after=<popularity|pos>~<id>` cursor contract). */
+  endpoint?: string;
+  /** Landscape 16:9 grid (rows of video art), per the card rules. */
+  wide?: boolean;
 }) {
   const [cards, setCards] = useState(initial);
   const [next, setNext] = useState<Cursor>(firstNext);
@@ -36,7 +42,7 @@ export function InfiniteGrid({
         if (!entry.isIntersecting) return;
         io.disconnect();
         setLoading(true);
-        fetch(`/api/browse?${query}&after=${encodeURIComponent(`${next.popularity}~${next.id}`)}`)
+        fetch(`${endpoint}?${query}&after=${encodeURIComponent(`${next.popularity}~${next.id}`)}`)
           .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
           .then((j: { cards: CardTitle[]; next: Cursor }) => {
             // Guard against duplicates if a request is ever repeated.
@@ -53,7 +59,7 @@ export function InfiniteGrid({
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [next, loading, failed, query]);
+  }, [next, loading, failed, query, endpoint]);
 
   if (cards.length === 0) {
     return (
@@ -67,16 +73,25 @@ export function InfiniteGrid({
       <p className="text-sm text-muted" aria-live="polite">
         Showing {cards.length.toLocaleString()} of {total.toLocaleString()} titles
       </p>
-      <ul className="grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8">
+      <ul
+        className={
+          wide
+            ? "grid grid-cols-2 gap-x-2 gap-y-4 md:grid-cols-3 lg:grid-cols-4"
+            : "grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8"
+        }
+      >
         {cards.map((c, i) => (
           <li key={c.id}>
-            <PosterCard card={c} fluid priority={i < 8} />
+            <PosterCard card={c} fluid wide={wide} priority={i < (wide ? 8 : 16)} />
           </li>
         ))}
         {loading &&
           Array.from({ length: 8 }, (_, i) => (
             <li key={`s${i}`}>
-              <div className="skeleton aspect-[2/3] rounded-md motion-safe:animate-shimmer" />
+              <div
+                className="skeleton rounded-md motion-safe:animate-shimmer"
+                style={{ aspectRatio: wide ? "16 / 9" : "2 / 3" }}
+              />
             </li>
           ))}
       </ul>

@@ -22,7 +22,8 @@ async function SearchBody({ searchParams }: Pick<PageProps<"/search">, "searchPa
   const prefs = await readPrefs();
   const q = typeof sp.q === "string" ? sp.q : "";
   // Empty state: popular titles (respecting "Free only").
-  const popular = (await browseCards({ pageSize: 18, playable: prefs.freeOnly ? true : undefined })).items;
+  const popular = (await browseCards({ pageSize: 18, playable: prefs.freeOnly ? true : undefined }))
+    .items;
   return (
     <SearchClient
       initialQuery={q}

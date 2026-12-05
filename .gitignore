@@ -55,3 +55,6 @@ next-env.d.ts
 
 # Playwright MCP screenshots, logs and scratch scripts
 .playwright-mcp/
+
+# TMDB credits/companies cache (scripts/refetch-credits.ts); regenerable
+data/credits.sqlite*

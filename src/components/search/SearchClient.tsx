@@ -4,8 +4,11 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { PosterCard } from "@/components/cards/PosterCard";
 import { SearchIcon } from "@/components/icons";
+import { EntityList } from "@/components/search/EntityList";
 import type { CardTitle } from "@/lib/card";
+import type { SmartResult } from "@/lib/smart-search";
 import { DECADES, lengthOptions } from "@/lib/filters";
+import { useActiveProfile } from "@/lib/profile-store";
 
 const DEBOUNCE_MS = 200;
 const TOPICS = [
@@ -54,6 +57,7 @@ export function SearchClient({
   languages: string[];
 }) {
   const router = useRouter();
+  const profile = useActiveProfile();
   const [q, setQ] = useState(initialQuery);
   const [f, setF] = useState<Filters>({
     kind: "",
@@ -67,12 +71,7 @@ export function SearchClient({
     // The profile's "Free only" toggle starts the Free filter on.
     free: freeOnly,
   });
-  const [res, setRes] = useState<{
-    q: string;
-    items: CardTitle[];
-    suggestion: string | null;
-    ms: number;
-  } | null>(null);
+  const [res, setRes] = useState<(SmartResult & { q: string }) | null>(null);
   const [error, setError] = useState(false);
   const seq = useRef(0);
 
@@ -88,6 +87,7 @@ export function SearchClient({
         return;
       }
       const p = new URLSearchParams({ q: query });
+      if (profile) p.set("profile", profile);
       for (const [k, v] of Object.entries(f)) {
         if (v === true) p.set(k, "1");
         else if (typeof v === "string" && v) p.set(k, v);
@@ -96,11 +96,7 @@ export function SearchClient({
       try {
         const r = await fetch(`/api/search?${p}`);
         if (!r.ok) throw new Error(String(r.status));
-        const data = (await r.json()) as {
-          items: CardTitle[];
-          suggestion: string | null;
-          ms: number;
-        };
+        const data = (await r.json()) as SmartResult;
         // Ignore answers to older keystrokes.
         if (mine === seq.current) {
           setRes({ q: query, ...data });
@@ -111,7 +107,7 @@ export function SearchClient({
       }
     }, DEBOUNCE_MS);
     return () => window.clearTimeout(t);
-  }, [q, f, router]);
+  }, [q, f, router, profile]);
 
   const set = <K extends keyof Filters>(k: K, v: Filters[K]) => setF((x) => ({ ...x, [k]: v }));
   const active = q.trim().length > 0;
@@ -198,31 +194,8 @@ export function SearchClient({
           <p className="text-muted">Search isn&rsquo;t available right now. Try again.</p>
         ) : res === null ? (
           <p className="text-muted">Searching…</p>
-        ) : res.items.length === 0 ? (
-          <div className="space-y-2">
-            <p className="text-fg">No titles match &ldquo;{res.q}&rdquo;.</p>
-            {res.suggestion && (
-              <p className="text-muted">
-                Did you mean{" "}
-                <button
-                  type="button"
-                  onClick={() => setQ(res.suggestion ?? "")}
-                  className="font-semibold text-accent underline-offset-4 hover:underline"
-                >
-                  {res.suggestion}
-                </button>
-                ?
-              </p>
-            )}
-          </div>
         ) : (
-          <>
-            <p className="text-sm text-muted">
-              {res.items.length === 48 ? "Top 48" : res.items.length} results for &ldquo;{res.q}
-              &rdquo;
-            </p>
-            <Grid cards={res.items} />
-          </>
+          <Results res={res} onSuggest={setQ} />
         )}
       </div>
     </div>
@@ -237,12 +210,110 @@ function languageName(code: string): string {
   }
 }
 
-function Grid({ cards }: { cards: CardTitle[] }) {
+/** Grouped results: top result, titles, people, companies & networks, services, channels & leagues. */
+function Results({
+  res,
+  onSuggest,
+}: {
+  res: SmartResult & { q: string };
+  onSuggest: (q: string) => void;
+}) {
+  const nothing =
+    !res.top &&
+    res.titles.length === 0 &&
+    res.people.length + res.companies.length + res.services.length + res.channels.length === 0;
+  const fuzzy = res.suggestion && (res.top || res.titles.length > 0);
+  const suggestion = res.suggestion && (
+    <p className="text-muted">
+      {fuzzy ? "Showing results for" : "Did you mean"}{" "}
+      <button
+        type="button"
+        onClick={() => onSuggest(res.suggestion ?? "")}
+        className="font-semibold text-accent underline-offset-4 hover:underline"
+      >
+        {res.suggestion}
+      </button>
+      {fuzzy ? "." : "?"}
+    </p>
+  );
+  if (nothing) {
+    return (
+      <div className="space-y-2">
+        <p className="text-fg">Nothing matches &ldquo;{res.q}&rdquo;.</p>
+        {suggestion}
+      </div>
+    );
+  }
+  const top = res.top;
   return (
-    <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5 md:gap-3 lg:grid-cols-6 xl:grid-cols-8">
-      {cards.map((c) => (
-        <PosterCard key={c.id} card={c} />
-      ))}
+    <div className="space-y-8">
+      {suggestion}
+      {res.understood.length > 0 && (
+        <p className="text-sm text-muted">
+          Showing: <span className="text-fg">{res.understood.join(" · ")}</span>
+        </p>
+      )}
+      {top && (
+        <section aria-label="Top result" className="space-y-3">
+          <h2 className="text-lg font-semibold text-fg">Top result</h2>
+          {top.type === "entity" ? (
+            <EntityList entities={[top.entity]} large />
+          ) : (
+            <div className="w-40 md:w-48">
+              <PosterCard card={top.card} fluid wide={top.card.art !== "poster"} priority />
+            </div>
+          )}
+        </section>
+      )}
+      {res.titles.length > 0 && (
+        <section aria-label="Titles" className="space-y-3">
+          <h2 className="text-lg font-semibold text-fg">
+            Titles{" "}
+            <span className="text-sm font-normal text-muted">
+              {res.titles.length === 48 ? "top 48" : res.titles.length}
+            </span>
+          </h2>
+          <Grid cards={res.titles} />
+        </section>
+      )}
+      <Group title="People" items={res.people} />
+      <Group title="Companies & Networks" items={res.companies} />
+      <Group title="Services" items={res.services} />
+      <Group title="Channels & Leagues" items={res.channels} />
+    </div>
+  );
+}
+
+function Group({ title, items }: { title: string; items: SmartResult["people"] }) {
+  if (items.length === 0) return null;
+  return (
+    <section aria-label={title} className="space-y-3">
+      <h2 className="text-lg font-semibold text-fg">{title}</h2>
+      <EntityList entities={items} />
+    </section>
+  );
+}
+
+/** Card rules: real posters 2:3; 16:9 art and designed tiles in a landscape grid. */
+function Grid({ cards }: { cards: CardTitle[] }) {
+  const posters = cards.filter((c) => c.art === "poster");
+  const wide = cards.filter((c) => c.art !== "poster");
+  return (
+    <div className="space-y-3">
+      {posters.length > 0 && (
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5 md:gap-3 lg:grid-cols-6 xl:grid-cols-8">
+          {posters.map((c, i) => (
+            <PosterCard key={c.id} card={c} fluid priority={i < 8} />
+          ))}
+        </div>
+      )}
+      {wide.length > 0 && (
+        <div className="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-3 lg:grid-cols-4">
+          {wide.map((c, i) => (
+            <PosterCard key={c.id} card={c} fluid wide priority={posters.length === 0 && i < 4} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

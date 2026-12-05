@@ -26,5 +26,7 @@ export async function POST(req: NextRequest) {
     disliked: ids(body.disliked),
     hidden: ids(body.hidden),
   };
-  return NextResponse.json(await suggestFor(profile, s), { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json(await suggestFor(profile, s), {
+    headers: { "Cache-Control": "no-store" },
+  });
 }

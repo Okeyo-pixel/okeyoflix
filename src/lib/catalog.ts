@@ -76,6 +76,10 @@ export interface BrowseQuery {
   playable?: boolean;
   documentary?: boolean;
   genre?: string;
+  /** More genres that must all match too ("rom-com" = Romance + Comedy). */
+  genres?: string[];
+  /** Origin country (ISO 3166-1), e.g. "NG". */
+  country?: string;
   quality?: QualityLabel;
   decade?: Decade;
   lengthBucket?: LengthBucket;
@@ -149,7 +153,9 @@ async function browseRows<C extends "card" | "data">(
   const kinds: string[] = [q.kind ?? "*"];
   // Candidate driving facets for the active filters; the smallest one wins.
   const candidates: string[] = [];
-  if (q.genre) candidates.push(`g:${q.genre}`);
+  const genres = [...new Set([...(q.genre ? [q.genre] : []), ...(q.genres ?? [])])];
+  for (const g of genres) candidates.push(`g:${g}`);
+  if (q.country) candidates.push(`c:${q.country}`);
   if (q.playable !== undefined) candidates.push(q.playable ? "free" : "paid");
   if (q.quality === "HD") candidates.push("hd");
   if (q.documentary) candidates.push("doc");
@@ -169,7 +175,8 @@ async function browseRows<C extends "card" | "data">(
     args.push(value);
     residual++;
   };
-  if (q.genre && driver.facet !== `g:${q.genre}`) add("f.genres LIKE ?", `%|${q.genre}|%`);
+  for (const g of genres) if (driver.facet !== `g:${g}`) add("f.genres LIKE ?", `%|${g}|%`);
+  if (q.country && driver.facet !== `c:${q.country}`) add("f.countries LIKE ?", `%|${q.country}|%`);
   if (q.playable !== undefined && !["free", "paid"].includes(driver.facet)) {
     add("f.playable = ?", q.playable ? 1 : 0);
   }
@@ -678,3 +685,6 @@ export async function deckOf(scope: string, id: string): Promise<0 | 1 | 2 | nul
   );
   return row?.deck ?? null;
 }
+
+/** The catalog's query runner (dev query-plan check included), for src/lib/smart-search.ts. */
+export const catalogQuery = run;

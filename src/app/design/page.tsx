@@ -32,12 +32,12 @@ export default async function DesignPage() {
   ) as ProvidersByTitle;
   const card = (t: Parameters<typeof toCard>[0]): CardTitle => toCard(t, providers[t.id] ?? []);
 
-  const playable = (await browse({ playable: true, kind: "movie", pageSize: 60 }))
-    .items.filter((t) => t.posterUrl && t.backdropUrl)
+  const playable = (await browse({ playable: true, kind: "movie", pageSize: 60 })).items
+    .filter((t) => t.posterUrl && t.backdropUrl)
     .slice(0, 8)
     .map(card);
-  const catalogOnly = (await browse({ playable: false, pageSize: 60 }))
-    .items.filter((t) => t.posterUrl && providers[t.id]?.length)
+  const catalogOnly = (await browse({ playable: false, pageSize: 60 })).items
+    .filter((t) => t.posterUrl && providers[t.id]?.length)
     .slice(0, 8)
     .map(card);
   const sample = playable.flatMap((p, i) => (catalogOnly[i] ? [catalogOnly[i], p] : [p]));
