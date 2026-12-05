@@ -1,0 +1,26 @@
+# New uploads, TMDB trending/new releases/changed providers, Archive new items: daily
+# (BUILD_PLAN Phase 10). Same steps as `npm run refresh:daily`.
+# DISABLED until Phase 10: only manual runs. To enable, uncomment `schedule` below.
+name: refresh-daily
+on:
+  workflow_dispatch:
+  # schedule:
+  #   - cron: "30 2 * * *"
+concurrency: { group: catalog-refresh, cancel-in-progress: false }
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      TMDB_API_READ_TOKEN: ${{ secrets.TMDB_API_READ_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - uses: actions/cache/restore@v4
+        with: { path: data/catalog.sqlite, key: ingest-state-${{ github.run_id }}, restore-keys: ingest-state- }
+      - run: npm run refresh:daily
+      - uses: actions/cache/save@v4
+        with: { path: data/catalog.sqlite, key: ingest-state-${{ github.run_id }} }

@@ -1,0 +1,29 @@
+# Sports highlights + live TV status, every 6 hours (BUILD_PLAN Phase 10).
+# DISABLED until Phase 10: only manual runs. To enable, uncomment `schedule` below.
+name: refresh-6h
+on:
+  workflow_dispatch:
+  # schedule:
+  #   - cron: "15 */6 * * *"
+concurrency: { group: catalog-refresh, cancel-in-progress: false }
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      TMDB_API_READ_TOKEN: ${{ secrets.TMDB_API_READ_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      # Ingest state (data/catalog.sqlite) is restored from the previous run; Phase 10 moves it
+      # to Turso. A failed step leaves the live catalog untouched (export swaps atomically).
+      - uses: actions/cache/restore@v4
+        with: { path: data/catalog.sqlite, key: ingest-state-${{ github.run_id }}, restore-keys: ingest-state- }
+      - run: npm run ingest -- --stage sports,merge --max-minutes 40
+      - run: npm run check-live -- --write
+      - run: npm run export-catalog
+      - uses: actions/cache/save@v4
+        with: { path: data/catalog.sqlite, key: ingest-state-${{ github.run_id }} }
