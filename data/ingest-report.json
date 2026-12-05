@@ -1,27 +1,27 @@
 {
-  "titles": 55170,
-  "catalogOnly": 15091,
+  "titles": 58731,
+  "catalogOnly": 18652,
   "playable": 40079,
   "playableDocumentaries": 22600,
   "byKind": {
-    "movie": 49386,
-    "series": 5784
+    "movie": 51383,
+    "series": 7348
   },
   "primarySource": {
-    "external": 15091,
+    "external": 18652,
     "archive": 7393,
     "direct": 343,
     "youtube": 32343
   },
   "withMultipleSources": 83,
   "quality": {
-    "catalog-only": 15091,
+    "catalog-only": 18652,
     "SD": 8605,
     "HD": 31474
   },
   "seriesWithEpisodes": 12,
   "episodes": 67,
-  "withKenyaProviders": 2646,
+  "withKenyaProviders": 3171,
   "matching": {
     "accepted": 2249,
     "review": 2218,
@@ -36,8 +36,25 @@
   },
   "archive": [],
   "rowsUnder30": [
+    "maurice/because-game-of-thrones=17",
+    "maurice/because-dark=16",
+    "maurice/because-gone-girl=6",
+    "maurice/acclaimed-yours=0",
+    "maurice/gems-yours=0",
+    "maurice/new-trending-yours=0",
+    "maurice/binge-worthy-yours=0",
     "maurice/sports=0",
     "maurice/sports-documentaries=0",
+    "rgee/african-stories=1",
+    "rgee/reality-tv=3",
+    "rgee/k-dramas=0",
+    "rgee/because-bridgerton=18",
+    "rgee/because-gossip-girl=16",
+    "rgee/because-to-all-the-boys-i-ve-loved-before=7",
+    "rgee/acclaimed-yours=0",
+    "rgee/gems-yours=0",
+    "rgee/new-trending-yours=0",
+    "rgee/binge-worthy-yours=0",
     "rgee/sports=0",
     "rgee/sports-documentaries=0",
     "explore/sports=0",
@@ -48,7 +65,7 @@
     "tmdbRequests": 0,
     "archiveRequests": 0
   },
-  "seconds": 11,
+  "seconds": 47,
   "validationFailures": 0,
   "problems": []
 }
