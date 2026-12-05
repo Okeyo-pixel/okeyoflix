@@ -2,9 +2,20 @@
 
 ## Current phase
 
-Phase 4 — Home page rows: built (2026-12-04), plus NEXT_STEPS.md §5, §6 and §7 (2026-12-05). §8 done; §9.4 Part A (Live TV and sports channel verification) done and approved by Maurice. Part B waits for Phase 6. Phase 5 not started.
+Phase 5 — Title detail page: built (2026-12-05). Waiting for Maurice before Phase 6. NEXT_STEPS §9 Part B waits for Phase 6.
 
 ## Completed
+
+### Phase 5 — Title detail page (2026-12-05)
+
+- **Modal + page:** client navigation to `/title/[slug]` opens a centred modal over the current page (intercepting route `app/@modal/(.)title/[slug]`); a direct load or refresh renders the full page (`app/title/[slug]`). Esc, the close button, a click outside or Back closes it; focus is trapped inside; page scroll locked; fade + scale (none with reduced motion); full screen on phones. The hero trailer pauses while a modal is open. Cards in "More like this" replace the history entry, so Back still closes the modal.
+- **Contents:** backdrop (or poster on a dark matte), Trailer button (official TMDB → YouTube, plays only when asked), title, Free badge, year, length or seasons, HD, TMDB rating, synopsis, cast (photos), genres, Episodes with a season dropdown, "More like this" (TMDB recommendations in the catalog, topped up by indexed genre/decade facet walks), About (type, release date, language, rating, source and licence for free titles, TMDB link). Feedback buttons (My List, thumbs, "Not for me") on every title, including phones.
+- **Play vs Where to watch:** playable titles get **Play** (or "Play S1 E1"; sensitive titles confirm first). Catalog-only titles never get Play: they get **Where to watch** which scrolls to the Kenya panel (Subscription / Free / Rent / Buy, provider logos and links, JustWatch + TMDB attribution). Play links go to `/watch/...`, which arrives in Phase 6.
+- **Sports:** `data/sports-where-to-watch.json` drafted (leagues → Kenyan broadcasters, all `verified: false`). The "Watch live in Kenya" panel says most live matches are not free, and shows only verified entries, so nothing appears until Maurice checks them.
+- **Static generation:** every profile's hero pool (~240 titles) is prerendered at build; other titles render on first visit and are cached (`"use cache"`, `cacheLife("hours")`).
+- **Accessibility/perf fixes:** heading levels follow the title (page: h1 → h2 sections → h3; modal: h2 → h3 → h4). "More like this" and About use `content-visibility: auto` so long pages render faster.
+- **Verification:** lint, typecheck and build pass. Production build on port 3007 (stopped afterwards): 40 random titles all returned 200; every catalog-only title had the Kenya panel and no Play button; every playable title had Play.
+- Files: `src/app/@modal/{default.tsx,[...catchAll]/page.tsx,(.)title/[slug]/page.tsx}`, `src/app/title/[slug]/page.tsx`, `src/components/title/{TitleDetail,TitleModal,DetailHeader,EpisodeList,PlayAction,TitleHeading,TitleDetailSkeleton}.tsx`, `src/lib/title.ts`, `src/app/{layout.tsx,globals.css}`, `src/components/cards/PosterCard.tsx`, `src/components/hero/Hero.tsx`, `data/sports-where-to-watch.json`.
 
 ### Maurice's decisions on §9 Part A and RGee's feed (2026-12-05)
 
@@ -214,6 +225,10 @@ plus the create-next-app scaffold.
 - Blender open movies are all under 20 min, so they yield 0 under the feature-length rule.
 
 ## Open issues
+
+- **Sports where-to-watch is unverified:** Maurice to check `data/sports-where-to-watch.json` and set `verified: true` per league; until then the sports panel stays hidden.
+- **Unknown title URLs return HTTP 200** (the not-found page streams after the status is sent, a Next.js partial-prerendering limitation). The page shown is correct; only the status code is wrong. Revisit at Phase 9/10.
+- **Play buttons lead to `/watch/...`, which doesn't exist until Phase 6.**
 
 - **Maurice's dev server serves a stale stylesheet:** Tailwind classes from files created after it started are missing, so the hero collapses and overlaps the nav. A production build is correct. Fix: restart `npm run dev` (Ctrl+C, then run it again).
 - **YouTube overlay in headless checks:** the trailer shows YouTube's touch overlay (pause/skip icons) in headless Chrome. Expected to be hidden on desktop browsers (`controls=0`); Maurice to confirm in his browser.

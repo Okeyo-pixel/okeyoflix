@@ -1,0 +1,252 @@
+{
+  "_about": "Where to watch LIVE matches in Kenya, per league (BUILD_PLAN Phase 5, NEXT_STEPS §9.2). Hand-curated DRAFT written 2026-12-05 from general knowledge, NOT checked against the rights holders. Nothing here is shown on the site until an entry has verified: true (set by Maurice after checking). Most live matches are NOT free: the title page says so.",
+  "leagues": [
+    {
+      "league": "Premier League",
+      "sport": "football",
+      "match": ["premier league", "epl"],
+      "broadcasters": [
+        { "name": "SuperSport", "platform": "DStv / GOtv", "freeToAir": false },
+        {
+          "name": "Showmax",
+          "platform": "Showmax Premier League plan (mobile)",
+          "freeToAir": false,
+          "note": "Check the plan still exists"
+        }
+      ],
+      "verified": false,
+      "verifiedBy": null
+    },
+    {
+      "league": "UEFA Champions League",
+      "sport": "football",
+      "match": ["champions league", "ucl"],
+      "broadcasters": [
+        {
+          "name": "SuperSport",
+          "platform": "DStv / GOtv",
+          "freeToAir": false,
+          "note": "Check the 2024–27 Africa rights holder"
+        }
+      ],
+      "verified": false,
+      "verifiedBy": null
+    },
+    {
+      "league": "LaLiga",
+      "sport": "football",
+      "match": ["laliga", "la liga"],
+      "broadcasters": [
+        {
+          "name": "StarTimes",
+          "platform": "StarTimes / StarTimes ON",
+          "freeToAir": false,
+          "note": "Check the current Africa rights holder"
+        }
+      ],
+      "verified": false,
+      "verifiedBy": null
+    },
+    {
+      "league": "Bundesliga",
+      "sport": "football",
+      "match": ["bundesliga"],
+      "broadcasters": [
+        {
+          "name": "StarTimes",
+          "platform": "StarTimes / StarTimes ON",
+          "freeToAir": false,
+          "note": "Check the current Africa rights holder"
+        }
+      ],
+      "verified": false,
+      "verifiedBy": null
+    },
+    {
+      "league": "Serie A",
+      "sport": "football",
+      "match": ["serie a"],
+      "broadcasters": [
+        {
+          "name": "StarTimes",
+          "platform": "StarTimes / StarTimes ON",
+          "freeToAir": false,
+          "note": "Check the current Africa rights holder"
+        }
+      ],
+      "verified": false,
+      "verifiedBy": null
+    },
+    {
+      "league": "Ligue 1",
+      "sport": "football",
+      "match": ["ligue 1"],
+      "broadcasters": [
+        {
+          "name": "StarTimes",
+          "platform": "StarTimes / StarTimes ON",
+          "freeToAir": false,
+          "note": "Check the current Africa rights holder"
+        }
+      ],
+      "verified": false,
+      "verifiedBy": null
+    },
+    {
+      "league": "Africa Cup of Nations (CAF)",
+      "sport": "football",
+      "match": ["afcon", "africa cup of nations", "caf"],
+      "broadcasters": [
+        {
+          "name": "KBC",
+          "platform": "Free-to-air",
+          "freeToAir": true,
+          "note": "Check national free-to-air rights per tournament"
+        },
+        { "name": "SuperSport", "platform": "DStv / GOtv", "freeToAir": false }
+      ],
+      "verified": false,
+      "verifiedBy": null
+    },
+    {
+      "league": "Harambee Stars (FKF)",
+      "sport": "football",
+      "match": ["harambee stars", "fkf"],
+      "broadcasters": [
+        {
+          "name": "KBC / FKF TV",
+          "platform": "Free-to-air and YouTube",
+          "freeToAir": true,
+          "note": "Varies per match"
+        }
+      ],
+      "verified": false,
+      "verifiedBy": null
+    },
+    {
+      "league": "NBA",
+      "sport": "basketball",
+      "match": ["nba"],
+      "broadcasters": [
+        { "name": "NBA League Pass", "platform": "NBA app", "freeToAir": false },
+        { "name": "ESPN Africa", "platform": "DStv", "freeToAir": false, "note": "Check" }
+      ],
+      "verified": false,
+      "verifiedBy": null
+    },
+    {
+      "league": "Basketball Africa League",
+      "sport": "basketball",
+      "match": ["basketball africa league", "bal"],
+      "broadcasters": [
+        { "name": "NBA app / partner TV", "platform": "Check per season", "freeToAir": false }
+      ],
+      "verified": false,
+      "verifiedBy": null
+    },
+    {
+      "league": "EuroLeague",
+      "sport": "basketball",
+      "match": ["euroleague"],
+      "broadcasters": [
+        { "name": "EuroLeague TV", "platform": "EuroLeague pass", "freeToAir": false }
+      ],
+      "verified": false,
+      "verifiedBy": null
+    },
+    {
+      "league": "FIBA",
+      "sport": "basketball",
+      "match": ["fiba"],
+      "broadcasters": [
+        { "name": "Courtside 1891", "platform": "FIBA's own streaming service", "freeToAir": false }
+      ],
+      "verified": false,
+      "verifiedBy": null
+    },
+    {
+      "league": "UFC",
+      "sport": "combat",
+      "match": ["ufc"],
+      "broadcasters": [
+        {
+          "name": "UFC Fight Pass",
+          "platform": "UFC app",
+          "freeToAir": false,
+          "note": "Check pay-per-view events and any Kenya TV partner"
+        }
+      ],
+      "verified": false,
+      "verifiedBy": null
+    },
+    {
+      "league": "ONE Championship",
+      "sport": "combat",
+      "match": ["one championship", "one fc"],
+      "broadcasters": [
+        {
+          "name": "ONE Championship",
+          "platform": "YouTube / ONE app",
+          "freeToAir": true,
+          "note": "Check which events stream free in Kenya"
+        }
+      ],
+      "verified": false,
+      "verifiedBy": null
+    },
+    {
+      "league": "Boxing (DAZN)",
+      "sport": "combat",
+      "match": ["dazn", "matchroom"],
+      "broadcasters": [
+        {
+          "name": "DAZN",
+          "platform": "DAZN app",
+          "freeToAir": false,
+          "note": "Check availability in Kenya"
+        }
+      ],
+      "verified": false,
+      "verifiedBy": null
+    },
+    {
+      "league": "HSBC SVNS (World Rugby Sevens)",
+      "sport": "rugby",
+      "match": ["svns", "sevens", "shujaa"],
+      "broadcasters": [
+        {
+          "name": "SuperSport",
+          "platform": "DStv / GOtv",
+          "freeToAir": false,
+          "note": "Check free streams for Kenya"
+        }
+      ],
+      "verified": false,
+      "verifiedBy": null
+    },
+    {
+      "league": "Six Nations",
+      "sport": "rugby",
+      "match": ["six nations"],
+      "broadcasters": [{ "name": "SuperSport", "platform": "DStv / GOtv", "freeToAir": false }],
+      "verified": false,
+      "verifiedBy": null
+    },
+    {
+      "league": "United Rugby Championship",
+      "sport": "rugby",
+      "match": ["united rugby championship", "urc"],
+      "broadcasters": [{ "name": "SuperSport", "platform": "DStv / GOtv", "freeToAir": false }],
+      "verified": false,
+      "verifiedBy": null
+    },
+    {
+      "league": "Super Rugby",
+      "sport": "rugby",
+      "match": ["super rugby"],
+      "broadcasters": [{ "name": "SuperSport", "platform": "DStv / GOtv", "freeToAir": false }],
+      "verified": false,
+      "verifiedBy": null
+    }
+  ]
+}

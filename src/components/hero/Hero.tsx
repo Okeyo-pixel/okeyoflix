@@ -4,6 +4,7 @@ import Image from "next/image";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { ExternalIcon, InfoIcon, PlayIcon } from "@/components/icons";
 import { Availability, MetaBadge, QualityBadge } from "@/components/ui/Badge";
+import { MODAL_EVENT } from "@/components/title/TitleModal";
 import { ButtonLink } from "@/components/ui/Button";
 import { recordHero } from "@/lib/prefs-store";
 import { useActiveProfile } from "@/lib/profile-store";
@@ -88,7 +89,16 @@ export function Hero({
       { threshold: 0.35 },
     );
     io.observe(el);
-    return () => io.disconnect();
+    // A title modal over the page pauses the trailer; closing it resumes (if still in view).
+    const onModal = (e: Event) => {
+      const open = (e as CustomEvent<{ open: boolean }>).detail.open;
+      yt(frame.current, !open && visible.current ? "playVideo" : "pauseVideo");
+    };
+    window.addEventListener(MODAL_EVENT, onModal);
+    return () => {
+      io.disconnect();
+      window.removeEventListener(MODAL_EVENT, onModal);
+    };
   }, []);
 
   // Fade the trailer in only once YouTube reports it is PLAYING (state 1), plus time for its

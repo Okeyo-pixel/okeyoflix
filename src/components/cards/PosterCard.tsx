@@ -38,6 +38,8 @@ export function PosterCard({
   forceState,
   fluid = false,
   priority = false,
+  preview = true,
+  replace = false,
 }: {
   card: CardTitle;
   wide?: boolean;
@@ -49,6 +51,10 @@ export function PosterCard({
   fluid?: boolean;
   /** Load the image eagerly (first cards above the fold). */
   priority?: boolean;
+  /** false: no hover preview (cards inside the title modal, which scrolls on its own). */
+  preview?: boolean;
+  /** Replace the history entry (title modal: back still closes it). */
+  replace?: boolean;
 }) {
   const ref = useRef<HTMLAnchorElement>(null);
   const timer = useRef<number | null>(null);
@@ -103,7 +109,7 @@ export function PosterCard({
 
   const onEnter = () => {
     // Only on devices with a real hover pointer (no previews on touch).
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    if (!preview || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     // Hover never reveals a sensitive title.
     if (concealed) return;
     timer.current = window.setTimeout(open, HOVER_DELAY_MS);
@@ -150,6 +156,8 @@ export function PosterCard({
       <Link
         ref={ref}
         href={`/title/${card.slug}`}
+        replace={replace}
+        scroll={!replace}
         data-card
         aria-label={`${card.title}${card.year ? ` (${card.year})` : ""}`}
         onMouseEnter={onEnter}

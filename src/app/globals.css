@@ -44,6 +44,21 @@
       background-position: 200% 0;
     }
   }
+
+  /* Title modal: backdrop fade, panel fade + scale (docs/ui-spec.md §3 Motion). */
+  --animate-fade-in: fade-in 200ms ease-out;
+  --animate-modal-in: modal-in 250ms ease-out;
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes modal-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96) translateY(12px);
+    }
+  }
 }
 
 html {

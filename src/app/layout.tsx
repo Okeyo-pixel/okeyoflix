@@ -20,7 +20,7 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children, modal }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} antialiased`}>
       <body className="min-h-svh font-sans">
@@ -36,6 +36,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <TopNav />
         </Suspense>
         <main id="main">{children}</main>
+        {/* Title detail modal (app/@modal/(.)title/[slug]): over the page, with its own URL. */}
+        {modal}
         <Footer />
         <Suspense fallback={null}>
           <BottomTabBar />
