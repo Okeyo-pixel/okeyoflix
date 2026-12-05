@@ -5,8 +5,10 @@ import { getCardsByIds } from "@/lib/catalog";
 import { Fragment, type ReactNode } from "react";
 import type { FeedRow } from "@/lib/feed";
 import { scopeToParam } from "@/lib/home";
+import { ROW_HEAD } from "@/config/rows";
 import { LazyRow } from "./LazyRow";
 import { Row } from "./Row";
+import { RowTail } from "./RowTail";
 
 /** How many rows are server-rendered; the rest load as they scroll into view. */
 const EAGER_ROWS = 4;
@@ -28,7 +30,13 @@ export async function RowList({
   const seeAll = (id: string) => `/rows/${scopeToParam(scope)}/${encodeURIComponent(id)}`;
   // Cards for the server-rendered rows (Top 10 and the first few), fetched in parallel.
   const eager = await Promise.all(
-    feed.map((r, i) => (r.top10 || i < EAGER_ROWS ? getCardsByIds(r.ids) : null)),
+    feed.map((r, i) =>
+      r.top10
+        ? getCardsByIds(r.ids)
+        : i < EAGER_ROWS
+          ? getCardsByIds(r.ids.slice(0, ROW_HEAD))
+          : null,
+    ),
   );
   return (
     <div className="relative z-10 space-y-6 md:space-y-8">
@@ -66,6 +74,7 @@ export async function RowList({
         {cards.map((c, j) => (
           <PosterCard key={c.id} card={c} wide={wide} priority={i === 0 && j < 6} />
         ))}
+        <RowTail ids={r.ids.slice(ROW_HEAD)} wide={wide} />
       </Row>
     );
   }

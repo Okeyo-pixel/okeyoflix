@@ -123,6 +123,7 @@ export function LivePlayer({
               <img
                 src={channel.thumbUrl ?? channel.logoUrl ?? ""}
                 alt=""
+                fetchPriority="high"
                 className={`absolute inset-0 size-full opacity-60 ${channel.thumbUrl ? "object-cover" : "object-contain p-10"}`}
               />
             )}

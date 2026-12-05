@@ -3,8 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { PosterCard } from "@/components/cards/PosterCard";
 import { RowSkeleton } from "@/components/ui/Skeleton";
+import { ROW_HEAD } from "@/config/rows";
 import { isLandscapeRow, type CardTitle } from "@/lib/card";
 import { Row } from "./Row";
+import { RowTail } from "./RowTail";
 
 /** Rows load this far before they scroll into view. */
 const LOAD_MARGIN = "600px 0px";
@@ -42,7 +44,7 @@ export function LazyRow({
         if (!entry.isIntersecting) return;
         io.disconnect();
         // Repeated id= params: some ids (Wikimedia file names) contain commas and spaces.
-        fetch(`/api/cards?${new URLSearchParams(ids.map((id) => ["id", id]))}`)
+        fetch(`/api/cards?${new URLSearchParams(ids.slice(0, ROW_HEAD).map((id) => ["id", id]))}`)
           .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
           .then((j: { cards: CardTitle[] }) => {
             if (cancelled) return;
@@ -96,6 +98,7 @@ export function LazyRow({
         {cards.map((c) => (
           <PosterCard key={c.id} card={c} wide={wide} />
         ))}
+        <RowTail ids={ids.slice(ROW_HEAD)} wide={wide} />
       </Row>
     </div>
   );

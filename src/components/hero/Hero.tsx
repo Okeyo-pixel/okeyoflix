@@ -193,6 +193,7 @@ export function Hero({
           alt=""
           fill
           priority
+          fetchPriority="high"
           sizes="100vw"
           className={`object-cover transition-opacity duration-1000 ${trailerReady ? "opacity-0" : "opacity-100"}`}
         />

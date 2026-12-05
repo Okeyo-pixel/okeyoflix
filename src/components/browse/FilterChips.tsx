@@ -27,7 +27,8 @@ export function FilterChips({
     <Link
       key={label}
       href={href}
-      aria-pressed={active}
+      // Links can't be "pressed": the active filter is the current view (WCAG / ARIA).
+      aria-current={active ? "page" : undefined}
       scroll={false}
       className={`${CHIP} ${active ? ON : OFF}`}
     >
