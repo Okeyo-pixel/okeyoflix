@@ -8,9 +8,17 @@
 
 ## Current phase
 
-Phase 6 (player) waiting on the file playability check (HEAD on 7,874 files, running), then the final export and the 30-title Playwright test. Phase 6b built. Phase 6c built (sports ingested); its visual checks run after the export. BUILD_PLAN.md is the source of truth for scope.
+Phase 7 (search) built and checked; hero shuffle deck built. The file playability check was stopped by Claude Code at ~4,500/7,874 (machine low on memory); it resumes from its checkpoint when re-run. Still to do after it: YouTube re-check (sports), final export, build, the 30-title player test and /sports visual checks.
 
 ## Completed
+
+### Hero shuffle deck + Phase 7 search (2026-12-05)
+
+- **Hero decks** (export → `hero_deck` table, position → id): every eligible title per scope (w1280/maxres backdrop, overview, not sensitive, plays here or has a Kenyan provider). Sizes: Explore 18,561 free + 3,078 paid; Maurice 385; RGee 422; Movies 16,753 + 1,884; Series 1,194; Documentaries 11,379 + 214; Free 16,753. The server deals the next card of a seeded permutation (cookie: version, seeds, positions; no ids). No repeats until the deck is done; Explore and pages deal 3 free : 1 paid. A deck restarts only when its contents change.
+- **Search:** FTS5 (`title_fts`, `search_meta`, `terms`), `/api/search` + `/search` (live results, filters for type, genre, topic/sport, decade, length, language, service, HD, free; "did you mean"; popular titles when empty; sensitive cards blurred). Timings on the dev server: 9–80 ms (e.g. "nasa" 80 ms cold, "premier league" 27 ms, "documentry" → "did you mean documentary"). Hidden titles (unplayable, no Kenyan provider) don't appear, as in rows.
+- **Hero rotation test** (Playwright, dev server, 100 consecutive page loads each, fresh deck): Explore 100/100 different (75 free : 25 paid, as dealt 3 : 1), Maurice 100/100, RGee 100/100 (by slug; two RGee titles share a name with another show, e.g. *One Day* film and series). No empty heroes.
+- **Search visual check:** 1440 and 375 px, 0 console errors, no horizontal overflow, no dev "Issues"; the input's icon padding is inline (stale dev CSS).
+- **"1 Issue" badge:** not reproducible (Next's dev error list was empty after loads of each profile). The console showed 0-height Live TV card images; LiveCard sizing is now inline.
 
 ### Phases 6, 6b, 6c (2026-12-05, in progress)
 

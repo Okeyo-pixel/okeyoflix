@@ -138,14 +138,14 @@ Open (do before Phase 5):
 - [x] Finish the interrupted Lighthouse fixes (content-visibility for off-screen rows, heading order h1 → h2 → h3) and commit.
 - [x] Apply the **RGee profile update** (Profile 2 table and settings above, incl. the Grey's Anatomy exception). Re-run only the row-building/export step.
 - [x] Home rows for Live TV and Sports appear once Phases 6b/6c have approved content (hidden while empty).
-- [ ] **Change (reported 5 Dec, 12:01): hero "shuffle deck" rotation, no repeats until the whole pool has been shown.** Currently the hero cycles between a few documentaries (seen in Explore). Replace the "random hero + remember last 3" logic with:
+- [x] **Change (reported 5 Dec, 12:01): hero "shuffle deck" rotation, no repeats until the whole pool has been shown.** Currently the hero cycles between a few documentaries (seen in Explore). Replace the "random hero + remember last 3" logic with:
   - **Big hero pools, pre-computed at export:** every eligible title per profile. Eligible = has a good-quality backdrop (≥ 1280px wide), has an overview, is not `isSensitive`, and has a working source or KE provider info. Explore: ALL eligible titles (expect thousands), split into a FREE deck and a PAID deck. Maurice / RGee: all titles passing their taste and quality rules (hundreds each).
   - **Deck per profile:** a deterministic shuffle of the pool from a per-profile seed. Each page load deals the NEXT title in the deck. A title cannot appear again until every title in the deck has been shown; then reshuffle with a new seed, making sure the first title of the new cycle isn't the last one of the old cycle.
   - Explore interleaves its two decks: about 3 free heroes, then 1 paid hero (keeps the earlier 1-in-4 rule).
   - **State:** stored in a small first-party cookie per profile (`seed`, `position`, `poolVersion`) so the SERVER picks the hero (consistent with the hero-consistency fix; no client re-roll). No ID lists in the cookie.
   - When the pool changes after a re-export (`poolVersion` differs), start a new cycle.
   - Lookups are indexed (position → title id), with no full-table scans.
-- [ ] **Fix: the Next.js "1 Issue" badge is showing again on the home page.** Find and fix it; zero issues.
+- [x] **Fix: the Next.js "1 Issue" badge is showing again on the home page.** Find and fix it; zero issues.
 - [x] **Fix (reported 5 Dec): hero shows mismatched content.** The hero text showed *Night Stalker: The Hunt for a Serial Killer* while the backdrop and trailer were from *Severance*. Likely cause: the random hero is picked twice (server and client), or a previous hero's trailer/backdrop is reused. Fix:
   - Pick the hero ONCE per page load (server side), and pass that single title id to the client. The client must never re-roll it. No hydration mismatch warnings.
   - Backdrop, trailer, title, badges and buttons all derive from that one title id. Key the hero component by title id so a new hero fully remounts.
@@ -297,10 +297,10 @@ Acceptance:
 **Goal:** find anything fast across the full catalog.
 
 Tasks:
-- [ ] `/search` with server-side SQLite FTS5 search behind an API route, debounced, results under 100 ms.
-- [ ] Filters: kind, genre, topic (incl. sport), decade, length bucket, language, HD only, Free to watch only, provider; respects the "Free only" toggle.
-- [ ] Results update as you type; empty state suggests popular titles; "did you mean" for no results.
-- [ ] Sensitive titles appear blurred in results.
+- [x] `/search` with server-side SQLite FTS5 search behind an API route, debounced, results under 100 ms.
+- [x] Filters: kind, genre, topic (incl. sport), decade, length bucket, language, HD only, Free to watch only, provider; respects the "Free only" toggle.
+- [x] Results update as you type; empty state suggests popular titles; "did you mean" for no results.
+- [x] Sensitive titles appear blurred in results.
 
 Acceptance:
 - Search returns results in < 100 ms against the full catalog.

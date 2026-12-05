@@ -130,7 +130,9 @@ export function SearchClient({
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Titles, people, leagues…"
-          className="h-12 w-full rounded-md border border-line bg-elevated pr-3 pl-10 text-base text-fg placeholder:text-muted focus:border-accent focus:outline-none"
+          // Inline: room for the icon must not depend on generated CSS.
+          style={{ paddingLeft: "2.75rem" }}
+          className="h-12 w-full rounded-md border border-line bg-elevated pr-3 text-base text-fg placeholder:text-muted focus:border-accent focus:outline-none"
         />
       </label>
 
