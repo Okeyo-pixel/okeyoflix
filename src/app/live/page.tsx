@@ -52,10 +52,16 @@ async function LiveBody({ searchParams }: Pick<PageProps<"/live">, "searchParams
         <LivePlayer channel={current} autoStart={current.id === c} />
       </div>
       <div className="space-y-6 md:space-y-8">
-        {rows.map((r) => (
+        {rows.map((r, i) => (
           <Row key={r.id} title={r.label}>
-            {r.channels.map((ch) => (
-              <LiveCard key={ch.id} channel={ch} active={ch.id === current.id} />
+            {r.channels.map((ch, j) => (
+              <LiveCard
+                key={ch.id}
+                channel={ch}
+                active={ch.id === current.id}
+                // First row's logos are above the fold: load them eagerly (LCP on wide screens).
+                priority={i === 0 && j < 6}
+              />
             ))}
           </Row>
         ))}

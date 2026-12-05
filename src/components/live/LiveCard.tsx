@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { HoverFrame } from "@/components/live/HoverFrame";
 import { LiveBadge } from "@/components/ui/Badge";
 import { flag, type LiveCardData } from "@/lib/live";
 
@@ -8,7 +9,15 @@ import { flag, type LiveCardData } from "@/lib/live";
  * dark tile with the red-dot "LIVE" badge; the name sits under the tile, so no text ever
  * covers the badge. Clicking plays the channel in the "Now watching" player (LivePlayer).
  */
-export function LiveCard({ channel, active = false }: { channel: LiveCardData; active?: boolean }) {
+export function LiveCard({
+  channel,
+  active = false,
+  priority = false,
+}: {
+  channel: LiveCardData;
+  active?: boolean;
+  priority?: boolean;
+}) {
   return (
     <Link
       href={`/live?c=${encodeURIComponent(channel.id)}`}
@@ -49,6 +58,7 @@ export function LiveCard({ channel, active = false }: { channel: LiveCardData; a
               alt=""
               width={160}
               height={160}
+              priority={priority}
               // Centred square logo, 62% of the tile's height (inline: no generated-CSS dependency).
               style={{
                 position: "absolute",
@@ -69,14 +79,7 @@ export function LiveCard({ channel, active = false }: { channel: LiveCardData; a
         )}
         {channel.thumbUrl && (
           // Live frame preview: on hover only (desktop), never the default card image.
-          <Image
-            src={channel.thumbUrl}
-            alt=""
-            fill
-            sizes="300px"
-            loading="lazy"
-            className="live-hover-frame object-cover"
-          />
+          <HoverFrame src={channel.thumbUrl} />
         )}
         <span className="absolute top-1.5 left-1.5">
           <LiveBadge />

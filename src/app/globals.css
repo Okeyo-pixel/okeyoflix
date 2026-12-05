@@ -1,4 +1,6 @@
-@import "tailwindcss";
+/* Scan src/ only: the project root holds multi-hundred-MB catalog databases in data/, which
+   Tailwind would otherwise read (Windows error 1450, Turbopack panic, stale dev CSS). */
+@import "tailwindcss" source("..");
 
 /* Design tokens: docs/ui-spec.md §1 (Netflix layout, Positivus palette). */
 :root {
@@ -111,8 +113,8 @@ body {
   transition: opacity 200ms ease;
 }
 @media (hover: hover) {
-  a:hover > div > .live-hover-frame,
-  a:focus-visible > div > .live-hover-frame {
+  a:hover .live-hover-frame,
+  a:focus-visible .live-hover-frame {
     opacity: 1;
   }
 }

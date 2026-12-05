@@ -63,6 +63,7 @@ export function CardArt({
             fill
             sizes={sizes}
             priority={priority}
+            fetchPriority={priority ? "high" : undefined}
             unoptimized={attempt === 1}
             onError={onError}
             className={`object-cover ${blur}`}
@@ -84,6 +85,7 @@ export function CardArt({
               fill
               sizes={sizes}
               priority={priority}
+              fetchPriority={priority ? "high" : undefined}
               unoptimized={attempt === 1}
               onError={onError}
               className={`object-contain ${blur}`}

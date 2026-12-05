@@ -72,7 +72,7 @@ export async function RowList({
     return (
       <Row key={r.info.id} title={r.info.label} seeAllHref={seeAll(r.info.id)}>
         {cards.map((c, j) => (
-          <PosterCard key={c.id} card={c} wide={wide} priority={i === 0 && j < 6} />
+          <PosterCard key={c.id} card={c} wide={wide} priority={i < 2 && j < (i === 0 ? 6 : 3)} />
         ))}
         <RowTail ids={r.ids.slice(ROW_HEAD)} wide={wide} />
       </Row>
