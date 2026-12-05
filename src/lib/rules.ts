@@ -1,4 +1,4 @@
-import type { Audience, ExcludableKind, RowRule, Taste, Title } from "./types.ts";
+import type { Audience, ExcludableKind, RowFilter, RowRule, Taste, Title } from "./types.ts";
 
 export interface RuleContext {
   /** Current year, for `minYear: "current"`. */
@@ -38,8 +38,13 @@ const KIND_TESTS: Record<ExcludableKind, (t: Title) => boolean> = {
 };
 
 /** True if a title fits a recommender profile's audience settings (§8.2). */
-export function fitsAudience(t: Title, a: Audience, ctx: RuleContext): boolean {
-  if (a.excludeKinds.some((k) => KIND_TESTS[k](t))) return false;
+export function fitsAudience(
+  t: Title,
+  a: Audience,
+  ctx: RuleContext,
+  allowKinds: ExcludableKind[] = [],
+): boolean {
+  if (a.excludeKinds.some((k) => !allowKinds.includes(k) && KIND_TESTS[k](t))) return false;
   const named = (list?: string[]): boolean =>
     !!list?.some((x) => x === t.id || x.toLowerCase() === t.title.toLowerCase());
   if (named(a.excludeTitles)) return false;
@@ -95,12 +100,7 @@ function matchesOne(t: Title, r: RowRule, ctx: RuleContext): boolean {
   if (r.excludeTitles?.some((x) => x === t.id || x.toLowerCase() === t.title.toLowerCase())) {
     return false;
   }
-  if (r.qualityBar) {
-    const q = r.qualityBar;
-    const votes = t.kind === "series" ? q.seriesVotes : q.movieVotes;
-    if (t.rating === null || t.rating < q.minRating || t.voteCount < votes) return false;
-    if (q.maxVotes !== undefined && t.voteCount > q.maxVotes) return false;
-  }
+  if (r.qualityBar && !passesQuality(t, r.qualityBar, ctx)) return false;
   if (r.minTasteMatch && (!ctx.taste || tasteMatch(t, ctx.taste, ctx) < r.minTasteMatch)) {
     return false;
   }
@@ -141,8 +141,34 @@ function matchesOne(t: Title, r: RowRule, ctx: RuleContext): boolean {
 
 /** Does the title satisfy the rule's filters (ignores sort and limit)? */
 export function matchesRule(t: Title, r: RowRule, ctx: RuleContext): boolean {
-  if (ctx.audience && !fitsAudience(t, ctx.audience, ctx)) return false;
+  if (ctx.audience && !fitsAudience(t, ctx.audience, ctx, r.allowKinds)) return false;
   return matchesRuleInner(t, r, ctx);
+}
+
+/** A filter-only rule (no audience check), e.g. a profile's boost or lower-bar filter. */
+export function matchesFilter(t: Title, f: RowFilter, ctx: RuleContext): boolean {
+  return matchesRuleInner(t, f as RowRule, ctx);
+}
+
+type Bar = { minRating: number; movieVotes: number; seriesVotes: number };
+function meetsBar(t: Title, q: Bar): boolean {
+  const votes = t.kind === "series" ? q.seriesVotes : q.movieVotes;
+  return t.rating !== null && t.rating >= q.minRating && t.voteCount >= votes;
+}
+
+/**
+ * Recommender quality bar (§7.2). A profile's `lowerBar` (RGee: African and reality titles)
+ * applies instead when the title matches its filter, unless the bar is `strict`.
+ */
+export function passesQuality(
+  t: Title,
+  q: Bar & { maxVotes?: number; strict?: boolean },
+  ctx: RuleContext,
+): boolean {
+  if (q.maxVotes !== undefined && t.voteCount > q.maxVotes) return false;
+  if (meetsBar(t, q)) return true;
+  const low = ctx.taste?.lowerBar;
+  return !q.strict && !!low && meetsBar(t, low) && matchesFilter(t, low.filter, ctx);
 }
 
 function matchesRuleInner(t: Title, r: RowRule, ctx: RuleContext): boolean {
@@ -186,8 +212,12 @@ export function captivationScore(t: Title, ctx: RuleContext): number {
   const match = ctx.taste ? tasteMatch(t, ctx.taste, ctx) : 0;
   const trending = t.trendingRank !== null ? 0.4 : 0;
   const recent = t.year !== null && t.year >= ctx.currentYear - 1 ? 0.3 : 0;
-  const unavailable = !isPlayable(t) && !ctx.kenyaIds?.has(t.id) ? 0.4 : 0;
-  return quality + match + trending + recent - unavailable;
+  const inKenya = !isPlayable(t) && !!ctx.kenyaIds?.has(t.id);
+  const unavailable = !isPlayable(t) && !inKenya ? 0.4 : 0;
+  // Profile boosts (RGee: African titles, titles on Kenyan services).
+  let boost = inKenya ? (ctx.taste?.kenyaBoost ?? 0) : 0;
+  for (const b of ctx.taste?.boosts ?? []) if (matchesFilter(t, b.filter, ctx)) boost += b.amount;
+  return quality + match + trending + recent + boost - unavailable;
 }
 
 function compare(a: Title, b: Title, sort: RowRule["sort"], ctx: RuleContext): number {

@@ -68,7 +68,7 @@ export function Row({
     <section
       data-row
       aria-label={title}
-      className="group/row relative py-2 [--n-wide:1.6] [--n:3.2] [--pad:1rem] md:[--n-wide:2.6] md:[--n:4.6] md:[--pad:3rem] lg:[--n-wide:3.6] lg:[--n:6.2] xl:[--n-wide:4.6] xl:[--n:7.5]"
+      className="group/row relative py-2 [contain-intrinsic-size:auto_320px] [content-visibility:auto] [--n-wide:1.6] [--n:3.2] [--pad:1rem] md:[--n-wide:2.6] md:[--n:4.6] md:[--pad:3rem] lg:[--n-wide:3.6] lg:[--n:6.2] xl:[--n-wide:4.6] xl:[--n:7.5]"
     >
       <div className="mb-2 flex items-end justify-between px-[var(--pad)]">
         <h2 className="text-lg font-semibold text-fg md:text-xl">

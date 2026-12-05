@@ -1,7 +1,13 @@
 // Extra rows for the endless feed (NEXT_STEPS §8.1), generated at export so each batch at
 // request time is a primary-key lookup. Rows from different generators are interleaved
 // (round-robin) so the feed keeps changing character as you scroll.
-import { captivationScore, fitsAudience, isPlayable, tasteMatch } from "../../src/lib/rules.ts";
+import {
+  captivationScore,
+  fitsAudience,
+  isPlayable,
+  passesQuality,
+  tasteMatch,
+} from "../../src/lib/rules.ts";
 import type { RuleContext } from "../../src/lib/rules.ts";
 import type { Profile, Title } from "../../src/lib/types.ts";
 
@@ -166,9 +172,8 @@ export function recommenderExtras(
   const avoid = taste.avoidGenres ?? [];
   const passes = (t: Title): boolean =>
     !avoid.some((g) => t.genres.includes(g)) &&
-    t.rating !== null &&
-    t.rating >= quality.minRating &&
-    t.voteCount >= (t.kind === "series" ? quality.seriesVotes : quality.movieVotes) &&
+    // The profile's lower bar (RGee: African / reality titles) applies here too.
+    passesQuality(t, quality, ctx) &&
     fitsAudience(t, audience, ctx);
   const base = titles.filter(passes);
   const score = new Map(base.map((t) => [t.id, captivationScore(t, ctx)]));

@@ -1,6 +1,15 @@
 import { INGEST_CONFIG } from "./ingest.ts";
 import { PROFILE_META } from "./profile-meta.ts";
-import type { Audience, Profile, ProfileId, Row, RowRule, Taste, Theme } from "../lib/types.ts";
+import type {
+  Audience,
+  Profile,
+  ProfileId,
+  Row,
+  RowFilter,
+  RowRule,
+  Taste,
+  Theme,
+} from "../lib/types.ts";
 
 const LIMIT = INGEST_CONFIG.targetPerRow;
 
@@ -53,7 +62,7 @@ const AUDIENCE: Audience = {
 export const QUALITY = { minRating: 7.0, movieVotes: 300, seriesVotes: 200 };
 /** Hidden gems may have fewer votes, but not a lower rating. */
 const GEM_QUALITY = { minRating: 7.0, movieVotes: 40, seriesVotes: 25, maxVotes: 1500 };
-const ACCLAIMED = { minRating: 8.0, movieVotes: 1000, seriesVotes: 500 };
+const ACCLAIMED = { minRating: 8.0, movieVotes: 1000, seriesVotes: 500, strict: true };
 const NEW_QUALITY = { minRating: 7.0, movieVotes: 40, seriesVotes: 25 };
 
 /**
@@ -374,6 +383,102 @@ const MAURICE: RecommenderSpec = {
   ],
 };
 
+// ---------------------------------------------------------------- RGee (BUILD_PLAN Profile 2)
+
+/** Sub-rule of an `any` union (default sort/limit; only the filters matter). */
+const sub = (r: Partial<RowRule>): RowRule => ({ sort: "popularity", limit: LIMIT, ...r });
+
+/**
+ * "African" (KE / NG / ZA stories). The catalog has no origin-country field, so this uses
+ * TMDB setting keywords, African original languages and the Africa YouTube channels' topic.
+ */
+const AFRICA_KEYWORDS = [
+  "africa",
+  "african",
+  "set in africa",
+  "west africa",
+  "east africa",
+  "kenya",
+  "nairobi",
+  "nairobi, kenya",
+  "mombasa",
+  "nigeria",
+  "nigerian",
+  "lagos",
+  "lagos, nigeria",
+  "nollywood",
+  "south africa",
+  "south african",
+  "johannesburg, south africa",
+  "cape town, south africa",
+  "pretoria, south africa",
+  "durban, south africa",
+  "soweto",
+  "ghana",
+  "swahili",
+  "zulu",
+];
+const AFRICAN_LANGUAGES = ["sw", "yo", "ig", "ha", "zu", "xh", "af", "am"];
+const AFRICAN: RowFilter = {
+  any: [
+    sub({ keywords: AFRICA_KEYWORDS }),
+    ...AFRICAN_LANGUAGES.map((l) => sub({ originalLanguage: l })),
+    sub({ topics: ["africa"] }),
+  ],
+};
+
+const CAMPUS_KEYWORDS = [
+  "college",
+  "university",
+  "campus",
+  "college student",
+  "university student",
+  "college life",
+  "sorority",
+  "fraternity",
+  "dormitory",
+  "freshman",
+  "young adult",
+  "roommate",
+];
+
+/** Relationship, lifestyle and celebrity reality (not wrestling, cooking or game shows). */
+const REALITY_KEYWORDS = [
+  "dating",
+  "dating show",
+  "reality dating",
+  "relationship",
+  "love",
+  "marriage",
+  "wedding",
+  "celebrity",
+  "celebrities",
+  "lifestyle",
+  "housewife",
+  "housewives",
+  "socialite",
+  "wealth",
+  "rich",
+  "fashion",
+  "influencer",
+  "family",
+];
+const NOT_REALITY_KEYWORDS = [
+  "wrestling",
+  "professional wrestling",
+  "cooking",
+  "cooking competition",
+  "food",
+  "game show",
+  "quiz show",
+  "paranormal",
+  "treasure hunting",
+  "car",
+  "fishing",
+];
+
+const ROMCOM_KEYWORDS = ["romantic comedy", "romcom", "feel-good", "feel good", "slow burn"];
+
 const RGEE: RecommenderSpec = {
   id: "rgee",
   name: "RGee",
@@ -384,10 +489,13 @@ const RGEE: RecommenderSpec = {
     excludeKeywords: PROCEDURAL_KEYWORDS,
     excludeTitles: PROCEDURAL_TITLES,
     keepTitles: ["Grey's Anatomy"],
+    // English and Swahili. Korean only in the K-Dramas and Romance rows (allowKinds there).
+    // Other languages still pass when the title streams in Kenya (e.g. the seed Elite).
+    languages: ["en", "sw"],
   },
   taste: {
     avoidGenres: ["Horror", "Crime", "War", "War & Politics", "Western", "Documentary"],
-    genres: { Soap: 0.7, Romance: 0.6, Drama: 0.45, Comedy: 0.3, Family: 0.25 },
+    genres: { Soap: 0.7, Romance: 0.6, Drama: 0.45, Reality: 0.4, Comedy: 0.3, Family: 0.25 },
     keywords: {
       "soap opera": 0.6,
       melodrama: 0.4,
@@ -399,6 +507,11 @@ const RGEE: RecommenderSpec = {
       teenager: 0.5,
       "high school": 0.5,
       "coming of age": 0.5,
+      college: 0.5,
+      university: 0.5,
+      campus: 0.5,
+      "romantic comedy": 0.5,
+      dating: 0.3,
       friendship: 0.2,
     },
     seeds: [
@@ -412,7 +525,26 @@ const RGEE: RecommenderSpec = {
       "Mean Girls",
       "Never Have I Ever",
       "Outer Banks",
+      "Grown-ish",
+      "Ginny & Georgia",
+      "Elite",
+      "Blood & Water",
+      "Shanty Town",
+      "Young, Famous & African",
+      "The Wedding Party",
+      "Real Housewives of Nairobi",
+      "Love Is Blind",
     ],
+    // Boost African titles and titles on Kenyan services (Showmax, Netflix KE, Prime KE).
+    boosts: [{ filter: AFRICAN, amount: 0.5 }],
+    kenyaBoost: 0.3,
+    // African and reality titles have fewer TMDB votes: 6.3+ with 50+ votes is enough.
+    lowerBar: {
+      filter: { any: [sub(AFRICAN), sub({ genres: ["Reality"] })] },
+      minRating: 6.3,
+      movieVotes: 50,
+      seriesVotes: 50,
+    },
   },
   tasteRows: [
     {
@@ -442,6 +574,7 @@ const RGEE: RecommenderSpec = {
               "melodramatic",
               "family drama",
               "love triangle",
+              "secret",
               "adultery",
               "romance",
             ],
@@ -491,9 +624,145 @@ const RGEE: RecommenderSpec = {
         ],
       },
     },
+    {
+      id: "campus-life",
+      label: "Campus Life & Young Adults",
+      rule: {
+        excludeGenres: [...NOT_FANTASY, "Horror", "Animation", "Kids", "Documentary"],
+        any: [
+          sub({
+            keywords: CAMPUS_KEYWORDS,
+            genres: ["Drama", "Comedy", "Romance"],
+            genreMode: "any",
+          }),
+          sub({
+            similarToSeeds: [
+              "Grown-ish",
+              "Ginny & Georgia",
+              "Elite",
+              "Never Have I Ever",
+              "Gossip Girl",
+            ],
+          }),
+        ],
+      },
+    },
+    {
+      id: "african-stories",
+      label: "African Stories",
+      rule: {
+        ...AFRICAN,
+        genres: ["Drama", "Romance", "Comedy", "Reality", "Soap", "Family"],
+        genreMode: "any",
+        // Stories from Africa, not Hollywood war / adventure films set there.
+        excludeGenres: [
+          "Documentary",
+          "News",
+          "Talk",
+          "Animation",
+          "Kids",
+          "War",
+          "War & Politics",
+          "History",
+          "Action",
+          "Action & Adventure",
+          "Adventure",
+          "Thriller",
+          "Crime",
+          "Western",
+        ],
+      },
+    },
+    {
+      id: "romance-romcoms",
+      label: "Romance & Rom-Coms",
+      rule: {
+        // Korean romance is mixed in here (and in K-Dramas), nowhere else.
+        allowKinds: ["k-drama"],
+        excludeGenres: [...NOT_FANTASY, "Horror", "Crime", "War", "Animation", "Kids"],
+        any: [
+          sub({ kind: "movie", genres: ["Romance", "Comedy"] }),
+          sub({ genres: ["Romance"], keywords: ROMCOM_KEYWORDS }),
+          // TMDB has no Romance genre for TV: romance keywords instead.
+          sub({
+            kind: "series",
+            genres: ["Comedy", "Drama"],
+            genreMode: "any",
+            keywords: ["romantic comedy", "romance"],
+          }),
+        ],
+      },
+    },
+    {
+      id: "reality-tv",
+      label: "Reality TV",
+      rule: {
+        kind: "series",
+        genres: ["Reality"],
+        excludeKeywords: NOT_REALITY_KEYWORDS,
+        any: [
+          sub({ keywords: REALITY_KEYWORDS }),
+          sub({
+            similarToSeeds: [
+              "Young, Famous & African",
+              "Real Housewives of Nairobi",
+              "Love Is Blind",
+            ],
+          }),
+        ],
+      },
+    },
+    {
+      id: "k-dramas",
+      label: "K-Dramas",
+      rule: {
+        allowKinds: ["k-drama"],
+        kind: "series",
+        originalLanguage: "ko",
+        excludeGenres: [
+          ...NOT_FANTASY,
+          "Crime",
+          "Action & Adventure",
+          "War & Politics",
+          "Animation",
+          "Kids",
+        ],
+        // Romance and campus dramas only.
+        keywords: [
+          "romance",
+          "romantic comedy",
+          "love",
+          "first love",
+          "love triangle",
+          "high school",
+          "college",
+          "university",
+          "campus",
+        ],
+      },
+    },
   ],
   becauseSeeds: ["Bridgerton", "Gossip Girl", "To All the Boys I've Loved Before"],
+  // The endless feed draws mainly from the first five (BUILD_PLAN Profile 2).
   themes: [
+    {
+      label: "Campus Love Stories",
+      keywords: CAMPUS_KEYWORDS,
+      genres: ["Romance", "Drama", "Comedy"],
+    },
+    {
+      label: "Nollywood Romance",
+      keywords: ["nollywood", "nigeria", "nigerian", "lagos", "lagos, nigeria"],
+      genres: ["Romance", "Drama", "Comedy"],
+    },
+    { label: "Binge-Worthy African Series", keywords: AFRICA_KEYWORDS, kind: "series" },
+    { label: "Feel-Good Rom-Coms", keywords: ROMCOM_KEYWORDS, genres: ["Romance", "Comedy"] },
+    {
+      label: "Drama-Filled Reality",
+      keywords: REALITY_KEYWORDS,
+      genres: ["Reality"],
+      kind: "series",
+    },
     {
       label: "Slow-Burn Romance",
       keywords: [
@@ -528,15 +797,9 @@ const RGEE: RecommenderSpec = {
       ],
     },
     { label: "Summer Romance", keywords: ["summer", "beach", "summer vacation", "summer love"] },
-    { label: "College Life", keywords: ["college", "university", "campus", "sorority"] },
     {
       label: "Period Romance",
       keywords: ["period drama", "19th century", "costume drama", "victorian england", "regency"],
-    },
-    {
-      label: "Romantic Comedies",
-      keywords: ["romantic comedy", "romcom"],
-      genres: ["Romance", "Comedy"],
     },
     {
       label: "Rich Kids & Scandals",

@@ -45,6 +45,40 @@ const ctx: RuleContext = {
   seedSimilar: JSON.parse(kv("seedSimilar") ?? "{}") as Record<string, string[]>,
   kenyaIds: new Set(Object.keys(providers).filter((id) => providers[id]?.length)),
 };
+// Seeds added to profiles after the last ingest are resolved locally (no API calls): the seed
+// is the catalog title with that name (most votes) plus its stored TMDB recommendations, the
+// same "similar" set ingestion builds. Seeds not in the catalog are reported.
+{
+  const wanted = new Set<string>();
+  const collect = (r: Partial<RowRule>): void => {
+    r.similarToSeeds?.forEach((s) => wanted.add(s));
+    r.any?.forEach(collect);
+  };
+  for (const p of Object.values(PROFILES)) {
+    p.taste?.seeds.forEach((s) => wanted.add(s));
+    for (const row of p.rows) if (row.source.type === "rule") collect(row.source.rule);
+    p.taste?.boosts?.forEach((b) => collect(b.filter));
+    if (p.taste?.lowerBar) collect(p.taste.lowerBar.filter);
+  }
+  const byName = new Map<string, Title>();
+  for (const t of titles) {
+    const k = t.title.toLowerCase();
+    const prev = byName.get(k);
+    if (t.tmdbId !== null && (!prev || t.voteCount > prev.voteCount)) byName.set(k, t);
+  }
+  const ids = new Set(titles.map((t) => t.id));
+  const missing: string[] = [];
+  for (const s of wanted) {
+    if (ctx.seedSimilar[s]?.length) continue;
+    const t = byName.get(s.toLowerCase());
+    if (!t) {
+      missing.push(s);
+      continue;
+    }
+    ctx.seedSimilar[s] = [t.id, ...t.tmdbRecommendationIds.filter((id) => ids.has(id))];
+  }
+  if (missing.length) console.log(`seeds not in the catalog (need ingest): ${missing.join(", ")}`);
+}
 // Sensitive titles (NEXT_STEPS §6.2) stay everywhere, flagged so the UI blurs them; they're
 // kept out of hero pools and a row's first slot.
 for (const t of titles) t.isSensitive = isSensitive(t);

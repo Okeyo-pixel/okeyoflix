@@ -210,6 +210,8 @@ export interface RowRule {
     seriesVotes: number;
     /** Hidden gems: at most this many votes (well rated but not widely seen). */
     maxVotes?: number;
+    /** Not lowered by a profile's `lowerBar` (Critically Acclaimed rows). */
+    strict?: boolean;
   };
   /** Matches if the title has at least one of these keywords. */
   keywords?: string[];
@@ -243,6 +245,11 @@ export interface RowRule {
   similarToSeeds?: string[];
   /** Union of alternative sub-rules. */
   any?: RowRule[];
+  /**
+   * Kinds the profile's audience normally excludes but this row allows (top-level rule only),
+   * e.g. RGee's K-Dramas and Romance rows allow "k-drama".
+   */
+  allowKinds?: ExcludableKind[];
   sort: RowSort;
   limit: number;
 }
@@ -324,7 +331,19 @@ export interface Taste {
   avoidGenres?: string[];
   keywords: Record<string, number>;
   seeds: string[];
+  /** Extra captivation score for titles matching a filter (e.g. RGee: African titles +0.5). */
+  boosts?: { filter: RowFilter; amount: number }[];
+  /** Extra captivation score for titles on a Kenyan service (Showmax, Netflix KE, Prime KE). */
+  kenyaBoost?: number;
+  /**
+   * A lower quality bar for titles matching a filter (e.g. RGee: African and reality titles,
+   * which have fewer TMDB votes). Never lowers a `strict` bar (Critically Acclaimed).
+   */
+  lowerBar?: { filter: RowFilter; minRating: number; movieVotes: number; seriesVotes: number };
 }
+
+/** A RowRule used only as a filter (no sort or limit). */
+export type RowFilter = Partial<RowRule>;
 
 // ---------------------------------------------------------------------------
 // Data files for ingestion
