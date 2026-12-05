@@ -26,6 +26,12 @@ export async function generateMetadata({ params }: PageProps<"/title/[slug]">): 
   return {
     title: t.year ? `${t.title} (${t.year})` : t.title,
     description: t.overview.slice(0, 200) || undefined,
+    // Share previews use the title's own artwork (TMDB / YouTube / archive image).
+    openGraph: {
+      title: t.title,
+      description: t.overview.slice(0, 200) || undefined,
+      images: t.backdropUrl ?? t.posterUrl ?? undefined,
+    },
   };
 }
 
