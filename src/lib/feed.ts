@@ -38,8 +38,10 @@ export interface Prefs {
 /** Request prefs from cookies (mirrored from localStorage by the client). */
 export async function readPrefs(): Promise<Prefs> {
   const jar = await cookies();
-  // RSC requests (router.refresh, client navigation) carry an "rsc" header; a document load doesn't.
-  const rsc = (await headers()).get("rsc") === "1";
+  // A real page load (document request) picks a new hero; router.refresh and client navigation
+  // (fetch requests) keep the pinned one. Next strips its own "rsc" header, so use the
+  // browser's Sec-Fetch-Dest ("document" only for page loads).
+  const rsc = (await headers()).get("sec-fetch-dest") !== "document";
   // Everything after this is per request (random sampling, synchronous SQLite reads):
   // io() keeps it out of the prerendered shell (Next 16 instant-navigation validation).
   await io();

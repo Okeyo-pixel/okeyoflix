@@ -2,9 +2,18 @@
 
 ## Current phase
 
-Phase 5 — Title detail page: built, plus the media-rule fix (2026-12-05). Open: "More like this" doesn't use the active profile's taste yet; the 1,000-title sample. BUILD_PLAN.md (replaced by Maurice, 5 Dec) is the source of truth for scope.
+Phase 4 open items and Phase 5 done (2026-12-05), except Phase 5 "More like this" (profile-aware) and its 1,000-title sample. Phase 6 player scaffolded (not complete); Phase 6b `scripts/check-live.ts` drafted. BUILD_PLAN.md is the source of truth for scope.
 
 ## Completed
+
+### Hero fix, African ingest, player scaffold (2026-12-05)
+
+- **Hero mismatch (Night Stalker text over Severance art):** `router.refresh()` (profile/cookie sync, Free-only toggle) re-rendered the page with a re-rolled random hero into the SAME Hero instance; text updated while the old backdrop and trailer stayed. Now: Hero keyed by title id (full remount), and the hero is pinned per page load (`okeyoflix-hero` cookie; fetch requests reuse it, a document load, detected by `Sec-Fetch-Dest: document`, picks afresh). Next strips its own `rsc` header, so that couldn't be used.
+- **Trailers:** only this TMDB id's own official YouTube "Trailer" (no teasers); all 20,939 raw records refetched (0 failed). The export logs trailers shared by several titles (17, e.g. Top Gun / Top Gun: Maverick) and keeps each on the newest title only. The field stays `trailerYouTubeId` (the plan's `trailerVideoId`).
+- **African titles (approved by Maurice):** `Title.originCountries` added; the TMDB stage discovered KE/NG/ZA films and series (3,962 requests, ~3,500 new titles; catalog now 58,731) and resolved RGee's new seeds. African Stories: 11 (Blood & Water, My Father's Shadow, Far from Home, Disaster Holiday, Spud…). Reality TV: 16. Grey's Anatomy stays in Soapy Dramas (Maurice).
+- **Phase 6 scaffold (not complete):** `/watch/[slug]` with source fallback + "Playing backup source", YouTube progress via the IFrame API, progress every 10 s / pause / exit with "Resume from…", keys, sensitive confirm, registered with the media controller; catalog-only titles redirect to their page. Native controls for now.
+- **Phase 6b draft:** `scripts/check-live.ts` (dry run: 35 approved, 26 visible, 1 YouTube unit).
+- **Playwright (localhost:3000, 1440px):** hero consistency: 24 hero states over 20 loads all matched the catalog (title, backdrop, trailer), router.refresh kept the hero 6/6, 0 hydration warnings. Media test: at most 1 video playing at every step, closed/hidden ones removed, 0 console errors.
 
 ### Media rule "one video at a time" + Phase 5 trailer fixes (2026-12-05)
 
@@ -250,7 +259,8 @@ plus the create-next-app scaffold.
 
 ## Open issues
 
-- **African Stories is hidden (fewer than 6 titles).** The catalog has no origin-country data, and Blood & Water, Shanty Town, The Wedding Party, Young Famous & African, Real Housewives of Nairobi and Grown-ish were never ingested. The keyword proxy mostly found Hollywood films set in Africa, which are now excluded. Needs Maurice's approval: a TMDB ingest run (free) discovering KE/NG/ZA titles + adding `originCountries` to `Title` (data-model change).
+- **African Stories is small (11):** of 857 KE/NG/ZA titles only 40 pass the 6.3 / 50-vote bar (African titles get few TMDB votes; only 1 Kenyan title qualifies). Lowering the vote minimum would grow it.
+- ~~African Stories is hidden (fewer than 6 titles).~~ Superseded. The catalog has no origin-country data, and Blood & Water, Shanty Town, The Wedding Party, Young Famous & African, Real Housewives of Nairobi and Grown-ish were never ingested. The keyword proxy mostly found Hollywood films set in Africa, which are now excluded. Needs Maurice's approval: a TMDB ingest run (free) discovering KE/NG/ZA titles + adding `originCountries` to `Title` (data-model change).
 - **Reality TV row is short (8).** Same fix (more reality titles from that ingest).
 - **"More like this" isn't profile-aware yet** (BUILD_PLAN Phase 5): it uses TMDB recommendations + genre/decade, not the active profile's taste rules.
 - **Phase 5 sample:** 40 random titles checked (all OK); the plan asks for 1,000.

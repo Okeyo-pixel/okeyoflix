@@ -92,7 +92,7 @@ Tasks:
 ## Phase 1 — Data model and architecture ✅
 
 Approved model in `src/lib/types.ts`:
-- [x] `Title` with multi-source `sources[]` (youtube / archive / direct / external), `primarySource`, computed `decade`, `lengthBucket`, `qualityLabel`; releaseDate, originalLanguage, popularity, voteCount, keywords, `tmdbRecommendationIds`, `trendingRank`, `isSensitive`; Archive licence field.
+- [x] `Title` with multi-source `sources[]` (youtube / archive / direct / external), `primarySource`, computed `decade`, `lengthBucket`, `qualityLabel`; releaseDate, originalLanguage, `originCountries` (added 5 Dec, approved by Maurice), popularity, voteCount, keywords, `tmdbRecommendationIds`, `trendingRank`, `isSensitive`; Archive licence field.
 - [x] `RowRule` (all filters, `any` unions, `similarToSeeds`, sort); `Profile`; `WatchProvider`; `WatchState`; match-review type.
 - [x] `LiveChannel` type (extend in Phase 6b: `region`, `liveVideoId`, `lastCheckedAt`, `isOnline`, `blockedInKE`).
 - [x] Folder structure in `PROGRESS.md`; `docs/architecture.md` diagrams.
@@ -135,13 +135,19 @@ Done:
 
 Open (do before Phase 5):
 - [x] Finish the interrupted Lighthouse fixes (content-visibility for off-screen rows, heading order h1 → h2 → h3) and commit.
-- [x] Apply the **RGee profile update** (Profile 2 table and settings above, incl. the Grey's Anatomy exception). Re-run only the row-building/export step.
+- [x] Apply the **RGee profile update** (Profile 2 table and settings above, incl. the Grey's Anatomy exception). Re-run only the row-building/export step. _(Also ran a TMDB ingest for KE/NG/ZA titles + `originCountries`, approved by Maurice 5 Dec.)_
 - [ ] Home rows for Live TV and Sports appear once Phases 6b/6c have approved content (hidden while empty).
+- [x] **Fix (reported 5 Dec): hero shows mismatched content.** The hero text showed *Night Stalker: The Hunt for a Serial Killer* while the backdrop and trailer were from *Severance*. Likely cause: the random hero is picked twice (server and client), or a previous hero's trailer/backdrop is reused. Fix:
+  - Pick the hero ONCE per page load (server side), and pass that single title id to the client. The client must never re-roll it. No hydration mismatch warnings.
+  - Backdrop, trailer, title, badges and buttons all derive from that one title id. Key the hero component by title id so a new hero fully remounts.
+  - The trailer must belong to that title: use TMDB `/videos` for that exact TMDB id (type Trailer, official YouTube) and store `trailerVideoId` on the title at export. If none exists, show the backdrop only (no trailer); never borrow another title's trailer.
+  - Add an export-time check that logs any title whose `trailerVideoId` is shared with another title.
 
 Acceptance:
 - Maurice's and RGee's homes contain only taste-matched, high-quality titles across services; RGee's home shows campus, romance, African and reality rows near the top, with no anime, kids animation or case-of-the-week procedurals.
 - Explore shows every genre row plus the mixed rows; Free shows only playable titles.
 - Refreshing 3 times changes the hero and row contents (except stable rows).
+- **Hero consistency (Playwright):** over 20 refreshes, the hero's title, backdrop and trailer always belong to the same title (compare against the catalog), with no hydration warnings in the console.
 - Continuous scrolling loads at least 30 batches without slowdown, errors or duplicates.
 - Zero console errors / Next.js issues; Lighthouse performance ≥ 85 on mobile (or the gap logged with its cause).
 
