@@ -6,7 +6,7 @@
 
 ## Current phase
 
-Phase 7 "Smarter search" is done (5 Dec). Next: re-tick the replaced BUILD_PLAN.md against the code (Phases 4–9 and backlog, verified items only), then Lighthouse mobile re-run on production, then the remaining open BUILD_PLAN items in phase order.
+Phase 7 "Smarter search" is done (5 Dec). The replaced BUILD_PLAN.md is re-ticked against the code (each item checked for code and PROGRESS evidence). Still open before Phase 10: **Phase 6b expansion to ≥ 10 verified live channels per region** (now Kenya 4, Africa 4, Europe 6, China 1, USA 5, New York 1, World 5 visible) — in progress; Phase 9 performance (mobile Lighthouse 58–84, target 85), deferred items (classic TV episode grouping, uncertain matches, Archive artwork) and the full QA checklist run.
 
 ## Completed
 
