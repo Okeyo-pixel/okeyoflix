@@ -6,9 +6,66 @@
 
 ## Current phase
 
-Phase 7 "Smarter search" is done (5 Dec). The replaced BUILD_PLAN.md is re-ticked against the code (each item checked for code and PROGRESS evidence). Still open before Phase 10: **Phase 6b expansion to ≥ 10 verified live channels per region** (now Kenya 4, Africa 4, Europe 6, China 1, USA 5, New York 1, World 5 visible) — in progress; Phase 9 performance (mobile Lighthouse 58–84, target 85), deferred items (classic TV episode grouping, uncertain matches, Archive artwork) and the full QA checklist run.
+Phase 7 "Smarter search" is done (5 Dec). The replaced BUILD_PLAN.md is re-ticked against the code (each item checked for code and PROGRESS evidence). Still open before Phase 10: Phase 6b expansion done except for the reported shortfall (Kenya, Africa, China, New York below 10 visible; see Completed); Phase 9 performance (mobile Lighthouse 58–84, target 85), deferred items (classic TV episode grouping, uncertain matches, Archive artwork) and the full QA checklist run.
 
 ## Completed
+
+### Phase 6b expansion: ≥ 10 live channels per region (2026-12-05)
+
+- **Discovery** (`scripts/discover-live.ts`, read-only): 16 live searches with `regionCode=KE` → 273 channels / 340 live videos, then `videos.list` (embeddable, Kenya region restriction) and `channels.list` (identity, subscribers). 19 more broadcasters resolved by handle (`channels.list forHandle`). Excluded: re-streamers and aggregators (e.g. "LIVE NOW" re-streaming CCTV, afarTV, Kenyan political clip channels), religious, kids, talk/gossip, non-official webcams, NDTV (dropped by Maurice). Every channel id resolved from its handle, none typed by hand.
+- **Added 44 channels, pre-approved** under the plan rule (official, fits the categories, plays in Kenya). Live now: 31; the others are approved but hidden until `check-live` finds them live. Rows are now ordered news → sports news → documentary/science → entertainment. Logos fetched for all 79. Quota: ~1,613 discovery + ~1,806 checks + ~21 lookups/logos.
+- **Visible / approved per region:** kenya 5/12, africa 7/13, europe 11/11, china 5/7, usa 11/13, new-york 5/8, world 14/15.
+- **Shortfall (target 10 visible):** Kenya, Africa, China and New York. Kenyan and many African broadcasters stream only at bulletin times, so the visible count changes through the day (12 Kenyan channels are approved). China has only 7 official CGTN international feeds on YouTube (CCTV-4 has no official free stream there). NY locals PIX11, NBC New York and CBS New York were not live at the check. No unofficial streams were added to pad the rows.
+- **Visual check:** /live at 1440 and 375 px: 7 regional rows, no zero-height cards, no empty headings, no overflow, 0 console errors. Lint, typecheck, build pass.
+
+Newly pre-approved channels (for Maurice to review):
+
+| Region | Channel | Category | Status | Source |
+|---|---|---|---|---|
+| kenya | Kameme TV | kenya-africa | live | https://www.youtube.com/channel/UCd9nkc2XA77NMxBvQz35I2Q |
+| kenya | Ramogi TV | kenya-africa | hidden (offline) | https://www.youtube.com/channel/UCmKXJ4C59JjVVJ-axXfpJcg |
+| kenya | Switch TV | kenya-africa | hidden (offline) | https://www.youtube.com/channel/UCUhrpGr_luwUzVaxiW5Jkhw |
+| kenya | KTN Home | entertainment | hidden (offline) | https://www.youtube.com/channel/UCkWr5PLM8hp8M4WNIkjpKsQ |
+| kenya | Ebru TV Kenya | kenya-africa | hidden (offline) | https://www.youtube.com/channel/UCdYjYt4YGhEbCGMv1fbv0pg |
+| africa | News Central TV | news | live | https://www.youtube.com/channel/UCPLKy4Ypb4mfblbjJI8Aljw |
+| africa | NTA Network | news | live | https://www.youtube.com/channel/UCLLWAXn5F415g2kNAcE_T1g |
+| africa | TRT Afrika | news | hidden (offline) | https://www.youtube.com/channel/UC0yLX6hpcYhAU3iVjhwD5-A |
+| africa | TV3 Ghana | news | hidden (offline) | https://www.youtube.com/channel/UC9VSDs4ZXo3sjOoPkmW2iRQ |
+| africa | africanews (français) | news | live | https://www.youtube.com/channel/UC25EuGAePOPvPrUA5cmu3dQ |
+| europe | BBC News | news | live | https://www.youtube.com/channel/UC16niRr50-MSBwiO3YDb3RA |
+| europe | TVP World | news | live | https://www.youtube.com/channel/UCBjUPsHj7bXt24SUWNoZ0zA |
+| europe | talkSPORT | sports | live | https://www.youtube.com/channel/UCWw6scNyopJ0yjMu1SyOEyw |
+| europe | Times Radio | news | live | https://www.youtube.com/channel/UCF-VP3b3oH0XASqsLI5rnLw |
+| europe | BBC Earth Science | documentary-science | live | https://www.youtube.com/channel/UCdsOTr6SmDrxuWE7sJFrkhQ |
+| china | CGTN Europe | news | live | https://www.youtube.com/channel/UCj0TppyxzQWm9JbMg3CP8Rg |
+| china | CGTN America | news | hidden (offline) | https://www.youtube.com/channel/UCj7wKsOBhRD9Jy4yahkMRMw |
+| china | CGTN Documentary | documentary-science | hidden (offline) | https://www.youtube.com/channel/UCq2Cg1w0sfmo_HcxbUMsXqA |
+| china | CGTN Français | news | live | https://www.youtube.com/channel/UCcfLuU0NFT0ZRoQy4jk6GdA |
+| china | CGTN Español | news | live | https://www.youtube.com/channel/UCd94YCD7yp6d-YZSRYWyeFA |
+| china | CGTN Arabic | news | live | https://www.youtube.com/channel/UCQmJk0ErE_FiorcLBsDKORA |
+| usa | CNN | news | live | https://www.youtube.com/channel/UCupvZG-5ko_eiXAupbDfxWw |
+| usa | Scripps News | news | hidden (offline) | https://www.youtube.com/channel/UCTln5ss6h6L_xNfMeujfPbg |
+| usa | NewsNation | news | hidden (offline) | https://www.youtube.com/channel/UCCjG8NtOig0USdrT5D1FpxQ |
+| usa | CNBC | news | live | https://www.youtube.com/channel/UCvJJ_dzjViJCoLf5uKUTwoA |
+| usa | Bloomberg Originals | news | live | https://www.youtube.com/channel/UChirEOpgFCupRAk5etXqPaA |
+| usa | Science Channel | documentary-science | live | https://www.youtube.com/channel/UCvJiYiBUbw4tmpRSZT2r1Hw |
+| usa | Nat Geo Animals | documentary-science | live | https://www.youtube.com/channel/UCDPk9MG2RexnOMGTD-YnSnA |
+| new-york | FOX 5 New York | news | live | https://www.youtube.com/channel/UCIjSUWHWp6KohfnR5OQTXnQ |
+| new-york | News 12 New York | news | live | https://www.youtube.com/channel/UCFhbonoFqxg2b9FMRzYAwog |
+| new-york | PIX11 News | news | hidden (offline) | https://www.youtube.com/channel/UCnWi59TPymx0_qt7PX3VeNA |
+| new-york | NBC New York | news | hidden (offline) | https://www.youtube.com/channel/UCxCfoSInadl-4i3F70zDt1A |
+| new-york | CBS New York | news | hidden (offline) | https://www.youtube.com/channel/UCNZyLULUQBp5e9Q1cKtvk6Q |
+| new-york | FOX Weather | news | live | https://www.youtube.com/channel/UC1FbPiXx59_ltnFVx7IxWow |
+| new-york | Yahoo Finance | news | live | https://www.youtube.com/channel/UCEAZeUIeJs0IjQiqTCdVSIg |
+| world | KBS WORLD TV | news | live | https://www.youtube.com/channel/UC5BMQOsAB8hKUyHu9KI6yig |
+| world | Arirang TV | news | live | https://www.youtube.com/channel/UC-PHIZjV-oX8H7zD1cCN2NQ |
+| world | India Today | news | live | https://www.youtube.com/channel/UCYPvAwZP8pZhSMW8qs7cVCw |
+| world | Firstpost | news | live | https://www.youtube.com/channel/UCz8QaiQxApLq8sLNcszYyJw |
+| world | DD India | news | live | https://www.youtube.com/channel/UCGDQNvybfDDeGTf4GtigXaw |
+| world | CBC News | news | live | https://www.youtube.com/channel/UCuFFtHWoLl5fauMMD5Ww2jA |
+| world | United Nations | news | live | https://www.youtube.com/channel/UC5O114-PQNYkurlTg6hekZw |
+| world | CNA Insider | documentary-science | live | https://www.youtube.com/channel/UC_Lnb8ZHqqgLbp-7hltuT9w |
+| world | 7NEWS Spotlight | documentary-science | live | https://www.youtube.com/channel/UCSgeCjcPYYZXR62Cykv43sA |
 
 ### Phase 7: smarter search (2026-12-05)
 

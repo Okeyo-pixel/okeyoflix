@@ -60,8 +60,24 @@ function toCard(c: LiveChannel): LiveCardData {
 
 /** Visible channels: approved, online at the last check, not blocked in Kenya. */
 export function liveChannels(): LiveCardData[] {
-  return channels.filter((c) => c.approved && c.isOnline === true && !c.blockedInKE).map(toCard);
+  return (
+    channels
+      .filter((c) => c.approved && c.isOnline === true && !c.blockedInKE)
+      .map((c, i) => ({ c, i }))
+      // Plan order within a row: news first, then sports news, documentary/science,
+      // entertainment; file order otherwise (stable).
+      .sort((a, b) => PRIORITY[a.c.category] - PRIORITY[b.c.category] || a.i - b.i)
+      .map(({ c }) => toCard(c))
+  );
 }
+
+const PRIORITY: Record<LiveChannel["category"], number> = {
+  news: 0,
+  "kenya-africa": 0,
+  sports: 1,
+  "documentary-science": 2,
+  entertainment: 3,
+};
 
 /** Visible channels grouped into regional rows (Kenya first), empty regions dropped. */
 export function liveRows(): { id: LiveRegion; label: string; channels: LiveCardData[] }[] {
