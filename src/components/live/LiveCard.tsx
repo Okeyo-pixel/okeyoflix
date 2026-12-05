@@ -11,11 +11,14 @@ export function LiveCard({ channel, active = false }: { channel: LiveCardData; a
       scroll={false}
       aria-label={`Watch ${channel.name} live`}
       aria-current={active ? "true" : undefined}
-      className={`group/card relative block w-[70vw] shrink-0 snap-start overflow-hidden rounded-md bg-elevated sm:w-[42vw] md:w-[30vw] lg:w-[22vw] ${
+      // Width 220–420px (inline, so it never depends on generated CSS: a missing width gave
+      // the image a 0 height).
+      style={{ width: "clamp(220px, 22vw + 8rem, 420px)" }}
+      className={`group/card relative block shrink-0 snap-start overflow-hidden rounded-md bg-elevated ${
         active ? "ring-2 ring-accent" : "hover:ring-2 hover:ring-fg/60"
       }`}
     >
-      <div className="relative aspect-video">
+      <div className="relative" style={{ aspectRatio: "16 / 9" }}>
         {channel.thumbUrl ? (
           <Image
             src={channel.thumbUrl}

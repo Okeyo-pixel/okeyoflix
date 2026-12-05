@@ -5,8 +5,7 @@ import { HomeGate, ProfileSync } from "@/components/profile/HomeGate";
 import { EndlessRows } from "@/components/rows/EndlessRows";
 import { RowList } from "@/components/rows/RowList";
 import { RowSkeleton } from "@/components/ui/Skeleton";
-import { PROFILES } from "@/config/profiles";
-import { buildFeed, pickHero, readPrefs, type Prefs } from "@/lib/feed";
+import { buildFeed, dealHero, readPrefs, type Prefs } from "@/lib/feed";
 import { getRows } from "@/lib/catalog";
 import { renderableRows } from "@/lib/home";
 
@@ -37,13 +36,13 @@ const LIVE_ROW_AT = 3;
 function ProfileHome({ prefs }: { prefs: Prefs }) {
   const profile = prefs.profile!;
   const rows = renderableRows(profile);
-  const hero = pickHero(profile, {
+  // Shuffle deck (BUILD_PLAN Phase 4): the next hero of this profile's deck, no repeats
+  // until the whole deck has been shown.
+  const { hero, deck } = dealHero(profile, {
     freeOnly: prefs.freeOnly,
-    recent: prefs.recentHeroes,
     hidden: prefs.hidden,
-    // Maurice and RGee are recommenders: best taste match on any service (NEXT_STEPS §7.2).
-    freeFirst: !PROFILES[profile].taste,
     pinned: prefs.pinnedHero,
+    decks: prefs.decks,
   });
   const trending = rows.find((r) => r.id === "trending");
   const liveRow = getRows(profile).find((r) => r.type === "live");
@@ -58,7 +57,11 @@ function ProfileHome({ prefs }: { prefs: Prefs }) {
   return (
     <div className="pb-8">
       {/* Keyed by title: a different hero fully remounts (no stale backdrop or trailer). */}
-      {hero ? <Hero key={hero.id} title={hero} scope={profile} /> : <div className="h-24" />}
+      {hero ? (
+        <Hero key={hero.id} title={hero} scope={profile} deck={deck} />
+      ) : (
+        <div className="h-24" />
+      )}
       <div className={hero ? "-mt-16 md:-mt-[9vw]" : ""}>
         <RowList
           scope={profile}

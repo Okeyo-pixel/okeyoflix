@@ -7,6 +7,7 @@
 // data/catalog.json at it, so a running server (which keeps the old file open; Windows can't
 // replace open files) switches over without a restart. Older versions are deleted when free.
 //   node scripts/export-catalog.ts [workDbPath]
+import crypto from "node:crypto";
 import fs from "node:fs";
 import zlib from "node:zlib";
 import Database from "better-sqlite3";
@@ -254,6 +255,12 @@ db.exec(`
     playable INTEGER NOT NULL, w REAL NOT NULL, sensitive INTEGER NOT NULL,
     PRIMARY KEY (scope, row_id, pos)
   ) WITHOUT ROWID;
+  -- Hero decks: every eligible hero title per scope, dealt in a seeded shuffle (position → id).
+  CREATE TABLE hero_deck (
+    scope TEXT NOT NULL, deck INTEGER NOT NULL, pos INTEGER NOT NULL, id TEXT NOT NULL,
+    PRIMARY KEY (scope, deck, pos)
+  ) WITHOUT ROWID;
+  CREATE INDEX hero_deck_id ON hero_deck(scope, id);
   -- Hero candidates per scope (backdrop + real synopsis), weighted to free / HD / trailer.
   CREATE TABLE hero_pool (
     scope TEXT NOT NULL, pos INTEGER NOT NULL, title_id TEXT NOT NULL,
@@ -304,6 +311,54 @@ db.transaction((list: Title[]) => {
     );
   }
 })(titles);
+
+// ---------------------------------------------------------------- search (Phase 7)
+// FTS5 over title + extra words (original title words, league, top cast), keyed by the titles
+// rowid; search_meta holds the extra filter columns; terms feeds "did you mean".
+db.exec(`
+  CREATE VIRTUAL TABLE title_fts USING fts5(
+    name, extra, content='', tokenize='unicode61 remove_diacritics 2', prefix='2 3'
+  );
+  CREATE TABLE search_meta (
+    rowid INTEGER PRIMARY KEY, topics TEXT NOT NULL, language TEXT, providers TEXT NOT NULL,
+    sensitive INTEGER NOT NULL
+  );
+  CREATE TABLE terms (term TEXT PRIMARY KEY, n INTEGER NOT NULL) WITHOUT ROWID;
+`);
+{
+  const rowidOf = db.prepare("SELECT rowid FROM titles WHERE id = ?").pluck();
+  const insFts = db.prepare("INSERT INTO title_fts (rowid, name, extra) VALUES (?, ?, ?)");
+  const insMeta = db.prepare("INSERT INTO search_meta VALUES (?, ?, ?, ?, ?)");
+  const termCount = new Map<string, number>();
+  const words = (x: string): string[] =>
+    x
+      .toLowerCase()
+      .normalize("NFKD")
+      .replace(/[̀-ͯ]/g, "")
+      .split(/[^\p{L}\p{N}]+/u)
+      .filter((w) => w.length >= 3);
+  db.transaction(() => {
+    for (const t of visible) {
+      const rowid = rowidOf.get(t.id) as number;
+      const extra = [t.league ?? "", t.sport ?? "", ...t.cast.slice(0, 5).map((c) => c.name)].join(
+        " ",
+      );
+      insFts.run(rowid, t.title, extra);
+      const topics = [...t.topics, ...(t.sport ? [t.sport] : [])];
+      insMeta.run(
+        rowid,
+        `|${topics.join("|")}|`,
+        t.originalLanguage,
+        `|${[...new Set((providers[t.id] ?? []).map((p) => p.name))].join("|")}|`,
+        t.isSensitive ? 1 : 0,
+      );
+      for (const w of words(t.title)) termCount.set(w, (termCount.get(w) ?? 0) + 1);
+    }
+    const insTerm = db.prepare("INSERT INTO terms VALUES (?, ?)");
+    for (const [w, n] of termCount) insTerm.run(w, n);
+  })();
+  console.log(`search: ${visible.length} titles indexed, ${termCount.size} terms`);
+}
 
 // ---------------------------------------------------------------- facets (filtered grids)
 const insFacet = db.prepare("INSERT INTO facets VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
@@ -377,6 +432,24 @@ function weight(t: Title, rank: number): number {
   return rankW * ratingW * (t.qualityLabel === "HD" ? 1.25 : 1) * (t.tmdbId !== null ? 1.6 : 1);
 }
 const summary: Record<string, number> = {};
+/**
+ * Hero eligibility: a large backdrop (TMDB w1280 or YouTube maxres), a real overview, a
+ * sensible title, not sensitive, and something to do (plays here, or a Kenyan provider).
+ */
+function heroEligible(t: Title): boolean {
+  const b = t.backdropUrl ?? "";
+  const big =
+    b.includes("/t/p/w1280/") || b.includes("/t/p/original/") || b.includes("maxresdefault");
+  return (
+    big &&
+    !t.isSensitive &&
+    t.overview.length >= 60 &&
+    t.title.length <= 60 &&
+    (isPlayable(t) || (providers[t.id]?.length ?? 0) > 0)
+  );
+}
+/** Titles in any rule row of a recommender profile (its hero deck before eligibility). */
+const tasteTitles = new Map<string, Map<string, Title>>();
 const RECOMMENDERS = new Set(
   Object.entries(PROFILES)
     .filter(([, p]) => p.taste)
@@ -393,6 +466,12 @@ function writeRule(
 ): void {
   const list = resolveRule(visible, rule, rowCtx, SEE_ALL_CAP);
   if (list.length < MIN_ROW) return;
+  // Recommender hero decks: every title passing the profile's taste and quality rules.
+  if (RECOMMENDERS.has(scope)) {
+    const set = tasteTitles.get(scope) ?? new Map<string, Title>();
+    tasteTitles.set(scope, set);
+    for (const t of list) set.set(t.id, t);
+  }
   insRow.run(scope, pos, id, label, "rule", list.length);
   list.forEach((t, i) =>
     insItem.run(scope, id, i, t.id, isPlayable(t) ? 1 : 0, weight(t, i), t.isSensitive ? 1 : 0),
@@ -532,6 +611,61 @@ db.transaction(() => {
       .slice(0, HERO_POOL)
       .forEach(({ t, w }, pos) => insHero.run(scope, pos, t.id, isPlayable(t) ? 1 : 0, w));
   }
+
+  // Hero decks (BUILD_PLAN Phase 4, "shuffle deck"): EVERY eligible title per scope. The
+  // server deals them in a per-visitor seeded order with no repeats until the deck is done
+  // (src/lib/hero-deck.ts). deck: 1 = free, 0 = paid, 2 = mixed (recommender homes).
+  const insDeck = db.prepare("INSERT INTO hero_deck VALUES (?, ?, ?, ?)");
+  const deckSizes: Record<string, Record<number, number>> = {};
+  const deckHash: Record<string, string> = {};
+  const writeDeck = (scope: string, list: Title[], mixed: boolean) => {
+    const sorted = [...new Map(list.filter(heroEligible).map((t) => [t.id, t])).values()].sort(
+      (a, b) => a.id.localeCompare(b.id),
+    );
+    const counts: Record<number, number> = {};
+    for (const t of sorted) {
+      const deck = mixed ? 2 : isPlayable(t) ? 1 : 0;
+      counts[deck] = (counts[deck] ?? 0) + 1;
+      insDeck.run(scope, deck, counts[deck] - 1, t.id);
+    }
+    deckSizes[scope] = counts;
+    deckHash[scope] = crypto
+      .createHash("sha1")
+      .update(sorted.map((t) => t.id).join("|"))
+      .digest("hex")
+      .slice(0, 8);
+  };
+  for (const [pid, profile] of Object.entries(PROFILES)) {
+    if (profile.taste) writeDeck(pid, [...(tasteTitles.get(pid)?.values() ?? [])], true);
+    else writeDeck(pid, visible, false);
+  }
+  for (const page of Object.values(PAGES)) {
+    writeDeck(
+      `page:${page.id}`,
+      visible.filter(
+        (t) =>
+          !t.sport &&
+          (!page.kind || t.kind === page.kind) &&
+          (page.documentary === undefined || t.isDocumentary === page.documentary) &&
+          (!page.playable || isPlayable(t)),
+      ),
+      false,
+    );
+  }
+  for (const [scope, counts] of Object.entries(deckSizes)) {
+    // Only a changed pool gets a new version, which starts a new cycle for every visitor.
+    const version = deckHash[scope];
+    db.prepare("INSERT INTO meta VALUES (?, ?)").run(
+      `deck:${scope}`,
+      JSON.stringify({
+        v: version,
+        free: counts[1] ?? 0,
+        paid: counts[0] ?? 0,
+        all: counts[2] ?? 0,
+      }),
+    );
+  }
+  console.log("hero decks:", deckSizes);
 })();
 
 db.exec(`
@@ -544,6 +678,24 @@ db.prepare(
 ).run(new Date().toISOString(), String(titles.length), String(ROW_DISPLAY), String(SEE_ALL_CAP));
 const insMeta = db.prepare("INSERT INTO meta VALUES (?, ?)");
 for (const [scope, n] of Object.entries(extraCounts)) insMeta.run(`extra:${scope}`, String(n));
+// Search filter options (Phase 7): providers and original languages, most titles first.
+{
+  const count = (keys: (string | null)[][]): string[] => {
+    const m = new Map<string, number>();
+    for (const ks of keys) for (const k of ks) if (k) m.set(k, (m.get(k) ?? 0) + 1);
+    return [...m].sort((a, b) => b[1] - a[1]).map(([k]) => k);
+  };
+  insMeta.run(
+    "providers",
+    JSON.stringify(
+      count(visible.map((t) => [...new Set((providers[t.id] ?? []).map((p) => p.name))])),
+    ),
+  );
+  insMeta.run(
+    "languages",
+    JSON.stringify(count(visible.map((t) => [t.originalLanguage])).slice(0, 40)),
+  );
+}
 db.exec("VACUUM");
 db.close();
 fs.renameSync(tmp, out);

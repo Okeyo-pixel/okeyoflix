@@ -5,7 +5,7 @@ import { RowList } from "@/components/rows/RowList";
 import { PAGES, type PageId } from "@/config/pages";
 import { browseCards, genresFor } from "@/lib/catalog";
 import { filterHref, hasFilters, parseFilters, toQuery, type SearchParams } from "@/lib/filters";
-import { buildFeed, pickHero, readPrefs } from "@/lib/feed";
+import { buildFeed, dealHero, readPrefs } from "@/lib/feed";
 import { renderableRows } from "@/lib/home";
 import { CardGrid } from "./CardGrid";
 import { FilterChips } from "./FilterChips";
@@ -103,18 +103,25 @@ export async function SectionPage({
 
   const scope = `page:${pageId}`;
   const rows = renderableRows(scope);
-  const hero = pickHero(scope, {
+  const { hero, deck } = dealHero(scope, {
     freeOnly,
-    recent: prefs.recentHeroes,
     hidden: prefs.hidden,
     pinned: prefs.pinnedHero,
+    decks: prefs.decks,
   });
   const feed = buildFeed(scope, rows, { freeOnly, hidden: prefs.hidden });
   return (
     <div className="pb-8">
       {/* Header sits over the top of the hero (like Netflix), in flow so it can't collide. */}
       {hero ? (
-        <Hero key={hero.id} title={hero} scope={scope} headingLevel={2} top={header(true)} />
+        <Hero
+          key={hero.id}
+          title={hero}
+          scope={scope}
+          deck={deck}
+          headingLevel={2}
+          top={header(true)}
+        />
       ) : (
         <div className="pt-20 pb-8 md:pt-28">{header(true)}</div>
       )}

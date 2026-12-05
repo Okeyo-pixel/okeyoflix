@@ -4,12 +4,24 @@
 
 1. **African Stories vote bar:** only 40 of 857 Kenyan/Nigerian/South African titles pass RGee's 6.3 rating / 50-vote bar (1 Kenyan). Lower the vote minimum for African titles to ~20? (Work continues without it.)
 2. **Weekly playability check schedule:** `npm run check-playable` is manual for now. Run it from a scheduled job (GitHub Actions cron, free) when hosting is set up in Phase 10, or by hand weekly?
+3. **Sports "Watch live in Kenya" data:** `data/sports-where-to-watch.json` (SuperSport, Showmax, StarTimes… per league) is a draft, all `verified: false`, so /sports shows only the "most live matches are not free" note. Please check it and mark entries verified.
 
 ## Current phase
 
-Phase 5 complete (2026-12-05). Phase 6 (player) in progress. Phase 6b `scripts/check-live.ts` drafted. BUILD_PLAN.md is the source of truth for scope.
+Phase 6 (player) waiting on the file playability check (HEAD on 7,874 files, running), then the final export and the 30-title Playwright test. Phase 6b built. Phase 6c built (sports ingested); its visual checks run after the export. BUILD_PLAN.md is the source of truth for scope.
 
 ## Completed
+
+### Phases 6, 6b, 6c (2026-12-05, in progress)
+
+- **Player (Phase 6):** custom auto-hiding controls (lime scrubber, ±10 s, mute, fullscreen, keys), next-episode countdown, progress + resume, sensitive confirm, source fallback with "Playing backup source".
+  - **Fit:** one 16:9 box below the top bar sized with `dvh` (inline styles), `100dvh` non-scrolling page. Fit test at 1920×1080, 1366×768, 1440×900, 375×812 for YouTube and Archive: video fully inside, YouTube controls visible, no scrollbar, no overlap. The original "tiny corner box" was `size-auto` (300×150 default) plus a `.top-16` class the dev server's Tailwind never generated.
+  - **Failures:** repeated IFrame API handshake + 20 s watchdog per source; YouTube error codes and `<video>` errors (HEAD for 404/403) map to specific reasons; "Watch on YouTube" for embed-blocked videos. *20 Days in Mariupol* (US-only) and *Lady Liberty* (Europe-only, and actually ARTE's French version) are region-restricted: real failures, wrong message before.
+  - **Routing:** `/title/…` links from `/watch` are intercepted by the modal route; the player now renders nothing outside `/watch` and Back uses history (or a full load when opened directly).
+- **Playability check** (`npm run check-playable`): YouTube 32,343 ids in 647 units: 26,283 OK, 5,644 blocked in Kenya, 405 age-restricted, 11 removed. Files: HEAD on 7,874 Archive/Wikimedia files (running). The export drops failing sources; titles left with none become catalog-only with the reason on their page, hidden from rows when no Kenyan provider has them.
+- **Live TV (6b):** `/live` (Now watching player + regional rows, Kenya first) and a Live TV row on Explore's home. `check-live.ts --write`: 26 of 35 approved channels live and not blocked in Kenya (~501 units).
+- **Sports (6c):** 32 approved channels ingested (512 units): 5,664 videos (≥2 min, not blocked in KE, no live/upcoming; 564 press/talk uploads skipped). `/sports` with a sport switcher; rows per sport. Daily refresh: `npm run ingest -- --stage sports,merge` (incremental).
+- **Titles:** page titles are `<Title> · OkeyoFlix`; the export strips "Watch …", "FULL DOCUMENTARY | …" noise from unmatched YouTube titles.
 
 ### Phase 5 leftovers (2026-12-05)
 
@@ -268,6 +280,11 @@ plus the create-next-app scaffold.
 - Blender open movies are all under 20 min, so they yield 0 under the feature-length rule.
 
 ## Open issues
+
+- **Dev server CSS is stale:** Tailwind in the running `npm run dev` stopped generating new classes (e.g. `top-16`, `max-w-5xl`). Restart `npm run dev` to see new styles; the production build is correct.
+- **Prefetch 404s in production:** nav links to pages from later phases (`/my-list`, `/search`, `/about`) 404 when prefetched; they disappear as those phases land.
+- **Mobile Safari not tested** (Playwright here is Chromium). Wikimedia `.webm` files may not play on older iOS.
+- **Flags** show as letters ("KE") on Windows, which has no flag emoji; phones show flags.
 
 - **African Stories is small (11):** of 857 KE/NG/ZA titles only 40 pass the 6.3 / 50-vote bar (African titles get few TMDB votes; only 1 Kenyan title qualifies). Lowering the vote minimum would grow it.
 - ~~African Stories is hidden (fewer than 6 titles).~~ Superseded. The catalog has no origin-country data, and Blood & Water, Shanty Town, The Wedding Party, Young Famous & African, Real Housewives of Nairobi and Grown-ish were never ingested. The keyword proxy mostly found Hollywood films set in Africa, which are now excluded. Needs Maurice's approval: a TMDB ingest run (free) discovering KE/NG/ZA titles + adding `originCountries` to `Title` (data-model change).

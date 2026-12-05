@@ -11,6 +11,9 @@ import {
 } from "@/config/profile-meta";
 import type { HeroTitle } from "@/components/hero/Hero";
 import {
+  deckOf,
+  getDeckId,
+  getDeckMeta,
   getHeroPool,
   type HeroPoolItem,
   getRowIds,
@@ -19,13 +22,24 @@ import {
   type PoolItem,
   type RowInfo,
 } from "./catalog";
+import {
+  dealIndex,
+  deckCookieName,
+  newDeckState,
+  parseDeckState,
+  serializeDeckState,
+} from "./hero-deck";
 import { loadProviders, toHero } from "./home";
+
+const DECK_COOKIE_PREFIX = "okeyoflix-deck-";
 import type { ProfileId } from "./types";
 
 export interface Prefs {
   profile: ProfileId | null;
   freeOnly: boolean;
   recentHeroes: string[];
+  /** Hero deck cookies by name (src/lib/hero-deck.ts). */
+  decks: Record<string, string>;
   /** "Not for me" ids: never shown again to this profile (NEXT_STEPS §7.4). */
   hidden: string[];
   /**
@@ -52,6 +66,13 @@ export async function readPrefs(): Promise<Prefs> {
     recentHeroes: (jar.get(RECENT_HEROES_COOKIE)?.value ?? "").split(".").filter(Boolean),
     hidden: (jar.get(HIDDEN_COOKIE)?.value ?? "").split("|").filter(Boolean),
     pinnedHero: rsc ? (jar.get(HERO_PIN_COOKIE)?.value ?? null) : null,
+    // Hero shuffle-deck state per scope (seed, position, pool version: numbers only).
+    decks: Object.fromEntries(
+      jar
+        .getAll()
+        .filter((c) => c.name.startsWith(DECK_COOKIE_PREFIX))
+        .map((c) => [c.name, c.value]),
+    ),
   };
 }
 
@@ -189,4 +210,69 @@ export function pickHero(
   const [id] = sample(from, 1, new Set());
   const [title] = getTitlesByIds([id]);
   return title ? toHero(title, loadProviders()) : null;
+}
+
+/** A dealt hero plus the deck state the browser stores for the next page load. */
+export interface DealtHero {
+  hero: HeroTitle | null;
+  /** Cookie to write once the hero is on screen (null: nothing advanced, e.g. a refresh). */
+  deck: { name: string; value: string } | null;
+}
+
+/**
+ * Hero "shuffle deck" (BUILD_PLAN Phase 4): the next title of this visitor's shuffled deck for
+ * the scope; no repeats until the whole deck has been shown. Explore and pages deal ~3 free
+ * heroes, then 1 paid; recommender homes deal from one mixed deck. router.refresh keeps the
+ * hero on screen (pinned). Falls back to the old weighted pick for catalogs without decks.
+ */
+export function dealHero(
+  scope: string,
+  opts: {
+    freeOnly: boolean;
+    hidden?: string[];
+    pinned?: string | null;
+    decks: Record<string, string>;
+  },
+): DealtHero {
+  const prefix = `${scope}~`;
+  if (opts.pinned?.startsWith(prefix)) {
+    const id = opts.pinned.slice(prefix.length);
+    if (!opts.hidden?.includes(id) && deckOf(scope, id) !== null) {
+      const [title] = getTitlesByIds([id]);
+      if (title && (!opts.freeOnly || title.primarySource.type !== "external")) {
+        return { hero: toHero(title, loadProviders()), deck: null };
+      }
+    }
+  }
+  const meta = getDeckMeta(scope);
+  if (!meta) {
+    return {
+      hero: pickHero(scope, { freeOnly: opts.freeOnly, recent: [], hidden: opts.hidden }),
+      deck: null,
+    };
+  }
+  const name = deckCookieName(scope);
+  const state = parseDeckState(opts.decks[name], meta.v) ?? newDeckState(meta.v);
+  const hidden = new Set(opts.hidden);
+  for (let tries = 0; tries < 60; tries++) {
+    let d: 0 | 1 | 2;
+    if (meta.all > 0) d = 2;
+    else if (opts.freeOnly || meta.paid === 0) d = 1;
+    else if (meta.free === 0) d = 0;
+    // Explore / pages: 3 free heroes, then 1 paid (PAID_HERO_SHARE ≈ 1 in 4).
+    else d = state.k % 4 === 3 ? 0 : 1;
+    state.k++;
+    const n = d === 2 ? meta.all : d === 1 ? meta.free : meta.paid;
+    if (n === 0) break;
+    const id = getDeckId(scope, d, dealIndex(state, d, n));
+    if (!id || hidden.has(id)) continue;
+    const [title] = getTitlesByIds([id]);
+    if (!title) continue;
+    if (opts.freeOnly && title.primarySource.type === "external") continue;
+    return {
+      hero: toHero(title, loadProviders()),
+      deck: { name, value: serializeDeckState(state) },
+    };
+  }
+  return { hero: null, deck: null };
 }

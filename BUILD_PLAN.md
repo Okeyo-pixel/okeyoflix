@@ -67,7 +67,7 @@ Settings for RGee:
 A general profile covering **all** genres, free and paid, unchanged by the recommender rules.
 - One row per TMDB movie genre (18) and TV genre (14).
 - Mixed rows: Critically Acclaimed, Hidden Gems, Short & Sweet (<90 min), Binge-Worthy Series, Classics (pre-1970), New This Year, K-Dramas (`ko`), Anime (`ja` + Animation), Trending This Week, Free to Watch Now, Documentaries.
-- Explore's home leads with free content (at least 2 "Free Picks" rows near the top); its hero prefers free + HD titles, with a catalog-only hero at most 1 in 4 loads.
+- Explore's home leads with free content (at least 2 "Free Picks" rows near the top). Its hero uses the shuffle-deck rotation over ALL eligible titles: about 3 free heroes, then 1 paid hero, with no repeats until the whole pool has been shown.
 
 ### Recommender rules (Maurice and RGee)
 
@@ -128,17 +128,25 @@ Done:
 - [x] Landscape 16:9 cards for YouTube/Wikimedia documentaries without TMDB art (never cropped to portrait); poster fallback/placeholder fixed.
 - [x] Series, Movies and Documentaries pages with genre dropdown and filter chips (genre, decade, length, HD only, Free to watch), deep pagination.
 - [x] **Free tab** (`/free`): all playable titles; rows by genre, then a full grid with filter chips and infinite scroll. Global per-profile "Free only" toggle.
-- [x] **Fresh on every refresh:** ~200-title pools per row, weighted random sample of ~40, slight row-order shuffle (first 2 rows fixed), random hero from a hero pool, no repeats on a page, last ~3 heroes remembered per profile. Continue Watching, My List and Top 10 stay stable.
+- [x] **Fresh on every refresh:** ~200-title pools per row, weighted random sample of ~40, slight row-order shuffle (first 2 rows fixed), no repeats on a page. *(Hero selection is being replaced by the "shuffle deck" rotation; see Open items.)* Continue Watching, My List and Top 10 stay stable.
 - [x] **Recommender profiles** for Maurice and RGee (rules above); Explore and Free unchanged.
 - [x] **Feedback:** thumbs-up / thumbs-down / "Not for me" per profile; these adjust taste weights, and hidden titles never reappear.
 - [x] **Infinite rows:** new taste-relevant rows load in batches of ~5 as you scroll (IntersectionObserver, skeletons), with no repeats, an "end" message linking to Explore and Free, a footer only at the true end, and off-screen row virtualisation.
 - [x] Sensitive-content blur (standing rule).
 
 Open (do before Phase 5):
-- [x] Finish the interrupted Lighthouse fixes (content-visibility for off-screen rows, heading order h1 → h2 → h3) and commit.
-- [x] Apply the **RGee profile update** (Profile 2 table and settings above, incl. the Grey's Anatomy exception). Re-run only the row-building/export step.
+- [ ] Finish the interrupted Lighthouse fixes (content-visibility for off-screen rows, heading order h1 → h2 → h3) and commit.
+- [ ] Apply the **RGee profile update** (Profile 2 table and settings above, incl. the Grey's Anatomy exception). Re-run only the row-building/export step.
 - [ ] Home rows for Live TV and Sports appear once Phases 6b/6c have approved content (hidden while empty).
-- [x] **Fix (reported 5 Dec): hero shows mismatched content.** The hero text showed *Night Stalker: The Hunt for a Serial Killer* while the backdrop and trailer were from *Severance*. Likely cause: the random hero is picked twice (server and client), or a previous hero's trailer/backdrop is reused. Fix:
+- [ ] **Change (reported 5 Dec, 12:01): hero "shuffle deck" rotation, no repeats until the whole pool has been shown.** Currently the hero cycles between a few documentaries (seen in Explore). Replace the "random hero + remember last 3" logic with:
+  - **Big hero pools, pre-computed at export:** every eligible title per profile. Eligible = has a good-quality backdrop (≥ 1280px wide), has an overview, is not `isSensitive`, and has a working source or KE provider info. Explore: ALL eligible titles (expect thousands), split into a FREE deck and a PAID deck. Maurice / RGee: all titles passing their taste and quality rules (hundreds each).
+  - **Deck per profile:** a deterministic shuffle of the pool from a per-profile seed. Each page load deals the NEXT title in the deck. A title cannot appear again until every title in the deck has been shown; then reshuffle with a new seed, making sure the first title of the new cycle isn't the last one of the old cycle.
+  - Explore interleaves its two decks: about 3 free heroes, then 1 paid hero (keeps the earlier 1-in-4 rule).
+  - **State:** stored in a small first-party cookie per profile (`seed`, `position`, `poolVersion`) so the SERVER picks the hero (consistent with the hero-consistency fix; no client re-roll). No ID lists in the cookie.
+  - When the pool changes after a re-export (`poolVersion` differs), start a new cycle.
+  - Lookups are indexed (position → title id), with no full-table scans.
+- [ ] **Fix: the Next.js "1 Issue" badge is showing again on the home page.** Find and fix it; zero issues.
+- [ ] **Fix (reported 5 Dec): hero shows mismatched content.** The hero text showed *Night Stalker: The Hunt for a Serial Killer* while the backdrop and trailer were from *Severance*. Likely cause: the random hero is picked twice (server and client), or a previous hero's trailer/backdrop is reused. Fix:
   - Pick the hero ONCE per page load (server side), and pass that single title id to the client. The client must never re-roll it. No hydration mismatch warnings.
   - Backdrop, trailer, title, badges and buttons all derive from that one title id. Key the hero component by title id so a new hero fully remounts.
   - The trailer must belong to that title: use TMDB `/videos` for that exact TMDB id (type Trailer, official YouTube) and store `trailerVideoId` on the title at export. If none exists, show the backdrop only (no trailer); never borrow another title's trailer.
@@ -148,6 +156,7 @@ Acceptance:
 - Maurice's and RGee's homes contain only taste-matched, high-quality titles across services; RGee's home shows campus, romance, African and reality rows near the top, with no anime, kids animation or case-of-the-week procedurals.
 - Explore shows every genre row plus the mixed rows; Free shows only playable titles.
 - Refreshing 3 times changes the hero and row contents (except stable rows).
+- **Hero rotation (Playwright):** for each profile, 100 consecutive refreshes show 100 different hero titles (or, if the pool is smaller, every pool title exactly once before any repeat). Report each profile's hero pool size.
 - **Hero consistency (Playwright):** over 20 refreshes, the hero's title, backdrop and trailer always belong to the same title (compare against the catalog), with no hydration warnings in the console.
 - Continuous scrolling loads at least 30 batches without slowdown, errors or duplicates.
 - Zero console errors / Next.js issues; Lighthouse performance ≥ 85 on mobile (or the gap logged with its cause).
@@ -161,16 +170,16 @@ Acceptance:
 _UI/UX: `docs/ui-spec.md` Title detail — a centred modal over the page with its own URL `/title/[slug]` (a full page on direct load or refresh)._
 
 Tasks:
-- [x] `/title/[slug]`: backdrop or trailer header, poster, year, runtime or seasons, genres, rating, overview, cast (TMDB), official trailer.
-- [x] Playable titles: a big lime **Play** button.
-- [x] Catalog-only titles: a **Where to watch in Kenya** panel with provider logos and links, grouped by subscription / rent / buy / free; "Not streaming in Kenya" when none.
-- [x] Series: "Episodes" section with a season dropdown (where episodes exist).
-- [x] "More like this" (uses `suggest.ts` logic and taste rules for the active profile).
-- [x] + My List, thumbs-up / thumbs-down, "Not for me".
-- [x] Sensitive titles: blurred header until revealed; Play asks for confirmation.
-- [x] Static generation / caching for title pages with sensible revalidation; indexed lookups only.
-- [x] **Fix (reported 5 Dec): trailers keep playing after being stopped or after moving to another title, and the hero trailer keeps running behind the modal.** Implement the "One video at a time" media rule (Standing rules) across hero, hover previews, modal trailers and the player.
-- [x] **Fix:** in the modal's trailer view, the "Close trailer" button and the modal ✕ overlap YouTube's own controls (title bar and settings gear). Place them in a bar ABOVE the video (or outside the iframe area) so nothing covers the player's controls; use a single clear close action for the trailer and a separate ✕ for the modal.
+- [ ] `/title/[slug]`: backdrop or trailer header, poster, year, runtime or seasons, genres, rating, overview, cast (TMDB), official trailer.
+- [ ] Playable titles: a big lime **Play** button.
+- [ ] Catalog-only titles: a **Where to watch in Kenya** panel with provider logos and links, grouped by subscription / rent / buy / free; "Not streaming in Kenya" when none.
+- [ ] Series: "Episodes" section with a season dropdown (where episodes exist).
+- [ ] "More like this" (uses `suggest.ts` logic and taste rules for the active profile).
+- [ ] + My List, thumbs-up / thumbs-down, "Not for me".
+- [ ] Sensitive titles: blurred header until revealed; Play asks for confirmation.
+- [ ] Static generation / caching for title pages with sensible revalidation; indexed lookups only.
+- [ ] **Fix (reported 5 Dec): trailers keep playing after being stopped or after moving to another title, and the hero trailer keeps running behind the modal.** Implement the "One video at a time" media rule (Standing rules) across hero, hover previews, modal trailers and the player.
+- [ ] **Fix:** in the modal's trailer view, the "Close trailer" button and the modal ✕ overlap YouTube's own controls (title bar and settings gear). Place them in a bar ABOVE the video (or outside the iframe area) so nothing covers the player's controls; use a single clear close action for the trailer and a separate ✕ for the modal.
 
 Acceptance:
 - **Media test (Playwright):** start the hero trailer → open a title modal → play its trailer → close the trailer → open another title → play its trailer → close the modal → navigate to another page. At every step exactly ONE or ZERO videos are playing; no audio continues from a hidden or closed video (check that the iframe/video element is removed or paused).
@@ -242,11 +251,11 @@ Regions (Kenya row first for all profiles):
 | World | Al Jazeera English, WION, NDTV 24x7, NHK World-Japan, Arirang, Reuters |
 
 Tasks:
-- [x] Only `approved: true` channels from `data/live-channels.json`. Sources: the broadcaster's own YouTube live stream, or its own officially published public HLS stream.
-- [x] **Quota-safe status checks:** store each channel's `liveVideoId`; check daily with `videos.list` (1 unit: `liveBroadcastContent`, `regionRestriction`). Re-discover a live ID with `search.list` only when the stored one has ended, at most weekly. HLS channels are checked by fetching the manifest.
-- [x] Hide channels that are offline or blocked in Kenya.
-- [x] `/live` page: regional rows of 16:9 cards (logo, name, country flag, red "LIVE" dot) and a "Now watching" player. Live TV row on Explore's home.
-- [x] Live mode in the player: no progress saving, no seek bar for live HLS.
+- [ ] Only `approved: true` channels from `data/live-channels.json`. Sources: the broadcaster's own YouTube live stream, or its own officially published public HLS stream.
+- [ ] **Quota-safe status checks:** store each channel's `liveVideoId`; check daily with `videos.list` (1 unit: `liveBroadcastContent`, `regionRestriction`). Re-discover a live ID with `search.list` only when the stored one has ended, at most weekly. HLS channels are checked by fetching the manifest.
+- [ ] Hide channels that are offline or blocked in Kenya.
+- [ ] `/live` page: regional rows of 16:9 cards (logo, name, country flag, red "LIVE" dot) and a "Now watching" player. Live TV row on Explore's home.
+- [ ] Live mode in the player: no progress saving, no seek bar for live HLS.
 
 Acceptance:
 - Every visible channel plays in Maurice's browser in Kenya, or is hidden.

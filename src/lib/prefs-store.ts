@@ -188,6 +188,11 @@ export function reveal(id: string): void {
   listeners.forEach((l) => l());
 }
 
+/** Hero shuffle-deck state for a scope (numbers only: version, seeds, positions). */
+export function storeDeck(name: string, value: string): void {
+  setCookie(name, value);
+}
+
 /** Pin the hero on screen, so a server re-render of this page doesn't re-roll it. */
 export function pinHero(scope: string, id: string): void {
   setCookie(HERO_PIN_COOKIE, `${scope}~${id}`);

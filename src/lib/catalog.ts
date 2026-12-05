@@ -73,7 +73,12 @@ function checkPlan(sql: string, args: unknown[]): void {
     .prepare(`EXPLAIN QUERY PLAN ${sql}`)
     .all(...args) as { detail: string }[];
   // "SCAN x" without an index = reads every row. (SCAN ... USING INDEX walks an index range.)
-  const scans = plan.filter((p) => /^SCAN (?!.*USING (COVERING )?INDEX)/.test(p.detail));
+  // An FTS5 MATCH ("VIRTUAL TABLE INDEX n:M…") reads only the matching rows: not a scan.
+  const scans = plan.filter(
+    (p) =>
+      /^SCAN (?!.*USING (COVERING )?INDEX)/.test(p.detail) &&
+      !/VIRTUAL TABLE INDEX \d+:M/.test(p.detail),
+  );
   if (scans.length) {
     console.warn(
       `[catalog] FULL SCAN: ${scans.map((s) => s.detail).join("; ")}\n  ${sql.replace(/\s+/g, " ")}`,
@@ -500,4 +505,183 @@ export function getExtraRows(scope: string, from: number, n: number): ExtraRowIn
     [scope, from, from + n],
     "all",
   );
+}
+
+// ------------------------------------------------------------------ search (Phase 7)
+
+export interface SearchQuery {
+  q: string;
+  kind?: TitleKind;
+  genre?: string;
+  /** A topic ("documentary", "news", "africa", "science", "classic", "sports") or a sport. */
+  topic?: string;
+  decade?: Decade;
+  lengthBucket?: LengthBucket;
+  /** ISO 639-1 original language, e.g. "en", "sw", "ko". */
+  language?: string;
+  hd?: boolean;
+  free?: boolean;
+  /** Provider name, e.g. "Netflix". */
+  provider?: string;
+  limit?: number;
+}
+
+export interface SearchResult {
+  items: CardTitle[];
+  /** "Did you mean" when nothing matched (null otherwise). */
+  suggestion: string | null;
+  ms: number;
+}
+
+const words = (x: string): string[] =>
+  normalise(x)
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean);
+
+/** FTS5 query: every word must match (as a prefix for the last word, as you type). */
+function ftsQuery(ws: string[]): string {
+  return ws
+    .map((w, i) => `"${w.replace(/"/g, "")}"${i === ws.length - 1 && w.length >= 2 ? "*" : ""}`)
+    .join(" ");
+}
+
+/**
+ * Full-catalog title search (FTS5 index; filters on the matched rows only), ranked by text
+ * relevance and popularity. Under 100 ms for the full catalog.
+ */
+export function searchCards(sq: SearchQuery): SearchResult {
+  const start = performance.now();
+  const ws = words(sq.q);
+  if (ws.length === 0) return { items: [], suggestion: null, ms: 0 };
+  const where = ["title_fts MATCH ?"];
+  const args: unknown[] = [ftsQuery(ws)];
+  const add = (sql: string, v: unknown) => {
+    where.push(sql);
+    args.push(v);
+  };
+  if (sq.kind) add("t.kind = ?", sq.kind);
+  if (sq.genre) add("t.genres LIKE ?", `%|${sq.genre}|%`);
+  if (sq.topic) add("m.topics LIKE ?", `%|${sq.topic}|%`);
+  if (sq.decade) add("t.decade = ?", sq.decade);
+  if (sq.lengthBucket) add("t.length_bucket = ?", sq.lengthBucket);
+  if (sq.language) add("m.language = ?", sq.language);
+  if (sq.hd) add("t.quality = ?", "HD");
+  if (sq.free) add("t.playable = ?", 1);
+  if (sq.provider) add("m.providers LIKE ?", `%|${sq.provider}|%`);
+  const rows = run<{ id: string; r: number; popularity: number }[]>(
+    "search",
+    `SELECT t.id, bm25(title_fts, 10.0, 1.0) AS r, t.popularity FROM title_fts
+       JOIN titles t ON t.rowid = title_fts.rowid
+       JOIN search_meta m ON m.rowid = title_fts.rowid
+     WHERE ${where.join(" AND ")} ORDER BY r LIMIT 300`,
+    args,
+    "all",
+  );
+  // bm25 is negative (lower = better); popularity breaks near-ties toward known titles.
+  const score = (x: { r: number; popularity: number }) => -x.r + 0.6 * Math.log10(1 + x.popularity);
+  const ids = rows
+    .sort((a, b) => score(b) - score(a))
+    .slice(0, sq.limit ?? 48)
+    .map((x) => x.id);
+  const items = getCardsByIds(ids);
+  const suggestion = items.length === 0 ? didYouMean(ws) : null;
+  return { items, suggestion, ms: Math.round(performance.now() - start) };
+}
+
+/** Closest known title word per word (same first two letters, edit distance ≤ 2). */
+function didYouMean(ws: string[]): string | null {
+  let changed = false;
+  const out = ws.map((w) => {
+    if (w.length < 3) return w;
+    const prefix = w.slice(0, 2);
+    const cands = run<{ term: string; n: number }[]>(
+      "terms",
+      "SELECT term, n FROM terms WHERE term >= ? AND term < ? LIMIT 3000",
+      [prefix, `${prefix}\uffff`],
+      "all",
+    );
+    if (cands.some((c) => c.term === w)) return w;
+    let best: { term: string; d: number; n: number } | null = null;
+    for (const c of cands) {
+      if (Math.abs(c.term.length - w.length) > 2) continue;
+      const d = editDistance(w, c.term);
+      if (d <= 2 && (!best || d < best.d || (d === best.d && c.n > best.n))) {
+        best = { term: c.term, d, n: c.n };
+      }
+    }
+    if (best) {
+      changed = true;
+      return best.term;
+    }
+    return w;
+  });
+  return changed ? out.join(" ") : null;
+}
+
+function editDistance(a: string, b: string): number {
+  const prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    let diag = prev[0];
+    prev[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const tmp = prev[j];
+      prev[j] = Math.min(prev[j] + 1, prev[j - 1] + 1, diag + (a[i - 1] === b[j - 1] ? 0 : 1));
+      diag = tmp;
+    }
+  }
+  return prev[b.length];
+}
+
+/** Search filter options stored at export: "providers" or "languages", most titles first. */
+export function metaList(key: "providers" | "languages"): string[] {
+  const row = run<{ value: string } | undefined>(
+    `meta ${key}`,
+    "SELECT value FROM meta WHERE key = ?",
+    [key],
+    "get",
+  );
+  return row ? (JSON.parse(row.value) as string[]) : [];
+}
+
+// ------------------------------------------------------------------ hero decks
+
+export interface DeckMeta {
+  /** Pool version: changes only when the pool changes (starts a new cycle). */
+  v: string;
+  free: number;
+  paid: number;
+  /** Mixed deck (recommender homes). */
+  all: number;
+}
+
+export function getDeckMeta(scope: string): DeckMeta | null {
+  const row = run<{ value: string } | undefined>(
+    `deck meta ${scope}`,
+    "SELECT value FROM meta WHERE key = ?",
+    [`deck:${scope}`],
+    "get",
+  );
+  return row ? (JSON.parse(row.value) as DeckMeta) : null;
+}
+
+/** Title id at a deck position (primary-key lookup). deck: 1 free, 0 paid, 2 mixed. */
+export function getDeckId(scope: string, deck: 0 | 1 | 2, pos: number): string | null {
+  const row = run<{ id: string } | undefined>(
+    `deck ${scope}/${deck}`,
+    "SELECT id FROM hero_deck WHERE scope = ? AND deck = ? AND pos = ?",
+    [scope, deck, pos],
+    "get",
+  );
+  return row?.id ?? null;
+}
+
+/** Is this title in the scope's hero deck? Returns its deck, or null. (Indexed.) */
+export function deckOf(scope: string, id: string): 0 | 1 | 2 | null {
+  const row = run<{ deck: 0 | 1 | 2 } | undefined>(
+    `deck has ${scope}`,
+    "SELECT deck FROM hero_deck WHERE scope = ? AND id = ?",
+    [scope, id],
+    "get",
+  );
+  return row?.deck ?? null;
 }

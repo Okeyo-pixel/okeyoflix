@@ -6,8 +6,7 @@ import { ExternalIcon, InfoIcon, PlayIcon } from "@/components/icons";
 import { Availability, MetaBadge, QualityBadge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
 import { blankFrame, useAmbientAllowed, useStopWhenHidden, ytCommand } from "@/lib/media";
-import { pinHero, recordHero } from "@/lib/prefs-store";
-import { useActiveProfile } from "@/lib/profile-store";
+import { pinHero, storeDeck } from "@/lib/prefs-store";
 import type { QualityLabel } from "@/lib/types";
 
 export interface HeroTitle {
@@ -45,6 +44,7 @@ export function Hero({
   scope,
   headingLevel = 1,
   top,
+  deck = null,
 }: {
   /**
    * Picked ONCE on the server per page load. The parent keys this component by title id, so
@@ -57,6 +57,8 @@ export function Hero({
   headingLevel?: 1 | 2;
   /** Section header (title, genre dropdown, chips) shown in flow at the top of the hero. */
   top?: ReactNode;
+  /** Shuffle-deck state to store for the next page load (dealHero in src/lib/feed.ts). */
+  deck?: { name: string; value: string } | null;
 }) {
   const Heading = headingLevel === 1 ? "h1" : "h2";
   const root = useRef<HTMLElement>(null);
@@ -67,7 +69,6 @@ export function Hero({
   const [inView, setInView] = useState(true);
   const visible = useRef(true);
   const ambient = useAmbientAllowed();
-  const profile = useActiveProfile();
 
   // Route hidden (Next keeps it mounted in <Activity>) or unmounted: stop and remove the video.
   const stop = useCallback(() => {
@@ -104,10 +105,10 @@ export function Hero({
     return () => window.clearTimeout(t);
   }, [shouldPlay, ambient]);
 
-  // Remember this pick so the next few loads feature something else (NEXT_STEPS 5.3).
+  // Shuffle deck: this card is dealt; the next page load deals the following one.
   useEffect(() => {
-    if (profile) recordHero(profile, title.id);
-  }, [profile, title.id]);
+    if (deck) storeDeck(deck.name, deck.value);
+  }, [deck]);
   // Pin it: router.refresh / back navigation re-render this page with the SAME hero.
   useEffect(() => {
     pinHero(scope, title.id);
