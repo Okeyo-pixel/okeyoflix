@@ -13,6 +13,7 @@
     "ingest": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/ingest.ts",
     "export-catalog": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/export-catalog.ts",
     "verify-channels": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/verify-channels.ts",
+    "check-playable": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/check-playable.ts",
     "check-keys": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/check-keys.ts"
   },
   "dependencies": {

@@ -14,7 +14,16 @@ import { PAGES } from "../src/config/pages.ts";
 import { PROFILES, QUALITY, SHARED_ROWS } from "../src/config/profiles.ts";
 import { toCard } from "../src/lib/card.ts";
 import { isPlayable, isSensitive, resolveRule, type RuleContext } from "../src/lib/rules.ts";
-import type { ProvidersByTitle, Row, RowRule, Title } from "../src/lib/types.ts";
+import {
+  type PlaybackSource,
+  type ProvidersByTitle,
+  type Row,
+  type RowRule,
+  type SourceCheck,
+  sourceKey,
+  type Title,
+  type UnplayableReason,
+} from "../src/lib/types.ts";
 import { allTitles, openDb } from "./lib/db.ts";
 import { browseExtras, recommenderExtras, type ExtraRow } from "./lib/extra-rows.ts";
 
@@ -107,10 +116,74 @@ const ctx: RuleContext = {
     );
   }
 }
+// Playability (scripts/check-playable.ts, BUILD_PLAN Phase 6): drop free sources that can't
+// play here (removed, not embeddable, age-restricted, blocked in Kenya, dead files). A title left
+// with none becomes catalog-only (no Free badge, no Play) with the reason on its page, and is
+// hidden from rows and grids when no Kenyan service has it either. Unchecked sources are kept.
+const hiddenIds = new Set<string>();
+if (fs.existsSync("data/playability.json")) {
+  const checks = JSON.parse(fs.readFileSync("data/playability.json", "utf8")) as Record<
+    string,
+    SourceCheck
+  >;
+  const failing = (x: PlaybackSource): UnplayableReason | null => {
+    const k = sourceKey(x);
+    const c = k ? checks[k] : undefined;
+    return c && !c.ok ? c.reason : null;
+  };
+  let dropped = 0;
+  let demoted = 0;
+  const why: Record<string, number> = {};
+  for (const t of titles) {
+    if (t.primarySource.type === "external") continue;
+    let firstReason: UnplayableReason | null = null;
+    const keep = (list: PlaybackSource[]): PlaybackSource[] =>
+      list.filter((x) => {
+        const r = failing(x);
+        if (r) {
+          firstReason ??= r;
+          dropped++;
+        }
+        return !r;
+      });
+    t.sources = keep(t.sources);
+    if (t.episodes.length) {
+      t.episodes = t.episodes
+        .map((e) => ({ ...e, sources: keep(e.sources) }))
+        .filter((e) => e.sources.length > 0)
+        .map((e) => ({ ...e, primarySource: e.sources[0] }));
+    }
+    const playableLeft = t.sources.filter((x) => x.type !== "external");
+    if (playableLeft.length === 0 && (t.episodes.length === 0 || t.sources.length === 0)) {
+      if (t.episodes.length > 0) {
+        // A series whose episodes still play keeps its first episode's source as primary.
+        t.primarySource = t.episodes[0].primarySource;
+        t.sources = [t.primarySource];
+        continue;
+      }
+      demoted++;
+      const reason = firstReason ?? "removed";
+      why[reason] = (why[reason] ?? 0) + 1;
+      t.unplayableReason = reason;
+      t.sources = [{ type: "external" }];
+      t.primarySource = t.sources[0];
+      if (!providers[t.id]?.length) hiddenIds.add(t.id);
+    } else {
+      t.primarySource = playableLeft[0];
+    }
+  }
+  console.log(
+    `playability: ${dropped} sources dropped, ${demoted} titles now catalog-only (${hiddenIds.size} hidden: no Kenyan provider)`,
+    why,
+  );
+} else {
+  console.log("playability: data/playability.json missing (run npm run check-playable)");
+}
+
 // Sensitive titles (NEXT_STEPS §6.2) stay everywhere, flagged so the UI blurs them; they're
 // kept out of hero pools and a row's first slot.
 for (const t of titles) t.isSensitive = isSensitive(t);
-const visible = titles;
+const visible = titles.filter((t) => !hiddenIds.has(t.id));
 console.log(`sensitive (shown blurred): ${titles.filter((t) => t.isSensitive).length}`);
 
 const db = new Database(tmp);

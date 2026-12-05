@@ -5,7 +5,13 @@ import { MetaBadge, QualityBadge } from "@/components/ui/Badge";
 import { SITE_NAME } from "@/config/site";
 import { type CardTitle, lengthLabel, toCard } from "@/lib/card";
 import type { SportsLeagueInfo, TitleDetailData } from "@/lib/title";
-import type { PlaybackSource, Title, WatchProvider, WatchProviderKind } from "@/lib/types";
+import type {
+  PlaybackSource,
+  Title,
+  UnplayableReason,
+  WatchProvider,
+  WatchProviderKind,
+} from "@/lib/types";
 import { DetailHeader } from "./DetailHeader";
 import { EpisodeList } from "./EpisodeList";
 import { PlayAction, WhereToWatchButton } from "./PlayAction";
@@ -235,6 +241,20 @@ const GROUPS: { label: string; kinds: WatchProviderKind[] }[] = [
   { label: "Buy", kinds: ["buy"] },
 ];
 
+/** Why a title's free version can't play here (set by the playability check at export). */
+const UNPLAYABLE_TEXT: Record<UnplayableReason, string> = {
+  removed: "Its free version was removed by the uploader.",
+  private: "Its free version was made private by the uploader.",
+  "not-embeddable": "Its free version can only be watched on YouTube itself.",
+  "age-restricted": "Its free version is age-restricted, so it can only be watched on YouTube.",
+  "region-blocked": "Its free version isn't available in Kenya.",
+  "http-404": "Its free video file is no longer available at the source.",
+  "http-403": "The source no longer allows its free video file to be played.",
+  "http-error": "Its free video file is currently unavailable at the source.",
+  "not-video": "Its free video file is no longer available at the source.",
+  network: "Its free video file couldn't be reached.",
+};
+
 function WhereToWatch({
   title,
   providers,
@@ -263,6 +283,9 @@ function WhereToWatch({
           This title doesn&rsquo;t play on {SITE_NAME}: it&rsquo;s available from the services
           below.
         </p>
+        {title.unplayableReason && (
+          <p className="text-sm text-muted">{UNPLAYABLE_TEXT[title.unplayableReason]}</p>
+        )}
       </div>
       {groups.length === 0 ? (
         <p className="text-sm text-fg">

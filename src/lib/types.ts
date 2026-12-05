@@ -66,6 +66,33 @@ export type PlaybackSource =
     }
   | { type: "external" };
 
+/** Why a free source can't play here (scripts/check-playable.ts, BUILD_PLAN Phase 6). */
+export type UnplayableReason =
+  | "removed" // deleted, or never processed
+  | "private"
+  | "not-embeddable" // the owner turned off playback outside YouTube
+  | "age-restricted" // YouTube blocks embedded playback of age-restricted videos
+  | "region-blocked" // not available in Kenya
+  | "http-404"
+  | "http-403"
+  | "http-error"
+  | "not-video" // the URL no longer serves a video file
+  | "network";
+
+/** Result of the playability check for one source, keyed by sourceKey(). */
+export interface SourceCheck {
+  ok: boolean;
+  reason: UnplayableReason | null;
+  checkedAt: string;
+}
+
+/** Stable key for a playable source: `yt:<videoId>` or the file URL. */
+export function sourceKey(s: PlaybackSource): string | null {
+  if (s.type === "youtube") return `yt:${s.videoId}`;
+  if (s.type === "archive" || s.type === "direct") return s.fileUrl;
+  return null;
+}
+
 /** One episode of a series that plays in-site (e.g. a classic TV show on the Archive). */
 export interface Episode {
   id: string;
@@ -160,6 +187,11 @@ export interface Title {
    * (Added 2026-12-05 at Maurice's request, NEXT_STEPS §6.2.)
    */
   isSensitive?: boolean;
+  /**
+   * Set by the export when every free source failed the playability check: the title is shown
+   * as catalog-only and the detail page says why (e.g. "not available in Kenya").
+   */
+  unplayableReason?: UnplayableReason;
 }
 
 export type WatchProviderKind = "flatrate" | "rent" | "buy" | "free" | "ads";

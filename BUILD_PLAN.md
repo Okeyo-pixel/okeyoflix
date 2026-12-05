@@ -1,17 +1,18 @@
 # BUILD_PLAN.md — Step-by-Step Build Plan
 
-Work through these phases **in order**, one at a time, following the rules in `CLAUDE.md`. Each phase ends with a checkpoint: verify, update `PROGRESS.md`, commit, report, and wait for "continue".
+Work through these phases **in order**, following the rules in `CLAUDE.md`. Each phase ends with a **non-blocking checkpoint**: verify, update `PROGRESS.md`, commit, post a short report, then **continue straight into the next phase**. Stop only for decisions that need Maurice (see "Autonomy" in Standing rules), and keep working on independent tasks while waiting for an answer.
 
 Working name: **OkeyoFlix** (Maurice may rename it; keep the name in one config constant so it's easy to change).
 
 > **This file is the single source of truth for scope.** Maurice replaces it in full whenever plans change. On each replacement: re-read it, compare it with the code, keep `[x]` only for work that is actually done (uncheck anything that isn't), and continue from the current phase. `NEXT_STEPS.md` holds the history of decisions; where the two differ, **this file wins**.
 >
-> **Current position (5 Dec):** Phases 0–4 complete, including the Phase 4 extensions (Free tab, fresh-on-refresh, recommender profiles, infinite rows, sensitive-content blur). Phase 6b/6c Part A (channel research) done. **Open before Phase 5:** finish the Lighthouse fixes (content-visibility, heading order), apply the RGee profile update (Profile 2 below) and the Grey's Anatomy exception. Then wait for "continue" to start Phase 5.
+> **Current position (5 Dec, 11:25):** Phases 0–4 complete, including the Phase 4 extensions. Phase 6b/6c Part A (channel research) done. Work in progress: the Phase 4 open items (hero consistency, RGee update), the media rule, Phase 5 (detail modal) and the Phase 6 player and its fixes. **Keep going through the phases without waiting for "continue"**, per the Autonomy rule.
 
 ---
 
 ## Standing rules
 
+- **Autonomy (added 5 Dec):** don't idle waiting for "continue". After each phase: checks, commit, short report, then start the next phase. Stop and ask ONLY for: paid services or anything that costs money; dependencies not named in this plan; data-model changes beyond this plan; deleting files or data; approving content sources (YouTube/live channels, sports where-to-watch data); legal uncertainty or a genuine contradiction in the plan. While waiting on an answer, log it under **"Waiting on Maurice"** at the top of `PROGRESS.md` and keep working on anything that doesn't depend on it. Run long jobs in the background and work in parallel, never touching files a running job writes. If Maurice says "pause" or "stop", finish the current small step, commit, report and wait.
 - **Legal content only:** official broadcaster / rights-holder YouTube channels, Internet Archive items with clear licences (or trusted collections), Wikimedia Commons, NASA, Blender open movies. No IPTV aggregator lists, re-upload channels, scrapers or unofficial streams. Copyrighted titles are catalog-only, with "Where to watch in Kenya" links.
 - **Database efficiency (Turso free tier at Phase 10, ~500M row reads/month):** every catalog query uses an index or SQLite FTS5; no full-table scans on page load; row pools are pre-computed at ingestion/export; rows read per query are logged in dev.
 - **Dev server:** Maurice runs `npm run dev` himself. Never start another dev server. After each phase, tell him which URLs to open.
@@ -135,7 +136,7 @@ Done:
 
 Open (do before Phase 5):
 - [x] Finish the interrupted Lighthouse fixes (content-visibility for off-screen rows, heading order h1 → h2 → h3) and commit.
-- [x] Apply the **RGee profile update** (Profile 2 table and settings above, incl. the Grey's Anatomy exception). Re-run only the row-building/export step. _(Also ran a TMDB ingest for KE/NG/ZA titles + `originCountries`, approved by Maurice 5 Dec.)_
+- [x] Apply the **RGee profile update** (Profile 2 table and settings above, incl. the Grey's Anatomy exception). Re-run only the row-building/export step.
 - [ ] Home rows for Live TV and Sports appear once Phases 6b/6c have approved content (hidden while empty).
 - [x] **Fix (reported 5 Dec): hero shows mismatched content.** The hero text showed *Night Stalker: The Hunt for a Serial Killer* while the backdrop and trailer were from *Severance*. Likely cause: the random hero is picked twice (server and client), or a previous hero's trailer/backdrop is reused. Fix:
   - Pick the hero ONCE per page load (server side), and pass that single title id to the client. The client must never re-roll it. No hydration mismatch warnings.
@@ -164,7 +165,7 @@ Tasks:
 - [x] Playable titles: a big lime **Play** button.
 - [x] Catalog-only titles: a **Where to watch in Kenya** panel with provider logos and links, grouped by subscription / rent / buy / free; "Not streaming in Kenya" when none.
 - [x] Series: "Episodes" section with a season dropdown (where episodes exist).
-- [x] "More like this" (uses `suggest.ts` logic and taste rules for the active profile). _(Audience + taste ranking now; history-based scoring arrives with Phase 8.)_
+- [x] "More like this" (uses `suggest.ts` logic and taste rules for the active profile).
 - [x] + My List, thumbs-up / thumbs-down, "Not for me".
 - [x] Sensitive titles: blurred header until revealed; Play asks for confirmation.
 - [x] Static generation / caching for title pages with sensible revalidation; indexed lookups only.
@@ -192,8 +193,22 @@ Tasks:
 - [ ] Progress saved every ~10 s and on pause/exit; "Resume from 12:34?" prompt; progress is per title.
 - [ ] HD/SD badge; keyboard shortcuts (space, ← / →, F) where the source allows.
 - [ ] Sensitive titles: confirmation before playback.
+- [ ] **Fix (reported 5 Dec): player sizing.** The YouTube player renders as a tiny box in the bottom-left corner (looks like picture-in-picture). The player must fill the viewport: centred 16:9 box, as large as fits (width 100vw or height 100vh minus the top bar), black letterboxing, on desktop and mobile. Never start in picture-in-picture; disable automatic PiP (`disablePictureInPicture` on `<video>`; no PiP-triggering params for YouTube).
+- [ ] **Fix: false "Every source failed".** Seen on *20 Days in Mariupol* and *Lady Liberty: Secrets of an Icon*. Find the real reason for each:
+  - Watchdog timeout too aggressive: allow at least 15 s for the YouTube IFrame API `onReady`/first `PLAYING`, and only fail on a real error or a real timeout. Reset correctly per source.
+  - Map YouTube error codes to reasons: 2 (bad id), 5 (HTML5 error), 100 (removed/private), 101/150/153 (embedding not allowed, incl. **age-restricted** videos). Archive/direct: HTTP 404/403, unsupported codec, CORS.
+  - Log the reason per source in dev, and show a friendly reason in the error state (e.g. "The owner doesn't allow this video to play outside YouTube" with a "Watch on YouTube" link for embed-blocked videos).
+  - Don't swap the catalog under a running dev server mid-test: exports write to a temp file and atomically rename at the end.
+- [ ] **Fix: routing.** `/title/[slug]` must always show the detail view (modal or full page), never the player error. Only `/watch/[slug]` renders the player.
+- [ ] **Playability check (new script `scripts/check-playable.ts`):**
+  - YouTube: `videos.list` (`status.embeddable`, `status.privacyStatus`, `contentDetails.regionRestriction`, `contentDetails.contentRating.ytRating` for age restriction) in batches of 50 ids (1 unit per call; ~32,000 videos ≈ 650 units).
+  - Archive/direct: HEAD request on the chosen file URL.
+  - Mark each source `playable` / `unplayable` with a reason and `checkedAt`. Titles with no playable source become catalog-only (no "Free" badge, no Play button); if no provider exists either, hide them from rows.
+  - Run once now, then weekly (and daily for sports), within quota.
 
 Acceptance:
+- Playwright: play 30 random free titles across sources (YouTube, Archive, Wikimedia/NASA). Each either plays full-size within 15 s, or shows a correct, specific reason. No false "Every source failed".
+- The player is never shown as a small corner box or in picture-in-picture by default.
 - The player is registered with the global media controller: opening `/watch` stops all trailers, and leaving it stops playback fully.
 - Both source types play on desktop Chrome and mobile Safari/Chrome.
 - A deliberately broken primary source falls back to the second and shows the note.
