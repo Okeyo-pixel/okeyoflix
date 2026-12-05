@@ -13,6 +13,7 @@ import type {
   PlaybackSource,
   ProvidersByTitle,
   QualityLabel,
+  SportVideoKind,
   Title,
   YouTubeChannelGroup,
 } from "../src/lib/types.ts";
@@ -317,6 +318,121 @@ function seriesTitle(g: SeriesGroup, slug: string): Title {
   };
 }
 
+// ------------------------------------------------------------------ sports (Phase 6c)
+
+/** Uploads that aren't sport itself: press conferences, podcasts, previews, weigh-ins… */
+const SPORTS_SKIP =
+  /\b(press conference|presser|podcast|interview|reaction|preview|predictions?|weigh-?ins?|face-?offs?|media day|watch ?along|q ?& ?a|live stream|livestream|ceremony|trailer|teaser|announcement|hype)\b/i;
+
+function sportVideoKind(title: string, secs: number): SportVideoKind {
+  const s = title.toLowerCase();
+  if (
+    /\b(documentary|the story of|all access|behind the scenes|embedded|countdown|unseen|journey)\b/.test(
+      s,
+    ) &&
+    !/highlights/.test(s)
+  )
+    return "documentary";
+  if (
+    /\b(highlights|recap|best (of|moments)|top \d+|all goals|compilation|knockouts|finishes)\b/.test(s)
+  )
+    return "highlights";
+  if (
+    /\b(full (match|game|fight|replay|event|race)|free fight|replay|full-length|classic match)\b/.test(
+      s,
+    ) ||
+    secs >= 60 * 60
+  )
+    return "full-match";
+  return "highlights";
+}
+
+/** Sports uploads become standalone titles (never TMDB-matched). */
+function sportsTitles(
+  db: Db,
+  approved: ReturnType<typeof loadApprovedChannels>,
+  used: Set<string>,
+): Title[] {
+  const byChannel = new Map(
+    approved.filter((c) => c.group === "sports" && c.sport).map((c) => [c.channelId, c]),
+  );
+  const rows = db.prepare("SELECT * FROM yt_videos WHERE keep = 1").all() as {
+    video_id: string;
+    channel_id: string;
+    title: string;
+    description: string;
+    published_at: string;
+    duration_s: number;
+    definition: string;
+    view_count: number;
+    thumb: string;
+  }[];
+  const out: Title[] = [];
+  let skipped = 0;
+  for (const r of rows) {
+    const ch = byChannel.get(r.channel_id);
+    if (!ch?.sport) continue;
+    if (SPORTS_SKIP.test(r.title)) {
+      skipped++;
+      continue;
+    }
+    const q: QualityLabel = r.definition === "hd" ? "HD" : "SD";
+    const source: PlaybackSource = {
+      type: "youtube",
+      videoId: r.video_id,
+      channelId: r.channel_id,
+      qualityLabel: q,
+    };
+    const year = Number(r.published_at.slice(0, 4)) || null;
+    const videoKind = sportVideoKind(r.title, r.duration_s);
+    const runtime = Math.max(1, Math.round(r.duration_s / 60));
+    out.push({
+      id: `youtube-${r.video_id}`,
+      slug: uniqueSlug(`${slugify(r.title).slice(0, 80)}-${r.video_id.toLowerCase()}`, used),
+      kind: "movie",
+      title: r.title.trim(),
+      year,
+      releaseDate: r.published_at.slice(0, 10),
+      originalLanguage: null,
+      originCountries: [],
+      overview: stripUrls(r.description).slice(0, 500),
+      posterUrl: r.thumb || null,
+      backdropUrl: r.thumb || null,
+      genres: videoKind === "documentary" ? ["Documentary"] : [],
+      keywords: [],
+      cast: [],
+      trailerYouTubeId: null,
+      runtimeMinutes: runtime,
+      seasons: null,
+      rating: null,
+      voteCount: 0,
+      popularity: Math.round((r.view_count / 1e6) * 100) / 100,
+      trendingRank: null,
+      tmdbId: null,
+      tmdbRecommendationIds: [],
+      source: "youtube",
+      isDocumentary: videoKind === "documentary",
+      topics: ["sports"],
+      collections: [],
+      episodes: [],
+      decade: decadeOf(year),
+      lengthBucket: lengthBucketOf("movie", runtime, null),
+      qualityLabel: q,
+      sources: [source],
+      primarySource: source,
+      sport: ch.sport,
+      league: ch.league,
+      videoKind,
+      publishedAt: r.published_at,
+    });
+  }
+  const kinds: Record<string, number> = {};
+  for (const t of out)
+    kinds[`${t.sport}/${t.videoKind}`] = (kinds[`${t.sport}/${t.videoKind}`] ?? 0) + 1;
+  console.log(`[sports] ${out.length} titles (${skipped} press/talk uploads skipped)`, kinds);
+  return out;
+}
+
 async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2));
   const pilot = args.pilot === true;
@@ -325,7 +441,7 @@ async function main(): Promise<void> {
   const deadline = t0 + maxMinutes * 60_000;
   const stages = new Set(
     String(
-      args.stage ?? (pilot ? "youtube,archive,merge" : "tmdb,youtube,archive,direct,merge"),
+      args.stage ?? (pilot ? "youtube,archive,merge" : "tmdb,youtube,sports,archive,direct,merge"),
     ).split(","),
   );
   const dbPath = String(args.db ?? (pilot ? "data/pilot.sqlite" : "data/catalog.sqlite"));
@@ -358,6 +474,19 @@ async function main(): Promise<void> {
       quotaBudget: YOUTUBE_CONFIG.dailyQuotaBudget,
     });
     console.log(`  YouTube quota used this run: ${counters.youtubeUnits} units`);
+  }
+  if (stages.has("sports") && !pilot) {
+    // Phase 6c: official league / promotion channels; incremental (stops at the newest known
+    // upload), so a daily `--stage sports,merge` only reads new highlights.
+    const sportsChannels = approved.filter((c) => c.group === "sports");
+    console.log(`[sports] ${sportsChannels.length} approved sports channels`);
+    const before = counters.youtubeUnits;
+    await ingestYoutube(db, {
+      channels: sportsChannels,
+      maxPerChannel: YOUTUBE_CONFIG.sportsMaxPerChannel,
+      quotaBudget: YOUTUBE_CONFIG.dailyQuotaBudget,
+    });
+    console.log(`  sports quota used: ${counters.youtubeUnits - before} units`);
   }
   const archiveStats: ArchiveStats[] = [];
   if (stages.has("archive")) {
@@ -600,6 +729,7 @@ async function main(): Promise<void> {
     const slug = uniqueSlug(`${slugify(g.name)}${g.year ? "-" + g.year : ""}`, used);
     titles.push(seriesTitle(g, slug));
   }
+  if (!pilot) titles.push(...sportsTitles(db, approved, used));
   db.transaction(() => titles.forEach((t) => upsertTitle(db, t)))();
   fs.writeFileSync("data/match-review.json", JSON.stringify(review, null, 2));
   if (!pilot) fs.writeFileSync("data/providers.json", JSON.stringify(providers));

@@ -22,6 +22,10 @@ export const YOUTUBE_CONFIG = {
   maxVideosPerChannel: 2000,
   /** Only videos at least this long become titles. */
   minVideoMinutes: 20,
+  /** Sports are exempt from the 20-minute minimum but skip shorts and teasers (Phase 6c). */
+  minSportsMinutes: 2,
+  /** Newest uploads read per sports channel (highlights age fast). */
+  sportsMaxPerChannel: 400,
   /** YouTube API policy: stored API data must be refreshed within 30 days. Refresh weekly. */
   refreshEveryDays: 7,
   /** Videos with status.embeddable=false are never ingested. */

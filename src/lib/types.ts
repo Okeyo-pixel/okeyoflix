@@ -187,6 +187,13 @@ export interface Title {
    * (Added 2026-12-05 at Maurice's request, NEXT_STEPS §6.2.)
    */
   isSensitive?: boolean;
+  /** Sports videos (BUILD_PLAN Phase 6c, official league/promotion channels only). */
+  sport?: Sport;
+  /** League / promotion, e.g. "Premier League", "UFC", "HSBC SVNS". */
+  league?: string;
+  videoKind?: SportVideoKind;
+  /** Upload date (ISO) for sports videos: rows sort newest first. */
+  publishedAt?: string;
   /**
    * Set by the export when every free source failed the playability check: the title is shown
    * as catalog-only and the detail page says why (e.g. "not available in Kenya").
@@ -289,6 +296,10 @@ export interface RowRule {
    * e.g. RGee's K-Dramas and Romance rows allow "k-drama".
    */
   allowKinds?: ExcludableKind[];
+  /** Sports rows (Phase 6c): only these sports / kinds of video / leagues. */
+  sports?: Sport[];
+  videoKinds?: SportVideoKind[];
+  leagues?: string[];
   sort: RowSort;
   limit: number;
 }
@@ -396,6 +407,9 @@ export type YouTubeChannelGroup =
 /** Entry in data/youtube-sources.json. Only approved=true channels are ingested. */
 /** The only sports on the site (NEXT_STEPS §9.2). */
 export type Sport = "football" | "basketball" | "combat" | "rugby";
+
+/** What a sports video is (from its title and length at ingest). Live streams are not ingested. */
+export type SportVideoKind = "highlights" | "full-match" | "documentary" | "live";
 
 export interface YouTubeChannelSource {
   name: string;

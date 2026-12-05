@@ -42,5 +42,5 @@ export function loadProviders(): ProvidersByTitle {
 }
 
 /** URL-safe scope: "page:movies" <-> "page-movies". */
-export const scopeToParam = (scope: string): string => scope.replace(/^page:/, "page-");
-export const paramToScope = (param: string): string => param.replace(/^page-/, "page:");
+export const scopeToParam = (scope: string): string => scope.replace(/^(page|sports):/, "$1-");
+export const paramToScope = (param: string): string => param.replace(/^(page|sports)-/, "$1:");

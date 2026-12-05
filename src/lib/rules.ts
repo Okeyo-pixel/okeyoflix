@@ -44,6 +44,8 @@ export function fitsAudience(
   ctx: RuleContext,
   allowKinds: ExcludableKind[] = [],
 ): boolean {
+  // Sports stay out of the recommender homes (Maurice, RGee) unless they opt in later (6c).
+  if (t.sport) return false;
   if (a.excludeKinds.some((k) => !allowKinds.includes(k) && KIND_TESTS[k](t))) return false;
   const named = (list?: string[]): boolean =>
     !!list?.some((x) => x === t.id || x.toLowerCase() === t.title.toLowerCase());
@@ -88,6 +90,11 @@ export function isSensitive(t: Title): boolean {
 
 function matchesOne(t: Title, r: RowRule, ctx: RuleContext): boolean {
   if (r.kind && t.kind !== r.kind) return false;
+  if (r.sports && !(t.sport && r.sports.includes(t.sport))) return false;
+  // Sports videos only appear in rows that ask for sport (by sport or the "sports" topic).
+  if (t.sport && !r.sports && !r.topics?.includes("sports")) return false;
+  if (r.videoKinds && !(t.videoKind && r.videoKinds.includes(t.videoKind))) return false;
+  if (r.leagues && !(t.league && r.leagues.includes(t.league))) return false;
   if (r.genres && r.genres.length > 0) {
     const has = (g: string): boolean => t.genres.includes(g);
     if (!(r.genreMode === "any" ? r.genres.some(has) : r.genres.every(has))) return false;

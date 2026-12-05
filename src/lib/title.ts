@@ -131,5 +131,10 @@ export function sportsWhereToWatch(t: Title): SportsLeagueInfo[] {
   // Whole words only ("BAL" must not match "ball").
   const has = (m: string) =>
     new RegExp(`\\b${m.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(text);
-  return sportsInfo().filter((l) => l.verified && l.match.some(has));
+  return sportsInfo().filter((l) => l.verified && (l.league === t.league || l.match.some(has)));
+}
+
+/** Verified "Watch live in Kenya" entries for a sport (the /sports panel). */
+export function liveInKenya(sport: string): SportsLeagueInfo[] {
+  return sportsInfo().filter((l) => l.verified && l.sport === sport);
 }

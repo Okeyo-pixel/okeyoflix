@@ -19,8 +19,13 @@ interface VideoListResponse {
       publishedAt: string;
       channelId: string;
       thumbnails: Record<string, { url: string }>;
+      liveBroadcastContent?: "live" | "upcoming" | "none";
     };
-    contentDetails: { duration: string; definition: string };
+    contentDetails: {
+      duration: string;
+      definition: string;
+      regionRestriction?: { allowed?: string[]; blocked?: string[] };
+    };
     status: { embeddable: boolean; privacyStatus: string };
     statistics?: { viewCount?: string };
   }[];
@@ -64,10 +69,16 @@ export async function ingestYoutube(db: Db, opts: YoutubeOptions): Promise<void>
      (video_id, channel_id, title, description, published_at, duration_s, definition, embeddable, view_count, thumb, keep)
      VALUES (@video_id, @channel_id, @title, @description, @published_at, @duration_s, @definition, @embeddable, @view_count, @thumb, @keep)`,
   );
-  const minSeconds = YOUTUBE_CONFIG.minVideoMinutes * 60;
   const startUnits = counters.youtubeUnits;
+  const blockedInKenya = (r?: { allowed?: string[]; blocked?: string[] }): boolean =>
+    !!r && (r.allowed ? !r.allowed.includes("KE") : !!r.blocked?.includes("KE"));
 
   for (const ch of opts.channels) {
+    // Sports (Phase 6c): exempt from the 20-minute minimum (>= 2 min, no shorts), and videos
+    // blocked in Kenya or still live / upcoming are skipped.
+    const sports = ch.group === "sports";
+    const minSeconds =
+      (sports ? YOUTUBE_CONFIG.minSportsMinutes : YOUTUBE_CONFIG.minVideoMinutes) * 60;
     if (counters.youtubeUnits - startUnits >= opts.quotaBudget) {
       console.log(`  quota budget reached; ${ch.name} and later channels resume next run`);
       break;
@@ -108,8 +119,13 @@ export async function ingestYoutube(db: Db, opts: YoutubeOptions): Promise<void>
       db.transaction(() => {
         for (const v of res.items) {
           const secs = parseIsoDuration(v.contentDetails.duration);
+          const sportsOk =
+            !sports ||
+            (!blockedInKenya(v.contentDetails.regionRestriction) &&
+              (v.snippet.liveBroadcastContent ?? "none") === "none");
           const keep =
             secs >= minSeconds &&
+            sportsOk &&
             (!YOUTUBE_CONFIG.requireEmbeddable || v.status.embeddable) &&
             v.status.privacyStatus === "public"
               ? 1
@@ -141,7 +157,7 @@ export async function ingestYoutube(db: Db, opts: YoutubeOptions): Promise<void>
       );
     }
     console.log(
-      `  ${ch.name}: ${ids.length} new uploads read, ${kept} kept (>=${YOUTUBE_CONFIG.minVideoMinutes} min, embeddable)`,
+      `  ${ch.name}: ${ids.length} new uploads read, ${kept} kept (>=${minSeconds / 60} min, embeddable${sports ? ", not blocked in KE" : ""})`,
     );
   }
 }
