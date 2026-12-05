@@ -5,7 +5,7 @@
     {
       "id": "live-citizen-tv-kenya",
       "name": "Citizen TV Kenya",
-      "logoUrl": null,
+      "logoUrl": "/live-logos/live-citizen-tv-kenya.jpg",
       "category": "kenya-africa",
       "region": "kenya",
       "country": "KE",
@@ -26,7 +26,7 @@
     {
       "id": "live-ntv-kenya",
       "name": "NTV Kenya",
-      "logoUrl": null,
+      "logoUrl": "/live-logos/live-ntv-kenya.jpg",
       "category": "kenya-africa",
       "region": "kenya",
       "country": "KE",
@@ -47,7 +47,7 @@
     {
       "id": "live-ktn-news-kenya",
       "name": "KTN News Kenya",
-      "logoUrl": null,
+      "logoUrl": "/live-logos/live-ktn-news-kenya.jpg",
       "category": "kenya-africa",
       "region": "kenya",
       "country": "KE",
@@ -68,7 +68,7 @@
     {
       "id": "live-k24-tv",
       "name": "K24 TV",
-      "logoUrl": null,
+      "logoUrl": "/live-logos/live-k24-tv.jpg",
       "category": "kenya-africa",
       "region": "kenya",
       "country": "KE",
@@ -89,7 +89,7 @@
     {
       "id": "live-kbc-channel-1",
       "name": "KBC Channel 1",
-      "logoUrl": null,
+      "logoUrl": "/live-logos/live-kbc-channel-1.jpg",
       "category": "kenya-africa",
       "region": "kenya",
       "country": "KE",
@@ -110,7 +110,7 @@
     {
       "id": "live-tv47-kenya",
       "name": "TV47 Kenya",
-      "logoUrl": null,
+      "logoUrl": "/live-logos/live-tv47-kenya.jpg",
       "category": "kenya-africa",
       "region": "kenya",
       "country": "KE",
@@ -131,7 +131,7 @@
     {
       "id": "live-inooro-tv",
       "name": "Inooro TV",
-      "logoUrl": null,
+      "logoUrl": "/live-logos/live-inooro-tv.jpg",
       "category": "kenya-africa",
       "region": "kenya",
       "country": "KE",
@@ -152,7 +152,7 @@
     {
       "id": "live-africanews",
       "name": "Africanews",
-      "logoUrl": null,
+      "logoUrl": "/live-logos/live-africanews.jpg",
       "category": "kenya-africa",
       "region": "africa",
       "country": "CG",
@@ -173,7 +173,7 @@
     {
       "id": "live-sabc-news",
       "name": "SABC News",
-      "logoUrl": null,
+      "logoUrl": "/live-logos/live-sabc-news.jpg",
       "category": "kenya-africa",
       "region": "africa",
       "country": "ZA",
@@ -194,7 +194,7 @@
     {
       "id": "live-enca",
       "name": "eNCA",
-      "logoUrl": null,
+      "logoUrl": "/live-logos/live-enca.jpg",
       "category": "kenya-africa",
       "region": "africa",
       "country": "ZA",
@@ -215,7 +215,7 @@
     {
       "id": "live-channels-television",
       "name": "Channels Television",
-      "logoUrl": null,
+      "logoUrl": "/live-logos/live-channels-television.jpg",
       "category": "kenya-africa",
       "region": "africa",
       "country": "NG",
@@ -236,7 +236,7 @@
     {
       "id": "live-arise-news",
       "name": "Arise News",
-      "logoUrl": null,
+      "logoUrl": "/live-logos/live-arise-news.jpg",
       "category": "kenya-africa",
       "region": "africa",
       "country": "NG",
@@ -257,7 +257,7 @@
     {
       "id": "live-tvc-news",
       "name": "TVC News",
-      "logoUrl": null,
+      "logoUrl": "/live-logos/live-tvc-news.jpg",
       "category": "kenya-africa",
       "region": "africa",
       "country": "NG",
@@ -278,7 +278,7 @@
     {
       "id": "live-cgtn-africa",
       "name": "CGTN Africa",
-      "logoUrl": null,
+      "logoUrl": "/live-logos/live-cgtn-africa.jpg",
       "category": "kenya-africa",
       "region": "africa",
       "country": "KE",
@@ -299,7 +299,7 @@
     {
       "id": "live-ntv-uganda",
       "name": "NTV Uganda",
-      "logoUrl": null,
+      "logoUrl": "/live-logos/live-ntv-uganda.jpg",
       "category": "kenya-africa",
       "region": "africa",
       "country": "UG",
@@ -320,7 +320,7 @@
     {
       "id": "live-dw-news",
       "name": "DW News",
-      "logoUrl": null,
+      "logoUrl": "/live-logos/live-dw-news.jpg",
       "category": "news",
       "region": "europe",
       "country": "DE",
@@ -341,7 +341,7 @@
     {
       "id": "live-france-24-english",
       "name": "FRANCE 24 English",
-      "logoUrl": null,
+      "logoUrl": "/live-logos/live-france-24-english.jpg",
       "category": "news",
       "region": "europe",
       "country": "FR",
@@ -362,7 +362,7 @@
     {
       "id": "live-euronews",
       "name": "Euronews",
-      "logoUrl": null,
+      "logoUrl": "/live-logos/live-euronews.jpg",
       "category": "news",
       "region": "europe",
       "country": "FR",
@@ -383,7 +383,7 @@
     {
       "id": "live-sky-news",
       "name": "Sky News",
-      "logoUrl": null,
+      "logoUrl": "/live-logos/live-sky-news.jpg",
       "category": "news",
       "region": "europe",
       "country": "GB",
@@ -404,7 +404,7 @@
     {
       "id": "live-trt-world",
       "name": "TRT World",
-      "logoUrl": null,
+      "logoUrl": "/live-logos/live-trt-world.jpg",
       "category": "news",
       "region": "europe",
       "country": "TR",
@@ -425,7 +425,7 @@
     {
       "id": "live-gb-news",
       "name": "GB News",
-      "logoUrl": null,
+      "logoUrl": "/live-logos/live-gb-news.jpg",
       "category": "news",
       "region": "europe",
       "country": "GB",
@@ -446,7 +446,7 @@
     {
       "id": "live-cgtn",
       "name": "CGTN",
-      "logoUrl": null,
+      "logoUrl": "/live-logos/live-cgtn.jpg",
       "category": "news",
       "region": "china",
       "country": "CN",
@@ -467,7 +467,7 @@
     {
       "id": "live-abc-news",
       "name": "ABC News",
-      "logoUrl": null,
+      "logoUrl": "/live-logos/live-abc-news.jpg",
       "category": "news",
       "region": "usa",
       "country": "US",
@@ -488,7 +488,7 @@
     {
       "id": "live-nbc-news",
       "name": "NBC News",
-      "logoUrl": null,
+      "logoUrl": "/live-logos/live-nbc-news.jpg",
       "category": "news",
       "region": "usa",
       "country": "US",
@@ -509,7 +509,7 @@
     {
       "id": "live-cbs-news",
       "name": "CBS News",
-      "logoUrl": null,
+      "logoUrl": "/live-logos/live-cbs-news.jpg",
       "category": "news",
       "region": "usa",
       "country": "US",
@@ -530,7 +530,7 @@
     {
       "id": "live-bloomberg-television",
       "name": "Bloomberg Television",
-      "logoUrl": null,
+      "logoUrl": "/live-logos/live-bloomberg-television.jpg",
       "category": "news",
       "region": "usa",
       "country": "US",
@@ -551,7 +551,7 @@
     {
       "id": "live-livenow-from-fox",
       "name": "LiveNOW from FOX",
-      "logoUrl": null,
+      "logoUrl": "/live-logos/live-livenow-from-fox.jpg",
       "category": "news",
       "region": "usa",
       "country": "US",
@@ -572,7 +572,7 @@
     {
       "id": "live-nasa",
       "name": "NASA",
-      "logoUrl": null,
+      "logoUrl": "/live-logos/live-nasa.jpg",
       "category": "documentary-science",
       "region": "usa",
       "country": "US",
@@ -593,7 +593,7 @@
     {
       "id": "live-abc7-new-york",
       "name": "ABC7 New York",
-      "logoUrl": null,
+      "logoUrl": "/live-logos/live-abc7-new-york.jpg",
       "category": "news",
       "region": "new-york",
       "country": "US",
@@ -614,7 +614,7 @@
     {
       "id": "live-al-jazeera-english",
       "name": "Al Jazeera English",
-      "logoUrl": null,
+      "logoUrl": "/live-logos/live-al-jazeera-english.jpg",
       "category": "news",
       "region": "world",
       "country": "QA",
@@ -635,7 +635,7 @@
     {
       "id": "live-wion",
       "name": "WION",
-      "logoUrl": null,
+      "logoUrl": "/live-logos/live-wion.jpg",
       "category": "news",
       "region": "world",
       "country": "IN",
@@ -656,7 +656,7 @@
     {
       "id": "live-nhk-world-japan",
       "name": "NHK WORLD-JAPAN",
-      "logoUrl": null,
+      "logoUrl": "/live-logos/live-nhk-world-japan.jpg",
       "category": "news",
       "region": "world",
       "country": "JP",
@@ -677,7 +677,7 @@
     {
       "id": "live-cna",
       "name": "CNA",
-      "logoUrl": null,
+      "logoUrl": "/live-logos/live-cna.jpg",
       "category": "news",
       "region": "world",
       "country": "SG",
@@ -698,7 +698,7 @@
     {
       "id": "live-abc-news-australia",
       "name": "ABC News Australia",
-      "logoUrl": null,
+      "logoUrl": "/live-logos/live-abc-news-australia.jpg",
       "category": "news",
       "region": "world",
       "country": "AU",
@@ -719,7 +719,7 @@
     {
       "id": "live-european-space-agency",
       "name": "European Space Agency",
-      "logoUrl": null,
+      "logoUrl": "/live-logos/live-european-space-agency.jpg",
       "category": "documentary-science",
       "region": "world",
       "country": "EU",

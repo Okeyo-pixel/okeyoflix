@@ -49,7 +49,7 @@ async function LiveBody({ searchParams }: Pick<PageProps<"/live">, "searchParams
   return (
     <>
       <div className="px-4 md:px-12">
-        <LivePlayer channel={current} />
+        <LivePlayer channel={current} autoStart={current.id === c} />
       </div>
       <div className="space-y-6 md:space-y-8">
         {rows.map((r) => (

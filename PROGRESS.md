@@ -3,13 +3,28 @@
 ## Waiting on Maurice
 
 1. **Sports "Watch live in Kenya" list:** verify the league → Kenyan broadcaster list in the Phase 6 report (from `data/sports-where-to-watch.json`). The panel stays hidden until confirmed.
-2. **Turso adapter dependency:** the Phase 10 prep item needs Turso's official client package `@libsql/client` (free, open source). The plan names Turso but not the package; OK to add it as a dependency? (Everything else in the backlog continues meanwhile.)
 
 ## Current phase
 
-Phases 6, 6b, 6c and 7 are done. Phase 8 is done. Parallel backlog: items 1, 2, 4 (workflows; Turso adapter waits on a dependency answer), 5 and 6 done; item 3 (accessibility pass) next.
+Phases 6, 6b, 6c, 7 and 8 are done. Parallel backlog items 1, 2, 4 (including the Turso adapter), 5 and 6 are done. Next, in Maurice's order (5 Dec): ~~(4) "1 Issue" on /live~~, ~~(2) Live TV clicks and logos~~, (1) Phase 8 remove / Clear all / Undo, then backlog 0 (artwork quality pass), then backlog 3 (accessibility).
 
 ## Completed
+
+### Live TV fixes (2026-12-05, Maurice's testing)
+
+| Item | Result |
+|---|---|
+| "1 Issue" badge on /live | Not reproducible after the fixes: Next dev MCP `get_errors` has no /live entries, 0 console errors at 1440 and 375 (direct link, card clicks, switching). The only session errors logged were transient compile errors on /sports while the catalog API was being made async (fixed, same afternoon), the likely source of the 14:26 badge. |
+| Card click → top player | Plays the clicked channel with sound in "Now watching", URL `/live?c=<id>`, scrolls up (`scrollIntoView`, `scroll-margin-top` 5rem, instant under reduced motion). Second switch stops the first (1 iframe). Leaving /live and coming back does not autoplay. |
+| Direct `/live?c=<id>` | Starts that channel at the top, muted (browsers block autoplay with sound without a tap). |
+| Official logos | `scripts/fetch-live-logos.ts` (`channels.list`, 1 YouTube unit for all 35): each channel's own 800×800 profile image saved to `public/live-logos/`, `logoUrl` in `data/live-channels.json`. |
+| Card design | Logo centred on a dark tile tinted by the logo's own colours (blurred copy, no new dependency); name and flag below the tile; LIVE dot alone top-left (overlap check: none). Live frame only on hover (desktop). Cards 170–300 px (2 per row at 375, 6 at 1440); no horizontal overflow. |
+
+### Turso adapter (backlog 4, 2026-12-05)
+
+- `src/lib/catalog-driver.ts`: better-sqlite3 by default; libsql/Turso when `TURSO_DATABASE_URL` is set (`TURSO_AUTH_TOKEN` for a remote DB). The catalog API is async end to end.
+- Tested on a production build against a libsql copy of the export: search, cards, browse and row APIs returned identical JSON to better-sqlite3; pages 200 in 0.17–1.3 s. Server stopped, copy deleted.
+- Phase 10 push: `turso db create okeyoflix --from-file data/<current export>.db` (or `turso db shell okeyoflix < dump.sql`), then set the two env vars on Vercel.
 
 ### Phase 6 finished (2026-12-05)
 
@@ -231,6 +246,8 @@ plus the create-next-app scaffold.
 ## Decisions
 
 ### Answers from Maurice (2026-12-05)
+
+- **Turso client:** add `@libsql/client` and continue. Done (adapter above).
 
 - **File playability check:** restart memory-safe (concurrency 4, `--max-old-space-size=1024`, atomic checkpoints, resume from the checkpoint). Done: `npm run check-playable` now has these defaults.
 - **Old catalog exports:** delete them and keep only the current one. Done (one file still held open by the dev server is removed by the next export's cleanup). The stale `data/catalog.db.tmp` from 4 Dec was removed too.

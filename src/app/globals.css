@@ -104,3 +104,20 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Live TV card (BUILD_PLAN Phase 6b): the live frame shows only while hovering (desktop). */
+.live-hover-frame {
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+@media (hover: hover) {
+  a:hover > div > .live-hover-frame,
+  a:focus-visible > div > .live-hover-frame {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-hover-frame {
+    transition: none;
+  }
+}
