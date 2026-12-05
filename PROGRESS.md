@@ -3,6 +3,7 @@
 ## Waiting on Maurice
 
 1. **Sports "Watch live in Kenya" list:** verify the league → Kenyan broadcaster list in the Phase 6 report (from `data/sports-where-to-watch.json`). The panel stays hidden until confirmed.
+2. **Turso adapter dependency:** the Phase 10 prep item needs Turso's official client package `@libsql/client` (free, open source). The plan names Turso but not the package; OK to add it as a dependency? (Everything else in the backlog continues meanwhile.)
 
 ## Current phase
 
