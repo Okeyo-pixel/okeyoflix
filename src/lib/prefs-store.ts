@@ -1,7 +1,12 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { FREE_ONLY_COOKIE, HIDDEN_COOKIE, RECENT_HEROES_COOKIE } from "@/config/profile-meta";
+import {
+  FREE_ONLY_COOKIE,
+  HERO_PIN_COOKIE,
+  HIDDEN_COOKIE,
+  RECENT_HEROES_COOKIE,
+} from "@/config/profile-meta";
 import type { ProfileId } from "./types";
 
 /**
@@ -181,6 +186,11 @@ export function reveal(id: string): void {
     /* memory keeps it */
   }
   listeners.forEach((l) => l());
+}
+
+/** Pin the hero on screen, so a server re-render of this page doesn't re-roll it. */
+export function pinHero(scope: string, id: string): void {
+  setCookie(HERO_PIN_COOKIE, `${scope}~${id}`);
 }
 
 /** Remember a hero pick (last 3) so the next loads show something else. */

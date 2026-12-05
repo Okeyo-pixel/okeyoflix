@@ -107,13 +107,14 @@ export async function SectionPage({
     freeOnly,
     recent: prefs.recentHeroes,
     hidden: prefs.hidden,
+    pinned: prefs.pinnedHero,
   });
   const feed = buildFeed(scope, rows, { freeOnly, hidden: prefs.hidden });
   return (
     <div className="pb-8">
       {/* Header sits over the top of the hero (like Netflix), in flow so it can't collide. */}
       {hero ? (
-        <Hero title={hero} headingLevel={2} top={header(true)} />
+        <Hero key={hero.id} title={hero} scope={scope} headingLevel={2} top={header(true)} />
       ) : (
         <div className="pt-20 pb-8 md:pt-28">{header(true)}</div>
       )}

@@ -1,8 +1,9 @@
 // Server-only: fresh rows and hero on every request (NEXT_STEPS 5.3).
 import { io } from "next/cache";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import {
   FREE_ONLY_COOKIE,
+  HERO_PIN_COOKIE,
   HIDDEN_COOKIE,
   isProfileId,
   PROFILE_COOKIE,
@@ -27,11 +28,18 @@ export interface Prefs {
   recentHeroes: string[];
   /** "Not for me" ids: never shown again to this profile (NEXT_STEPS §7.4). */
   hidden: string[];
+  /**
+   * The hero already on screen ("<scope>~<id>"), only for re-renders of a loaded page
+   * (RSC requests: router.refresh, client navigation). A full page load picks afresh.
+   */
+  pinnedHero: string | null;
 }
 
 /** Request prefs from cookies (mirrored from localStorage by the client). */
 export async function readPrefs(): Promise<Prefs> {
   const jar = await cookies();
+  // RSC requests (router.refresh, client navigation) carry an "rsc" header; a document load doesn't.
+  const rsc = (await headers()).get("rsc") === "1";
   // Everything after this is per request (random sampling, synchronous SQLite reads):
   // io() keeps it out of the prerendered shell (Next 16 instant-navigation validation).
   await io();
@@ -41,6 +49,7 @@ export async function readPrefs(): Promise<Prefs> {
     freeOnly: jar.get(FREE_ONLY_COOKIE)?.value === "1",
     recentHeroes: (jar.get(RECENT_HEROES_COOKIE)?.value ?? "").split(".").filter(Boolean),
     hidden: (jar.get(HIDDEN_COOKIE)?.value ?? "").split("|").filter(Boolean),
+    pinnedHero: rsc ? (jar.get(HERO_PIN_COOKIE)?.value ?? null) : null,
   };
 }
 
@@ -152,8 +161,20 @@ export function pickHero(
     hidden?: string[];
     /** false for recommender profiles (Maurice, RGee): any service, best match wins. */
     freeFirst?: boolean;
+    /** Prefs.pinnedHero: keep the hero already on screen (no re-roll on refresh). */
+    pinned?: string | null;
   },
 ): HeroTitle | null {
+  // Same page re-rendered: keep its hero if it is still allowed (not hidden, free-only ok).
+  const prefix = `${scope}~`;
+  if (opts.pinned?.startsWith(prefix)) {
+    const id = opts.pinned.slice(prefix.length);
+    const item = getHeroPool(scope).find((h) => h.id === id);
+    if (item && !opts.hidden?.includes(id) && (!opts.freeOnly || item.playable)) {
+      const [title] = getTitlesByIds([id]);
+      if (title) return toHero(title, loadProviders());
+    }
+  }
   const skip = new Set([...opts.recent, ...(opts.hidden ?? [])]);
   const pool = getHeroPool(scope).filter((h) => !skip.has(h.id));
   const free = pool.filter((h) => h.playable);

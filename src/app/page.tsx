@@ -38,6 +38,7 @@ function ProfileHome({ prefs }: { prefs: Prefs }) {
     hidden: prefs.hidden,
     // Maurice and RGee are recommenders: best taste match on any service (NEXT_STEPS §7.2).
     freeFirst: !PROFILES[profile].taste,
+    pinned: prefs.pinnedHero,
   });
   const trending = rows.find((r) => r.id === "trending");
   const feed = buildFeed(profile, rows, {
@@ -50,7 +51,8 @@ function ProfileHome({ prefs }: { prefs: Prefs }) {
   });
   return (
     <div className="pb-8">
-      {hero ? <Hero title={hero} /> : <div className="h-24" />}
+      {/* Keyed by title: a different hero fully remounts (no stale backdrop or trailer). */}
+      {hero ? <Hero key={hero.id} title={hero} scope={profile} /> : <div className="h-24" />}
       <div className={hero ? "-mt-16 md:-mt-[9vw]" : ""}>
         <RowList scope={profile} feed={feed} />
         {/* Endless feed (NEXT_STEPS §8.1): more rows as you scroll, no repeats on the page. */}

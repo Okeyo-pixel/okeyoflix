@@ -6,7 +6,7 @@ import { ExternalIcon, InfoIcon, PlayIcon } from "@/components/icons";
 import { Availability, MetaBadge, QualityBadge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
 import { blankFrame, useAmbientAllowed, useStopWhenHidden, ytCommand } from "@/lib/media";
-import { recordHero } from "@/lib/prefs-store";
+import { pinHero, recordHero } from "@/lib/prefs-store";
 import { useActiveProfile } from "@/lib/profile-store";
 import type { QualityLabel } from "@/lib/types";
 
@@ -42,10 +42,17 @@ const YT_ORIGIN = "https://www.youtube-nocookie.com";
  */
 export function Hero({
   title,
+  scope,
   headingLevel = 1,
   top,
 }: {
+  /**
+   * Picked ONCE on the server per page load. The parent keys this component by title id, so
+   * backdrop, trailer, text and buttons always come from this one title.
+   */
   title: HeroTitle;
+  /** Page scope ("maurice", "page:movies"): pins this hero against server re-renders. */
+  scope: string;
   /** 2 when the page already has its own h1 (section pages). */
   headingLevel?: 1 | 2;
   /** Section header (title, genre dropdown, chips) shown in flow at the top of the hero. */
@@ -101,6 +108,10 @@ export function Hero({
   useEffect(() => {
     if (profile) recordHero(profile, title.id);
   }, [profile, title.id]);
+  // Pin it: router.refresh / back navigation re-render this page with the SAME hero.
+  useEffect(() => {
+    pinHero(scope, title.id);
+  }, [scope, title.id]);
 
   useEffect(() => {
     if (!title.trailerYouTubeId) return;

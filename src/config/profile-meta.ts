@@ -30,3 +30,8 @@ export const FREE_ONLY_COOKIE = "okeyoflix-free-only";
 export const RECENT_HEROES_COOKIE = "okeyoflix-recent-heroes";
 /** The active profile's "Not for me" ids (newest first, "|"-separated): never picked again. */
 export const HIDDEN_COOKIE = "okeyoflix-hidden";
+/**
+ * The hero currently on screen ("<scope>~<title id>"). A server re-render of the same page
+ * (router.refresh, back navigation) keeps it, so the hero is picked once per page load.
+ */
+export const HERO_PIN_COOKIE = "okeyoflix-hero";
