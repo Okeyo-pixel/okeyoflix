@@ -2,9 +2,14 @@
 
 ## Current phase
 
-Phase 4 open items and Phase 5 done (2026-12-05), except Phase 5 "More like this" (profile-aware) and its 1,000-title sample. Phase 6 player scaffolded (not complete); Phase 6b `scripts/check-live.ts` drafted. BUILD_PLAN.md is the source of truth for scope.
+Phase 5 complete (2026-12-05). Phase 6 (player) in progress. Phase 6b `scripts/check-live.ts` drafted. BUILD_PLAN.md is the source of truth for scope.
 
 ## Completed
+
+### Phase 5 leftovers (2026-12-05)
+
+- **"More like this" per profile:** the cached title detail keeps ~60 candidate ids; per request `moreLikeThis` (new `src/lib/suggest.ts`) drops "Not for me" titles and, for Maurice/RGee, anything their audience excludes (languages, anime/K-drama/kids animation, RGee's procedurals), then ranks by taste match with TMDB order as the main signal. Grey's Anatomy: Explore sees ER / Chicago Med / The Pitt; RGee sees Private Practice, Good Sam, Gilmore Girls. *Emergency!* (1972) added to RGee's procedural list.
+- **1,000-title sample** (production build, port 3007, stopped): 250 each from TMDB, YouTube, Archive and Wikimedia: all 200; every catalog-only title had the Kenya panel and no Play; every free title had Play (sensitive ones as a confirm-first button).
 
 ### Hero fix, African ingest, player scaffold (2026-12-05)
 
@@ -262,8 +267,6 @@ plus the create-next-app scaffold.
 - **African Stories is small (11):** of 857 KE/NG/ZA titles only 40 pass the 6.3 / 50-vote bar (African titles get few TMDB votes; only 1 Kenyan title qualifies). Lowering the vote minimum would grow it.
 - ~~African Stories is hidden (fewer than 6 titles).~~ Superseded. The catalog has no origin-country data, and Blood & Water, Shanty Town, The Wedding Party, Young Famous & African, Real Housewives of Nairobi and Grown-ish were never ingested. The keyword proxy mostly found Hollywood films set in Africa, which are now excluded. Needs Maurice's approval: a TMDB ingest run (free) discovering KE/NG/ZA titles + adding `originCountries` to `Title` (data-model change).
 - **Reality TV row is short (8).** Same fix (more reality titles from that ingest).
-- **"More like this" isn't profile-aware yet** (BUILD_PLAN Phase 5): it uses TMDB recommendations + genre/decade, not the active profile's taste rules.
-- **Phase 5 sample:** 40 random titles checked (all OK); the plan asks for 1,000.
 
 - **Sports where-to-watch is unverified:** Maurice to check `data/sports-where-to-watch.json` and set `verified: true` per league; until then the sports panel stays hidden.
 - **Unknown title URLs return HTTP 200** (the not-found page streams after the status is sent, a Next.js partial-prerendering limitation). The page shown is correct; only the status code is wrong. Revisit at Phase 9/10.

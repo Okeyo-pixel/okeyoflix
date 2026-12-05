@@ -90,6 +90,7 @@ const PROCEDURAL_TITLES = [
   "Chicago Fire",
   "Chicago P.D.",
   "9-1-1",
+  "Emergency!",
   "CSI: Crime Scene Investigation",
   "CSI: Miami",
   "CSI: NY",

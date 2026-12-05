@@ -18,18 +18,21 @@ export interface TitleDetailData {
   title: Title;
   /** Kenya watch providers (TMDB / JustWatch), empty when none or when playable. */
   providers: WatchProvider[];
-  /** "More like this": TMDB recommendations in the catalog, topped up from the main genre. */
-  similar: CardTitle[];
+  /**
+   * "More like this" candidates (~60 ids): TMDB recommendations in the catalog, topped up from
+   * the main genre. Filtered and ranked per profile at request time (moreLikeThis, suggest.ts).
+   */
+  similarIds: string[];
 }
 
-const SIMILAR = 18;
+const CANDIDATES = 60;
 
-function similarCards(t: Title): CardTitle[] {
+function similarIds(t: Title): string[] {
   const seen = new Set([t.id]);
   const out: CardTitle[] = [];
   const add = (cards: CardTitle[]) => {
     for (const c of cards) {
-      if (out.length >= SIMILAR) return;
+      if (out.length >= CANDIDATES) return;
       if (seen.has(c.id)) continue;
       seen.add(c.id);
       out.push(c);
@@ -55,10 +58,10 @@ function similarCards(t: Title): CardTitle[] {
         t.isDocumentary ? { documentary: true } : { kind: t.kind, playable: true },
       ];
   for (const q of steps) {
-    if (out.length >= SIMILAR) break;
-    add(browseCards({ ...q, pageSize: 40 }).items);
+    if (out.length >= CANDIDATES) break;
+    add(browseCards({ ...q, pageSize: 60 }).items);
   }
-  return out;
+  return out.map((c) => c.id);
 }
 
 /**
@@ -74,7 +77,7 @@ export async function getTitleDetail(slug: string): Promise<TitleDetailData | nu
   return {
     title,
     providers: playable ? [] : (loadProviders()[title.id] ?? []),
-    similar: similarCards(title),
+    similarIds: similarIds(title),
   };
 }
 

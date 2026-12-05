@@ -3,7 +3,7 @@ import { FeedbackButtons, HiddenNotice } from "@/components/cards/FeedbackButton
 import { PosterCard } from "@/components/cards/PosterCard";
 import { MetaBadge, QualityBadge } from "@/components/ui/Badge";
 import { SITE_NAME } from "@/config/site";
-import { lengthLabel, toCard } from "@/lib/card";
+import { type CardTitle, lengthLabel, toCard } from "@/lib/card";
 import type { SportsLeagueInfo, TitleDetailData } from "@/lib/title";
 import type { PlaybackSource, Title, WatchProvider, WatchProviderKind } from "@/lib/types";
 import { DetailHeader } from "./DetailHeader";
@@ -43,14 +43,17 @@ function formatDate(iso: string | null): string | null {
  */
 export function TitleDetail({
   data,
+  similar,
   variant,
   sports = [],
 }: {
   data: TitleDetailData;
+  /** "More like this" for the active profile (moreLikeThis in src/lib/suggest.ts). */
+  similar: CardTitle[];
   variant: "modal" | "page";
   sports?: SportsLeagueInfo[];
 }) {
-  const { title: t, providers, similar } = data;
+  const { title: t, providers } = data;
   const card = toCard(t, providers);
   const playable = card.playable;
   const sensitive = t.isSensitive === true;

@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { TitleDetail } from "@/components/title/TitleDetail";
 import { TitleDetailSkeleton } from "@/components/title/TitleDetailSkeleton";
+import { readPrefs } from "@/lib/feed";
+import { moreLikeThis } from "@/lib/suggest";
 import { getTitleDetail, popularSlugs, sportsWhereToWatch } from "@/lib/title";
 
 /**
@@ -39,5 +41,15 @@ async function TitleBody({ params }: Pick<PageProps<"/title/[slug]">, "params">)
   const { slug } = await params;
   const data = await getTitleDetail(slug);
   if (!data) notFound();
-  return <TitleDetail data={data} variant="page" sports={sportsWhereToWatch(data.title)} />;
+  // Per profile: its audience rules, "Not for me" titles and taste (cookies, per request).
+  const prefs = await readPrefs();
+  const similar = moreLikeThis(data.similarIds, prefs.profile, prefs.hidden);
+  return (
+    <TitleDetail
+      data={data}
+      similar={similar}
+      variant="page"
+      sports={sportsWhereToWatch(data.title)}
+    />
+  );
 }

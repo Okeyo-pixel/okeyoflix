@@ -164,7 +164,7 @@ Tasks:
 - [x] Playable titles: a big lime **Play** button.
 - [x] Catalog-only titles: a **Where to watch in Kenya** panel with provider logos and links, grouped by subscription / rent / buy / free; "Not streaming in Kenya" when none.
 - [x] Series: "Episodes" section with a season dropdown (where episodes exist).
-- [ ] "More like this" (uses `suggest.ts` logic and taste rules for the active profile).
+- [x] "More like this" (uses `suggest.ts` logic and taste rules for the active profile). _(Audience + taste ranking now; history-based scoring arrives with Phase 8.)_
 - [x] + My List, thumbs-up / thumbs-down, "Not for me".
 - [x] Sensitive titles: blurred header until revealed; Play asks for confirmation.
 - [x] Static generation / caching for title pages with sensible revalidation; indexed lookups only.
