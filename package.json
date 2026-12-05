@@ -18,6 +18,7 @@
     "refresh:daily": "npm run ingest -- --stage tmdb,youtube,sports,archive,direct,merge --tmdb-pages 1 --archive-examine 500 --max-minutes 90 && npm run check-live -- --write && npm run export-catalog",
     "check-keys": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/check-keys.ts",
     "refetch-credits": "node --max-old-space-size=1024 --env-file-if-exists=.env.local scripts/refetch-credits.ts",
+    "rights-audit": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --max-old-space-size=1024 scripts/rights-audit.ts",
     "scan-thumbs": "node --max-old-space-size=1024 scripts/scan-thumbs.ts"
   },
   "dependencies": {

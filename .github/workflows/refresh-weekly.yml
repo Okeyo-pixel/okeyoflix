@@ -23,6 +23,8 @@ jobs:
         with: { path: data/catalog.sqlite, key: ingest-state-${{ github.run_id }}, restore-keys: ingest-state- }
       - run: npm run ingest -- --max-minutes 240
       - run: npm run check-playable -- --concurrency 4
+      # Rights audit (BUILD_PLAN Phase 9): new uploads are checked; flagged ones stay hidden.
+      - run: npm run rights-audit
       - run: npm run export-catalog
       - uses: actions/cache/save@v4
         with: { path: data/catalog.sqlite, key: ingest-state-${{ github.run_id }} }

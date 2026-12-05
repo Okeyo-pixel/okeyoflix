@@ -17,6 +17,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   openGraph: { siteName: SITE_NAME, type: "website", locale: "en_KE" },
   twitter: { card: "summary_large_image" },
+  // Personal site: keep search engines out (with robots.txt disallow-all).
+  robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
 };
 
 export const viewport: Viewport = {

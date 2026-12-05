@@ -254,6 +254,7 @@ const UNPLAYABLE_TEXT: Record<UnplayableReason, string> = {
   "http-error": "Its free video file is currently unavailable at the source.",
   "not-video": "Its free video file is no longer available at the source.",
   network: "Its free video file couldn't be reached.",
+  "rights-review": "Its free version is held back while its licence is checked.",
 };
 
 function WhereToWatch({

@@ -37,6 +37,7 @@ export type PlaybackSource =
       /** Must belong to an approved channel in data/youtube-sources.json. */
       channelId: string;
       qualityLabel: QualityLabel;
+      rightsStatus?: RightsStatus;
     }
   | {
       type: "archive";
@@ -50,6 +51,7 @@ export type PlaybackSource =
       qualityLabel: QualityLabel;
       /** Licence URL or text recorded from the item's metadata (required to be present). */
       license: string;
+      rightsStatus?: RightsStatus;
     }
   | {
       /** Direct file from another approved public source (Wikimedia Commons, NASA, Blender). */
@@ -63,8 +65,15 @@ export type PlaybackSource =
       license: string;
       /** Page the file came from, for attribution. */
       attributionUrl: string;
+      rightsStatus?: RightsStatus;
     }
   | { type: "external" };
+
+/**
+ * Rights audit status of a playable source (scripts/rights-audit.ts, BUILD_PLAN Phase 9).
+ * Exported sources are only ever "ok" or "reviewed-ok": flagged ones are held back.
+ */
+export type RightsStatus = "ok" | "flagged" | "reviewed-ok" | "reviewed-remove";
 
 /** Why a free source can't play here (scripts/check-playable.ts, BUILD_PLAN Phase 6). */
 export type UnplayableReason =
@@ -77,7 +86,9 @@ export type UnplayableReason =
   | "http-403"
   | "http-error"
   | "not-video" // the URL no longer serves a video file
-  | "network";
+  | "network"
+  // Held back by the rights audit (scripts/rights-audit.ts) until Maurice reviews it.
+  | "rights-review";
 
 /** Result of the playability check for one source, keyed by sourceKey(). */
 export interface SourceCheck {

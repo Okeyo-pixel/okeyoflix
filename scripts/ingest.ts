@@ -334,7 +334,9 @@ function sportVideoKind(title: string, secs: number): SportVideoKind {
   )
     return "documentary";
   if (
-    /\b(highlights|recap|best (of|moments)|top \d+|all goals|compilation|knockouts|finishes)\b/.test(s)
+    /\b(highlights|recap|best (of|moments)|top \d+|all goals|compilation|knockouts|finishes)\b/.test(
+      s,
+    )
   )
     return "highlights";
   if (

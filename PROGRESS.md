@@ -2,13 +2,80 @@
 
 ## Waiting on Maurice
 
-(none)
+1. **Rights review** (gate for Phase 10): 903 sources are held back (see "Phase 9 rights audit" below; full list in `data/rights-audit.json`). Mark items in `data/rights-review.json` as `reviewed-ok` or `reviewed-remove`; anything unmarked stays hidden. Includes 21 DW Africa "Bundesliga live" uploads (2+ hours; DW may only have commentary rights).
+2. **Restart `npm run dev`:** Tailwind was reading the 200–330 MB catalog databases in `data/` (Turbopack panic, Windows error 1450, "stale dev CSS"); it now scans `src/` only, but the running dev server is stuck reloading every few seconds.
+3. **Memory:** the PC is running out of RAM (0.4–1 GB free of 15.8 GB with the dev server and browser open). Claude Code stopped three of my jobs for that reason: the production server for Lighthouse, and the catalog **export that applies the rights audit** (killed part-way; the live catalog is unchanged, so the 903 flagged sources are **not hidden yet**). When memory allows, may I (a) re-run `npm run export-catalog` and (b) start the production server on port 3007 for the Lighthouse re-measure? Closing other apps first would help.
+4. **Leftover temp files from the stopped export:** `data/catalog-20261205150428.db.tmp` (250 MB) and its empty `-journal`. OK to delete them? (The next export does not need them.)
 
 ## Current phase
 
 Phase 7 "Smarter search" is done (5 Dec). The replaced BUILD_PLAN.md is re-ticked against the code (each item checked for code and PROGRESS evidence). Still open before Phase 10: Phase 6b expansion done except for the reported shortfall (Kenya, Africa, China, New York below 10 visible; see Completed); Phase 9 performance (mobile Lighthouse 58–84, target 85), deferred items (classic TV episode grouping, uncertain matches, Archive artwork) and the full QA checklist run.
 
 ## Completed
+
+### Phase 9 rights audit (2026-12-05)
+
+- **Script:** `npm run rights-audit` (`scripts/rights-audit.ts`, read-only on the working DB) → `data/rights-audit.json`. The export holds back every source with status `flagged` or `reviewed-remove` (same path as unplayable sources: reason "rights-review"; a title with a Kenyan provider stays as catalog-only, one without is hidden from rows, search and heroes). Nothing is deleted. Kept sources carry `rightsStatus` (`ok` | `reviewed-ok`). Reviews go in `data/rights-review.json` (`{"<key>": "reviewed-ok" | "reviewed-remove"}`) and survive re-runs. Added to the weekly workflow before the export.
+- **Archive per collection:** feature_films 3008, prelinger 1810, silent_films 36, classic_tv 464, SciFi_Horror 2, animationandcartoons 22, Film_Noir 5, fadimandocumentaries 11, nasa 2152, bbs_documentary 20.
+- **Archive per licence:** Public Domain Mark 2753, trusted collection, no licence URL (nasa) 1986, trusted collection, no licence URL (prelinger) 1608, CC BY-NC-ND 334, CC0 268, CC public domain (old) 192, CC BY 163, CC BY-ND 98, CC BY-NC-SA 58, CC BY-NC 43, CC BY-SA 27. Trusted collections with no licence URL: 3594 (Prelinger + NASA, not flagged for that alone).
+- **Direct (Wikimedia):** Public domain 184, CC BY 4.0 31, CC BY 3.0 86, CC BY-SA 3.0 15, CC BY-SA 4.0 23, CC0 5. YouTube sources checked: 38,007.
+- **Flags** (an item can have several): well-known TMDB match 148, major studio 529, dated 1978 or later 292, full-length match on a non-league channel 21 (all DW Africa Bundesliga uploads). Full-length TMDB films on YouTube all come from distributor channels (studio-film / classic-film groups): 0 flagged.
+- **Flagged (hidden from the next export on):** 903 (archive 882, youtube 21).
+
+Top 50 by suspicion score:
+
+| # | Title | Year | Source | Reasons |
+|---|---|---|---|---|
+| 1 | Letters from Iwo Jima | 2006 | archive: feature_films | matches a well-known TMDB title (2461 votes, popularity 5); major studio: Warner Bros. Pictures; dated 2006 (1978 or later) |
+| 2 | Flatliners | 1990 | archive: feature_films | matches a well-known TMDB title (1843 votes, popularity 4); major studio: Columbia Pictures; dated 1990 (1978 or later) |
+| 3 | UHF | 1989 | archive: feature_films | matches a well-known TMDB title (447 votes, popularity 2); major studio: Orion Pictures; dated 1989 (1978 or later) |
+| 4 | The Secret of NIMH | 1982 | archive: feature_films | matches a well-known TMDB title (1001 votes, popularity 5); major studio: United Artists; dated 1982 (1978 or later) |
+| 5 | Midnight Express | 1978 | archive: feature_films | matches a well-known TMDB title (1992 votes, popularity 4); major studio: Columbia Pictures; dated 1978 (1978 or later) |
+| 6 | The Shadow's Edge | 2025 | archive: feature_films | matches a well-known TMDB title (1644 votes, popularity 32); dated 2025 (1978 or later) |
+| 7 | Blue Ruin | 2013 | archive: feature_films | matches a well-known TMDB title (1727 votes, popularity 2); dated 2013 (1978 or later) |
+| 8 | Kagemusha | 1980 | archive: feature_films | matches a well-known TMDB title (783 votes, popularity 5); major studio: TOHO; dated 1980 (1978 or later) |
+| 9 | Thinner | 1996 | archive: feature_films | matches a well-known TMDB title (713 votes, popularity 3); dated 1996 (1978 or later) |
+| 10 | The Killing | 1956 | archive: feature_films | matches a well-known TMDB title (1810 votes, popularity 5); major studio: United Artists |
+| 11 | Shadow of a Doubt | 1943 | archive: feature_films | matches a well-known TMDB title (1217 votes, popularity 3); major studio: Universal Pictures |
+| 12 | The Hustler | 1961 | archive: feature_films | matches a well-known TMDB title (1143 votes, popularity 3); major studio: 20th Century Fox |
+| 13 | The Day the Earth Stood Still | 1951 | archive: feature_films | matches a well-known TMDB title (1325 votes, popularity 5); major studio: 20th Century Fox |
+| 14 | Come and See | 1985 | archive: feature_films | matches a well-known TMDB title (2054 votes, popularity 9); dated 1985 (1978 or later) |
+| 15 | A Bridge Too Far | 1977 | archive: feature_films | matches a well-known TMDB title (1009 votes, popularity 10); major studio: United Artists |
+| 16 | The Longest Day | 1962 | archive: feature_films | matches a well-known TMDB title (1079 votes, popularity 6); major studio: 20th Century Fox |
+| 17 | The Invisible Man | 1933 | archive: feature_films | matches a well-known TMDB title (1018 votes, popularity 4); major studio: Universal Pictures |
+| 18 | Cleopatra | 1963 | archive: feature_films | matches a well-known TMDB title (906 votes, popularity 6); major studio: 20th Century Fox |
+| 19 | The Poseidon Adventure | 1972 | archive: feature_films | matches a well-known TMDB title (1089 votes, popularity 6); major studio: 20th Century Fox |
+| 20 | The Hidden Fortress | 1958 | archive: feature_films | matches a well-known TMDB title (758 votes, popularity 4); major studio: TOHO |
+| 21 | The Wolf Man | 1941 | archive: feature_films | matches a well-known TMDB title (719 votes, popularity 2); major studio: Universal Pictures |
+| 22 | Frankenstein | 1931 | archive: feature_films | matches a well-known TMDB title (1903 votes, popularity 4); major studio: Universal Pictures |
+| 23 | The Fly | 1958 | archive: feature_films | matches a well-known TMDB title (649 votes, popularity 4); major studio: 20th Century Fox |
+| 24 | Kwaidan | 1964 | archive: feature_films | matches a well-known TMDB title (492 votes, popularity 4); major studio: TOHO |
+| 25 | The Ox-Bow Incident | 1943 | archive: feature_films | matches a well-known TMDB title (448 votes, popularity 3); major studio: 20th Century Fox |
+| 26 | Scarlet Street | 1945 | archive: feature_films | matches a well-known TMDB title (470 votes, popularity 2); major studio: Universal Pictures |
+| 27 | The Killers | 1946 | archive: feature_films | matches a well-known TMDB title (457 votes, popularity 2); major studio: Universal International Pictures |
+| 28 | Dracula | 1931 | archive: feature_films | matches a well-known TMDB title (1455 votes, popularity 5); major studio: Universal Pictures |
+| 29 | Faust | 1926 | archive: feature_films | matches a well-known TMDB title (432 votes, popularity 2); major studio: Metro-Goldwyn-Mayer |
+| 30 | Bride of Frankenstein | 1935 | archive: feature_films | matches a well-known TMDB title (1179 votes, popularity 4); major studio: Universal Pictures |
+| 31 | The Train | 1964 | archive: feature_films | matches a well-known TMDB title (408 votes, popularity 2); major studio: United Artists |
+| 32 | The Professionals | 1966 | archive: feature_films | matches a well-known TMDB title (370 votes, popularity 2); major studio: Columbia Pictures |
+| 33 | A Short Film About Killing | 1988 | archive: feature_films | matches a well-known TMDB title (424 votes, popularity 1); dated 1988 (1978 or later) |
+| 34 | The Vikings | 1958 | archive: feature_films | matches a well-known TMDB title (400 votes, popularity 4); major studio: United Artists |
+| 35 | The Caine Mutiny | 1954 | archive: feature_films | matches a well-known TMDB title (392 votes, popularity 3); major studio: Columbia Pictures |
+| 36 | The Grapes of Wrath | 1940 | archive: feature_films | matches a well-known TMDB title (1174 votes, popularity 4); major studio: 20th Century Fox |
+| 37 | To Sir, with Love | 1967 | archive: feature_films | matches a well-known TMDB title (375 votes, popularity 4); major studio: Columbia British Productions |
+| 38 | All Quiet on the Western Front | 1930 | archive: feature_films | matches a well-known TMDB title (1010 votes, popularity 7); major studio: Universal Pictures |
+| 39 | His Girl Friday | 1940 | archive: feature_films | matches a well-known TMDB title (1005 votes, popularity 3); major studio: Columbia Pictures |
+| 40 | The Sand Pebbles | 1966 | archive: feature_films | matches a well-known TMDB title (300 votes, popularity 3); major studio: 20th Century Fox |
+| 41 | The Black Cat | 1934 | archive: feature_films | matches a well-known TMDB title (323 votes, popularity 2); major studio: Universal Pictures |
+| 42 | Island of Lost Souls | 1932 | archive: feature_films | matches a well-known TMDB title (284 votes, popularity 2); major studio: Paramount Pictures |
+| 43 | The Old Dark House | 1932 | archive: feature_films | matches a well-known TMDB title (328 votes, popularity 2); major studio: Universal Pictures |
+| 44 | 20,000 Leagues Under the Sea | 1954 | archive: feature_films | matches a well-known TMDB title (1056 votes, popularity 4); major studio: Walt Disney Productions |
+| 45 | The Defiant Ones | 1958 | archive: feature_films | matches a well-known TMDB title (347 votes, popularity 2); major studio: United Artists |
+| 46 | The Lady from Shanghai | 1947 | archive: feature_films | matches a well-known TMDB title (766 votes, popularity 3); major studio: Columbia Pictures |
+| 47 | Hombre | 1967 | archive: feature_films | matches a well-known TMDB title (255 votes, popularity 2); major studio: 20th Century Fox |
+| 48 | The Hill | 1965 | archive: feature_films | matches a well-known TMDB title (270 votes, popularity 2); major studio: Metro-Goldwyn-Mayer British Studios |
+| 49 | The Uninvited | 1944 | archive: feature_films | matches a well-known TMDB title (250 votes, popularity 1); major studio: Paramount Pictures |
+| 50 | The Hound of the Baskervilles | 1939 | archive: feature_films | matches a well-known TMDB title (247 votes, popularity 2); major studio: 20th Century Fox |
 
 ### Phase 6b expansion: ≥ 10 live channels per region (2026-12-05)
 

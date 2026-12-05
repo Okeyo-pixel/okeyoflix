@@ -135,8 +135,24 @@ if (fs.existsSync("data/playability.json")) {
     string,
     SourceCheck
   >;
+  // Rights audit (BUILD_PLAN Phase 9): flagged sources stay hidden until reviewed.
+  const rights = new Set<string>();
+  const reviewedOk = new Set<string>();
+  if (fs.existsSync("data/rights-audit.json")) {
+    const audit = JSON.parse(fs.readFileSync("data/rights-audit.json", "utf8")) as {
+      items: { key: string; status: string }[];
+    };
+    for (const i of audit.items) {
+      if (i.status === "flagged" || i.status === "reviewed-remove") rights.add(i.key);
+      if (i.status === "reviewed-ok") reviewedOk.add(i.key);
+    }
+    console.log(`rights audit: ${rights.size} sources held back`);
+  } else {
+    console.log("rights audit: data/rights-audit.json missing (run npm run rights-audit)");
+  }
   const failing = (x: PlaybackSource): UnplayableReason | null => {
     const k = sourceKey(x);
+    if (k && rights.has(k)) return "rights-review";
     const c = k ? checks[k] : undefined;
     // "network" (old runs: timeouts, rate limits) says nothing about the file: keep it.
     return c && !c.ok && c.reason !== "network" ? c.reason : null;
@@ -157,6 +173,11 @@ if (fs.existsSync("data/playability.json")) {
         return !r;
       });
     t.sources = keep(t.sources);
+    // rights_status on every kept source ("ok" unless Maurice reviewed it).
+    for (const x of [...t.sources, ...t.episodes.flatMap((e) => e.sources)]) {
+      const k = x.type === "external" ? null : sourceKey(x);
+      if (k && x.type !== "external") x.rightsStatus = reviewedOk.has(k) ? "reviewed-ok" : "ok";
+    }
     if (t.episodes.length) {
       t.episodes = t.episodes
         .map((e) => ({ ...e, sources: keep(e.sources) }))
