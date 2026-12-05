@@ -18,6 +18,7 @@ Phase 7 (search) built and checked; hero shuffle deck built. The file playabilit
 - **Search:** FTS5 (`title_fts`, `search_meta`, `terms`), `/api/search` + `/search` (live results, filters for type, genre, topic/sport, decade, length, language, service, HD, free; "did you mean"; popular titles when empty; sensitive cards blurred). Timings on the dev server: 9–80 ms (e.g. "nasa" 80 ms cold, "premier league" 27 ms, "documentry" → "did you mean documentary"). Hidden titles (unplayable, no Kenyan provider) don't appear, as in rows.
 - **Hero rotation test** (Playwright, dev server, 100 consecutive page loads each, fresh deck): Explore 100/100 different (75 free : 25 paid, as dealt 3 : 1), Maurice 100/100, RGee 100/100 (by slug; two RGee titles share a name with another show, e.g. *One Day* film and series). No empty heroes.
 - **Search visual check:** 1440 and 375 px, 0 console errors, no horizontal overflow, no dev "Issues"; the input's icon padding is inline (stale dev CSS).
+- **/sports visual check** (dev server, current export): all four sports at 1440 and 375 px show their rows (Latest Highlights, Full Matches/Fights & Replays, per league), 0 console errors, no horizontal overflow.
 - **"1 Issue" badge:** not reproducible (Next's dev error list was empty after loads of each profile). The console showed 0-height Live TV card images; LiveCard sizing is now inline.
 
 ### Phases 6, 6b, 6c (2026-12-05, in progress)
