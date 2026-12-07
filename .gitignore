@@ -64,3 +64,4 @@ data/credits.sqlite*
 /data/*.db-journal
 /data/*.db.tmp-journal
 /data/turso-ledger.json
+/data/*.db
