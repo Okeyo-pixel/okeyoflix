@@ -2,7 +2,7 @@
 
 ## Waiting on Maurice
 
-1. **Stage A checklist:** GitHub done (private repo Okeyo-pixel/okeyoflix, main pushed 7 Dec). Turso Platform API token is in `.env.local`. **Waiting for "Turso done"** before the one `push-turso`; then Vercel import + env vars, then DNS CNAME.
+1. **Stage A checklist:** GitHub done. **Turso done (7 Dec, 08:10):** `okeyoflix-catalog` loaded from `catalog-20261207050009.db` (2,585,467 rows, 328 MB; group `default` in Frankfurt), staging and live verified (21 tables, FTS), read-only website token checked (reads work, writes refused); `VERCEL_TURSO_DATABASE_URL` / `VERCEL_TURSO_AUTH_TOKEN` are in `.env.local`. Row-write cost not visible yet (the usage API still shows 0 for everything right after the push); Maurice to read Usage → Rows written on the dashboard later. Ledger charged the worst case (6,886,362), so no second push this month. Next: Vercel import + env vars, then DNS.
 
 **Turso free tier: only ONE full publish per month is safe** until delta publishing exists. A full push may cost about 6.9M of the 10M monthly row writes (2.58M rows plus index entries, uploaded to staging and copied to live; Turso's docs don't say whether uploads count). `push-turso` charges each push to `data/turso-ledger.json` before uploading and refuses a second push in the same month. A failed push is never retried automatically. **Stage B must write only changed rows** (BUILD_PLAN.md Phase 10). After the first push, check Usage → Rows written on the Turso dashboard; if uploads turn out not to count, set `TURSO_UPLOAD_ROW_COST=0` in `.env.local`.
 
