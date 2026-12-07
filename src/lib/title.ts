@@ -1,7 +1,7 @@
 // Server-only: title detail data (Phase 5). Every query is a primary-key or indexed facet read.
 import fs from "node:fs";
 import path from "node:path";
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { PROFILES } from "@/config/profiles";
 import {
   browseCards,
@@ -71,6 +71,7 @@ async function similarIds(t: Title): Promise<string[]> {
 export async function getTitleDetail(slug: string): Promise<TitleDetailData | null> {
   "use cache";
   cacheLife("hours");
+  cacheTag("catalog");
   const title = await getTitleBySlug(slug);
   if (!title) return null;
   const playable = title.primarySource.type !== "external";

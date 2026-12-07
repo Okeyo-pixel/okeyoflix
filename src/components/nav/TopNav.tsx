@@ -33,7 +33,7 @@ export function TopNav() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  if (!profile || pathname === "/profiles") return null;
+  if (!profile || pathname === "/profiles" || pathname === "/unlock") return null;
 
   return (
     <header

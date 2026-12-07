@@ -9,6 +9,8 @@
 // Writes data/rights-audit.json (atomic). The export hides every flagged source (playback,
 // rows, search, heroes) until Maurice marks it in data/rights-review.json:
 //   { "<sourceKey>": "reviewed-ok" | "reviewed-remove" }
+// or a whole review group at once (see GROUPS below; an item's own entry wins):
+//   { "group:archive-pre-1931": "reviewed-ok" }
 // Nothing is deleted. Re-run weekly with the rebuild.
 //
 //   node --max-old-space-size=1024 scripts/rights-audit.ts
@@ -38,6 +40,70 @@ export interface AuditItem {
   url: string;
   tmdb: { id: number; votes: number; popularity: number } | null;
   companies: string[];
+  /** Review group (data/rights-review.json accepts "group:<id>"). */
+  group: GroupId;
+}
+
+/**
+ * Review groups, so Maurice can decide a whole kind of item at once. Suggestions follow US
+ * copyright terms as of 2026 (works published before 1931 are public domain; 1931-1963 works
+ * stayed protected only if renewed, which studios nearly always did; 1964-1977 renewal was
+ * automatic; 1978+ are protected). They are hints only: nothing changes until he marks a group.
+ */
+export const GROUPS = {
+  "youtube-full-match": {
+    label: "Full-length matches on a channel that is not the league's own",
+    suggestion: "remove",
+  },
+  "youtube-full-film": {
+    label: "Full-length films on YouTube channels that are not the studio or a distributor",
+    suggestion: "remove",
+  },
+  "archive-1978-plus": {
+    label: "Archive films dated 1978 or later",
+    suggestion: "remove (still in copyright almost everywhere)",
+  },
+  "archive-1964-1977": {
+    label: "Archive films from 1964-1977 (US renewal automatic)",
+    suggestion: "remove, unless known to be public domain (e.g. Night of the Living Dead)",
+  },
+  "archive-1931-1963-studio": {
+    label: "Archive films from 1931-1963 by a major studio",
+    suggestion:
+      "check individually: most were renewed, a few famous ones were not (e.g. His Girl Friday)",
+  },
+  "archive-1931-1963-other": {
+    label: "Well-known Archive films from 1931-1963, no major studio",
+    suggestion: "check individually (non-US films were often restored to copyright in 1996)",
+  },
+  "archive-pre-1931": {
+    label: "Archive films published before 1931",
+    suggestion: "keep (public domain in the US since 1 Jan 2026 or earlier)",
+  },
+  "archive-undated": { label: "Archive items with no year", suggestion: "check individually" },
+  "direct-recent": {
+    label: "Well-known recent films on Wikimedia/NASA/Blender",
+    suggestion: "check individually",
+  },
+} as const;
+export type GroupId = keyof typeof GROUPS;
+
+function groupOf(
+  source: AuditItem["source"],
+  year: number | null,
+  reasons: string[],
+  major: boolean,
+): GroupId {
+  if (source === "youtube")
+    return reasons.some((r) => r.startsWith("full-length match"))
+      ? "youtube-full-match"
+      : "youtube-full-film";
+  if (source === "direct") return "direct-recent";
+  if (year == null) return "archive-undated";
+  if (year >= 1978) return "archive-1978-plus";
+  if (year >= 1964) return "archive-1964-1977";
+  if (year >= 1931) return major ? "archive-1931-1963-studio" : "archive-1931-1963-other";
+  return "archive-pre-1931";
 }
 
 /** Major studios and their old names (TMDB production_companies). */
@@ -132,7 +198,7 @@ for (const row of db.prepare("SELECT data FROM titles").iterate() as Iterable<{ 
     seen.add(key);
     const reasons: string[] = [];
     let score = 0;
-    let base: Omit<AuditItem, "status" | "score" | "reasons"> | null = null;
+    let base: Omit<AuditItem, "status" | "score" | "reasons" | "group"> | null = null;
 
     if (s.type === "archive") {
       const a = archive.get(s.identifier);
@@ -264,10 +330,11 @@ for (const row of db.prepare("SELECT data FROM titles").iterate() as Iterable<{ 
     }
     if (!base) continue;
     for (const r of reasons) bump(counts.flags, r.replace(/\s*\(.*$|:.*$| \d{4}.*$/, ""));
-    const reviewed = review[key];
+    const group = groupOf(base.source, base.year, reasons, !!major);
+    const reviewed = review[key] ?? (reasons.length ? review[`group:${group}`] : undefined);
     const status: RightsStatus = reviewed ?? (reasons.length ? "flagged" : "ok");
     if (reasons.length || reviewed)
-      items.push({ ...base, status, score: Math.round(score * 10) / 10, reasons });
+      items.push({ ...base, status, score: Math.round(score * 10) / 10, reasons, group });
   }
 }
 
@@ -276,13 +343,33 @@ const statusCounts: Record<string, number> = {};
 for (const i of items) bump(statusCounts, i.status);
 const bySource: Record<string, number> = {};
 for (const i of items.filter((x) => x.status === "flagged")) bump(bySource, i.source);
+const groups = Object.entries(GROUPS)
+  .map(([id, g]) => {
+    const inGroup = items.filter((i) => i.group === id);
+    const st: Record<string, number> = {};
+    for (const i of inGroup) bump(st, i.status);
+    return {
+      id,
+      reviewKey: `group:${id}`,
+      ...g,
+      count: inGroup.length,
+      statuses: st,
+      examples: inGroup.slice(0, 8).map((i) => `${i.title} (${i.year ?? "?"})`),
+    };
+  })
+  .filter((g) => g.count > 0);
 const report = {
   generatedAt: new Date().toISOString(),
-  note: 'Flagged sources are hidden by the export until reviewed. Review in data/rights-review.json: { "<key>": "reviewed-ok" | "reviewed-remove" }.',
+  note: 'Flagged sources are hidden by the export until reviewed. Review in data/rights-review.json: { "<key>": "reviewed-ok" | "reviewed-remove" } or a whole group: { "group:<id>": ... } (an item’s own entry wins).',
   counts: { ...counts, statuses: statusCounts, flaggedBySource: bySource },
+  groups,
   items,
 };
 fs.writeFileSync(`${OUT}.tmp`, JSON.stringify(report, null, 1));
 fs.renameSync(`${OUT}.tmp`, OUT);
 console.log(JSON.stringify(report.counts, null, 1));
+for (const g of groups)
+  console.log(
+    `  ${g.reviewKey} (${g.count}): ${g.label}. Suggested: ${g.suggestion}. e.g. ${g.examples.slice(0, 3).join("; ")}`,
+  );
 console.log(`${items.length} items written to ${OUT}`);

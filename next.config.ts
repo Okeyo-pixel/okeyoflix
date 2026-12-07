@@ -4,6 +4,14 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   // better-sqlite3 is a native module: load it from node_modules at runtime, don't bundle it.
   serverExternalPackages: ["better-sqlite3"],
+  // Read with fs at runtime (src/lib/home.ts, src/lib/title.ts): ship them with every function.
+  // The catalog itself is on Turso in production, so the local databases are never shipped.
+  outputFileTracingIncludes: {
+    "/**": ["./data/providers.json", "./data/sports-where-to-watch.json"],
+  },
+  outputFileTracingExcludes: {
+    "/**": ["./data/*.db", "./data/*.sqlite*", "./data/*.tmp*"],
+  },
   images: {
     // TMDB CDN sizes instead of the optimizer (see src/lib/image-loader.ts).
     loader: "custom",

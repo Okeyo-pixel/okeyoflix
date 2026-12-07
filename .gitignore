@@ -58,3 +58,9 @@ next-env.d.ts
 
 # TMDB credits/companies cache (scripts/refetch-credits.ts); regenerable
 data/credits.sqlite*
+
+# Turso upload copy (scripts/push-turso.ts)
+/data/turso-upload.db*
+/data/*.db-journal
+/data/*.db.tmp-journal
+/data/turso-ledger.json

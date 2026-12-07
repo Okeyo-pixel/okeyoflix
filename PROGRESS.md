@@ -2,16 +2,33 @@
 
 ## Waiting on Maurice
 
-1. **Rights review** (gate for Phase 10): 903 sources are held back (see "Phase 9 rights audit" below; full list in `data/rights-audit.json`). Mark items in `data/rights-review.json` as `reviewed-ok` or `reviewed-remove`; anything unmarked stays hidden. Includes 21 DW Africa "Bundesliga live" uploads (2+ hours; DW may only have commentary rights).
-2. **Start `npm run dev`** (7 Dec: nothing is listening on port 3000, so Playwright checks can't run). Tailwind now scans `src/` only, so the old reload loop and stale CSS should be gone.
-3. **Memory:** the PC is running out of RAM (7 Dec: 1.2 GB free of 15.8 GB with no dev server running; Chrome, Telegram and Grammarly are the largest). Claude Code stopped three of my jobs for that reason: the production server for Lighthouse, and the catalog **export that applies the rights audit** (killed part-way; the live catalog is unchanged, so the 903 flagged sources are **not hidden yet**). When memory allows, may I (a) re-run `npm run export-catalog` and (b) start the production server on port 3007 for the Lighthouse re-measure? Closing other apps first would help.
-4. **Leftover temp files from the stopped export:** `data/catalog-20261205150428.db.tmp` (250 MB) and its empty `-journal`. OK to delete them? (The next export does not need them.)
+1. **Rights review in bulk** (gate for launch). The 903 flagged sources are hidden; nothing needs doing to keep them hidden. To show a group, add its key to `data/rights-review.json`, e.g. `{"group:archive-pre-1931": "reviewed-ok"}`, then run `npm run rights-audit && npm run export-catalog` (an item's own entry beats its group). Suggestions are based on US copyright terms (hints only):
+
+   | Group key | Items | What | Suggestion |
+   |---|---|---|---|
+   | `group:archive-pre-1931` | 80 | Archive films published before 1931 (Faust, Wings, All Quiet…) | **Show** (US public domain) |
+   | `group:archive-1931-1963-studio` | 420 | Major-studio films 1931–63 (The Killing, Shadow of a Doubt…) | Keep hidden (most were renewed; 1931 titles such as Frankenstein and Dracula become US public domain on 1 Jan 2027) |
+   | `group:archive-1931-1963-other` | 34 | Well-known non-studio films 1931–63 (Kurosawa, River Kwai…) | Keep hidden |
+   | `group:archive-1964-1977` | 56 | 1964–77 films | Keep hidden |
+   | `group:archive-1978-plus` | 292 | 1978 or later (Letters from Iwo Jima, Flatliners…) | Keep hidden |
+   | `group:youtube-full-match` | 21 | DW Africa "Bundesliga live" full matches | Keep hidden |
+2. **Stage A checklist** (GitHub, Turso, Vercel, DNS): see the end of today's report and "Phase 10 Stage A" below.
+3. **Leftover temp file from the stopped 5 Dec export:** `data/catalog-20261205150428.db.tmp` (296 MB). OK to delete? (Its empty `-journal` was committed by mistake; it is now untracked and ignored.)
 
 ## Current phase
 
-Phase 7 "Smarter search" is done (5 Dec). The replaced BUILD_PLAN.md is re-ticked against the code (each item checked for code and PROGRESS evidence). Still open before Phase 10: Phase 6b expansion done except for the reported shortfall (Kenya, Africa, China, New York below 10 visible; see Completed); Phase 9 performance (mobile Lighthouse 58–84, target 85), deferred items (classic TV episode grouping, uncertain matches, Archive artwork) and the full QA checklist run.
+**Phase 10 Stage A (launch), 7 Dec.** Per the token-economy rule, the Phase 9 performance pass, QA run, applying the TV grouping and artwork wait until after launch. Stage B (Actions jobs, CI state, versioned swap + rollback, `/status`, `live_status` table) comes after launch.
 
-7 Dec: BUILD_PLAN.md was saved again with every box unticked but the same text; I compared it with the code again and re-ticked the same 83 items (no change from the committed plan).
+### Phase 10 Stage A (2026-12-07)
+
+- **Rights audit groups:** `npm run rights-audit` now gives every flagged item a review group, and `data/rights-review.json` accepts `"group:<id>"` (see Waiting on Maurice 1). It also runs in `refresh:daily` before the export.
+- **Passcode gate + noindex:** `src/proxy.ts` (Next 16 "proxy"), `/unlock` page, `POST /api/unlock`. The cookie `okf_gate` is an HMAC of `SITE_PASSCODE` (httpOnly, secure in production, one year); changing the passcode signs everyone out. Open without it: static files, `robots.txt`, `/unlock`, `/api/unlock`, `/api/revalidate`. Pages redirect to `/unlock?next=…`; APIs answer 401. No passcode locally = no gate; on Vercel without one, nothing is served (fails closed). Every response sends `X-Robots-Tag: noindex, nofollow`; the sitemap is behind the gate.
+- **`/api/revalidate`:** `POST` with header `x-revalidate-secret: $REVALIDATE_SECRET`; revalidates the `catalog` cache tag and every path.
+- **Turso loading (`npm run push-turso`, `scripts/push-turso.ts`):** checks the export meets Turso's upload rules (WAL, 4096-byte pages, no auto-vacuum, UTF-8) → checks row-write usage (stops at 70% of the free 10M; the free plan blocks rather than bills) → uploads to `okeyoflix-catalog-staging` and verifies every table's row count and an FTS query → only then replaces `okeyoflix-catalog` with a server-side copy of staging and verifies again. A failed upload leaves the live catalog untouched. `--website-token` writes a read-only group token for Vercel to `.env.local` (never printed). Turso's docs don't say whether an uploaded file counts as rows written; the script prints what this push cost so the first run answers it.
+- **Commands (manual refreshes until Stage B):**
+  - `npm run refresh:daily`: incremental ingest (TMDB, YouTube, sports, Archive, direct) → live check → rights audit → export. Local only.
+  - `npm run publish`: `refresh:daily`, then `push-turso`, then `revalidate` (needs the `.env.local` values listed in `.env.example`). Live TV status lives in `data/live-channels.json`, which is built into the site, so live changes need a `git push` until Stage B adds the `live_status` table.
+- **Vercel prep:** `vercel.json` (region `fra1`, closest to Nairobi with a matching Turso region); `providers.json` and `sports-where-to-watch.json` are pinned in the build output; local databases are excluded. `.env.example` lists every variable and where it goes (Vercel / `.env.local` / GitHub).
 
 ## Completed
 

@@ -11,7 +11,7 @@ import { useActiveProfile } from "@/lib/profile-store";
 export function BottomTabBar() {
   const pathname = usePathname();
   const profile = useActiveProfile();
-  if (!profile || pathname === "/profiles") return null;
+  if (!profile || pathname === "/profiles" || pathname === "/unlock") return null;
 
   const tabs = [
     { href: "/", label: "Home", icon: <HomeIcon size={22} /> },

@@ -12,6 +12,7 @@ Working name: **OkeyoFlix** (Maurice may rename it; keep the name in one config 
 
 ## Standing rules
 
+- **Token economy (7 Dec; Maurice has limited usage left this week, shared with the Claude chat).** Be frugal until the site is live. Don't re-verify the whole plan when it's replaced: trust the ticks in `PROGRESS.md` and read only the sections that changed. Use Playwright for ONE final check per stage, not after every edit (this relaxes the per-change visual-check rule until Stage A is live). Don't re-run builds, Lighthouse or full test sweeps unless a change needs them. Keep reports under ~15 lines. Prefer targeted file reads (offset/limit) over whole-file reads. Don't start long speculative investigations: log the question and move on. If the usage limit is reached, stop cleanly after committing and writing the state to `PROGRESS.md`; work resumes when the limit resets.
 - **Autonomy (added 5 Dec):** don't idle waiting for "continue". After each phase: checks, commit, short report, then start the next phase. Stop and ask ONLY for: paid services or anything that costs money; dependencies not named in this plan; data-model changes beyond this plan; deleting files or data; approving content sources (YouTube/live channels, sports where-to-watch data); legal uncertainty or a genuine contradiction in the plan. While waiting on an answer, log it under **"Waiting on Maurice"** at the top of `PROGRESS.md` and keep working on anything that doesn't depend on it. Run long jobs in the background and work in parallel, never touching files a running job writes. If Maurice says "pause" or "stop", finish the current small step, commit, report and wait.
 - **Legal content only:** official broadcaster / rights-holder YouTube channels, Internet Archive items with clear licences (or trusted collections), Wikimedia Commons, NASA, Blender open movies. No IPTV aggregator lists, re-upload channels, scrapers or unofficial streams. **This includes pirate-app catalogues such as MovieBox and any unofficial API or scraper for them (decided 5 Dec): never use them.** Copyrighted titles are catalog-only, with "Where to watch in Kenya" links.
 - **Database efficiency (Turso free tier at Phase 10, ~500M row reads/month):** every catalog query uses an index or SQLite FTS5; no full-table scans on page load; row pools are pre-computed at ingestion/export; rows read per query are logged in dev.
@@ -150,18 +151,18 @@ Done:
 - [x] Sensitive-content blur (standing rule).
 
 Open (do before Phase 5):
-- [x] Finish the interrupted Lighthouse fixes (content-visibility for off-screen rows, heading order h1 → h2 → h3) and commit.
-- [x] Apply the **RGee profile update** (Profile 2 table and settings above, incl. the Grey's Anatomy exception). Re-run only the row-building/export step.
-- [x] Home rows for Live TV and Sports appear once Phases 6b/6c have approved content (hidden while empty).
-- [x] **Change (reported 5 Dec, 12:01): hero "shuffle deck" rotation, no repeats until the whole pool has been shown.** Currently the hero cycles between a few documentaries (seen in Explore). Replace the "random hero + remember last 3" logic with:
+- [ ] Finish the interrupted Lighthouse fixes (content-visibility for off-screen rows, heading order h1 → h2 → h3) and commit.
+- [ ] Apply the **RGee profile update** (Profile 2 table and settings above, incl. the Grey's Anatomy exception). Re-run only the row-building/export step.
+- [ ] Home rows for Live TV and Sports appear once Phases 6b/6c have approved content (hidden while empty).
+- [ ] **Change (reported 5 Dec, 12:01): hero "shuffle deck" rotation, no repeats until the whole pool has been shown.** Currently the hero cycles between a few documentaries (seen in Explore). Replace the "random hero + remember last 3" logic with:
   - **Big hero pools, pre-computed at export:** every eligible title per profile. Eligible = has a good-quality backdrop (≥ 1280px wide), has an overview, is not `isSensitive`, and has a working source or KE provider info. Explore: ALL eligible titles (expect thousands), split into a FREE deck and a PAID deck. Maurice / RGee: all titles passing their taste and quality rules (hundreds each).
   - **Deck per profile:** a deterministic shuffle of the pool from a per-profile seed. Each page load deals the NEXT title in the deck. A title cannot appear again until every title in the deck has been shown; then reshuffle with a new seed, making sure the first title of the new cycle isn't the last one of the old cycle.
   - Explore interleaves its two decks: about 3 free heroes, then 1 paid hero (keeps the earlier 1-in-4 rule).
   - **State:** stored in a small first-party cookie per profile (`seed`, `position`, `poolVersion`) so the SERVER picks the hero (consistent with the hero-consistency fix; no client re-roll). No ID lists in the cookie.
   - When the pool changes after a re-export (`poolVersion` differs), start a new cycle.
   - Lookups are indexed (position → title id), with no full-table scans.
-- [x] **Fix: the Next.js "1 Issue" badge is showing again** (home page, and on `/live` and `/live?c=live-channels-television` on 5 Dec, 14:26). Reproduce on `/live` with Playwright, read the issue through Next's dev MCP endpoint while that page is open, and fix it; zero issues.
-- [x] **Fix (reported 5 Dec): hero shows mismatched content.** The hero text showed *Night Stalker: The Hunt for a Serial Killer* while the backdrop and trailer were from *Severance*. Likely cause: the random hero is picked twice (server and client), or a previous hero's trailer/backdrop is reused. Fix:
+- [ ] **Fix: the Next.js "1 Issue" badge is showing again** (home page, and on `/live` and `/live?c=live-channels-television` on 5 Dec, 14:26). Reproduce on `/live` with Playwright, read the issue through Next's dev MCP endpoint while that page is open, and fix it; zero issues.
+- [ ] **Fix (reported 5 Dec): hero shows mismatched content.** The hero text showed *Night Stalker: The Hunt for a Serial Killer* while the backdrop and trailer were from *Severance*. Likely cause: the random hero is picked twice (server and client), or a previous hero's trailer/backdrop is reused. Fix:
   - Pick the hero ONCE per page load (server side), and pass that single title id to the client. The client must never re-roll it. No hydration mismatch warnings.
   - Backdrop, trailer, title, badges and buttons all derive from that one title id. Key the hero component by title id so a new hero fully remounts.
   - The trailer must belong to that title: use TMDB `/videos` for that exact TMDB id (type Trailer, official YouTube) and store `trailerVideoId` on the title at export. If none exists, show the backdrop only (no trailer); never borrow another title's trailer.
@@ -185,16 +186,16 @@ Acceptance:
 _UI/UX: `docs/ui-spec.md` Title detail — a centred modal over the page with its own URL `/title/[slug]` (a full page on direct load or refresh)._
 
 Tasks:
-- [x] `/title/[slug]`: backdrop or trailer header, poster, year, runtime or seasons, genres, rating, overview, cast (TMDB), official trailer.
-- [x] Playable titles: a big lime **Play** button.
-- [x] Catalog-only titles: a **Where to watch in Kenya** panel with provider logos and links, grouped by subscription / rent / buy / free; "Not streaming in Kenya" when none.
-- [x] Series: "Episodes" section with a season dropdown (where episodes exist).
-- [x] "More like this" (uses `suggest.ts` logic and taste rules for the active profile).
-- [x] + My List, thumbs-up / thumbs-down, "Not for me".
-- [x] Sensitive titles: blurred header until revealed; Play asks for confirmation.
-- [x] Static generation / caching for title pages with sensible revalidation; indexed lookups only.
-- [x] **Fix (reported 5 Dec): trailers keep playing after being stopped or after moving to another title, and the hero trailer keeps running behind the modal.** Implement the "One video at a time" media rule (Standing rules) across hero, hover previews, modal trailers and the player.
-- [x] **Fix:** in the modal's trailer view, the "Close trailer" button and the modal ✕ overlap YouTube's own controls (title bar and settings gear). Place them in a bar ABOVE the video (or outside the iframe area) so nothing covers the player's controls; use a single clear close action for the trailer and a separate ✕ for the modal.
+- [ ] `/title/[slug]`: backdrop or trailer header, poster, year, runtime or seasons, genres, rating, overview, cast (TMDB), official trailer.
+- [ ] Playable titles: a big lime **Play** button.
+- [ ] Catalog-only titles: a **Where to watch in Kenya** panel with provider logos and links, grouped by subscription / rent / buy / free; "Not streaming in Kenya" when none.
+- [ ] Series: "Episodes" section with a season dropdown (where episodes exist).
+- [ ] "More like this" (uses `suggest.ts` logic and taste rules for the active profile).
+- [ ] + My List, thumbs-up / thumbs-down, "Not for me".
+- [ ] Sensitive titles: blurred header until revealed; Play asks for confirmation.
+- [ ] Static generation / caching for title pages with sensible revalidation; indexed lookups only.
+- [ ] **Fix (reported 5 Dec): trailers keep playing after being stopped or after moving to another title, and the hero trailer keeps running behind the modal.** Implement the "One video at a time" media rule (Standing rules) across hero, hover previews, modal trailers and the player.
+- [ ] **Fix:** in the modal's trailer view, the "Close trailer" button and the modal ✕ overlap YouTube's own controls (title bar and settings gear). Place them in a bar ABOVE the video (or outside the iframe area) so nothing covers the player's controls; use a single clear close action for the trailer and a separate ✕ for the modal.
 
 Acceptance:
 - **Media test (Playwright):** start the hero trailer → open a title modal → play its trailer → close the trailer → open another title → play its trailer → close the modal → navigate to another page. At every step exactly ONE or ZERO videos are playing; no audio continues from a hidden or closed video (check that the iframe/video element is removed or paused).
@@ -211,26 +212,26 @@ Acceptance:
 _UI/UX: `docs/ui-spec.md` Player (auto-hiding controls, lime scrubber, next-episode countdown)._
 
 Tasks:
-- [x] `/watch/[slug]`: full-screen-friendly player page.
-- [x] Play `primarySource` first. Archive and direct sources: HTML5 `<video>` (hls.js only for official HLS). YouTube: official IFrame Player API so progress can be tracked. Series with `episodes[]` play per episode with a next-episode control.
-- [x] **Automatic fallback** to the next source on error, with a "Playing backup source" note; error state when all sources fail.
-- [x] Progress saved every ~10 s and on pause/exit; "Resume from 12:34?" prompt; progress is per title.
-- [x] HD/SD badge; keyboard shortcuts (space, ← / →, F) where the source allows.
-- [x] Sensitive titles: confirmation before playback.
-- [x] **Fix (reported 5 Dec): player sizing.** The YouTube player renders as a tiny box in the bottom-left corner (looks like picture-in-picture). The player must fill the viewport: centred 16:9 box, as large as fits (width 100vw or height 100vh minus the top bar), black letterboxing, on desktop and mobile. Never start in picture-in-picture; disable automatic PiP (`disablePictureInPicture` on `<video>`; no PiP-triggering params for YouTube).
-- [x] **Fix (reported 5 Dec, 11:41): player overflows the window.** The player is now full-size but slightly too tall: YouTube's own bottom controls (elapsed time, progress bar) are cut off at the screen edge, the page shows a vertical scrollbar, and YouTube's title overlay sits under our top bar. Fix for ALL source types (YouTube, Archive, direct):
+- [ ] `/watch/[slug]`: full-screen-friendly player page.
+- [ ] Play `primarySource` first. Archive and direct sources: HTML5 `<video>` (hls.js only for official HLS). YouTube: official IFrame Player API so progress can be tracked. Series with `episodes[]` play per episode with a next-episode control.
+- [ ] **Automatic fallback** to the next source on error, with a "Playing backup source" note; error state when all sources fail.
+- [ ] Progress saved every ~10 s and on pause/exit; "Resume from 12:34?" prompt; progress is per title.
+- [ ] HD/SD badge; keyboard shortcuts (space, ← / →, F) where the source allows.
+- [ ] Sensitive titles: confirmation before playback.
+- [ ] **Fix (reported 5 Dec): player sizing.** The YouTube player renders as a tiny box in the bottom-left corner (looks like picture-in-picture). The player must fill the viewport: centred 16:9 box, as large as fits (width 100vw or height 100vh minus the top bar), black letterboxing, on desktop and mobile. Never start in picture-in-picture; disable automatic PiP (`disablePictureInPicture` on `<video>`; no PiP-triggering params for YouTube).
+- [ ] **Fix (reported 5 Dec, 11:41): player overflows the window.** The player is now full-size but slightly too tall: YouTube's own bottom controls (elapsed time, progress bar) are cut off at the screen edge, the page shows a vertical scrollbar, and YouTube's title overlay sits under our top bar. Fix for ALL source types (YouTube, Archive, direct):
   - The `/watch` page never scrolls (`overflow: hidden`, height `100dvh`, no scrollbar).
   - Compute the player box to FIT inside the area below our top bar: height = `100dvh − top bar`, width = `min(100vw, height × 16/9)`; if the window is narrower, width = `100vw` and height = `width × 9/16`. Centre it with black letterboxing. Use `dvh` so mobile browser bars don't cut it off.
   - Our top bar (back arrow, title, HD badge) must not overlap the video. Either place it above the player box, or overlay it and auto-hide it together with the controls after 3 s of no mouse movement.
   - Recalculate on window resize, orientation change, and entering/leaving fullscreen.
-- [x] **Fix: duplicated words in titles.** The tab title shows "Watch Watch NASA's Perseverance…". Build page titles as `<Title> · OkeyoFlix` (no "Watch" prefix), and clean YouTube video titles at export (strip leading "Watch ", "Official", "FULL DOCUMENTARY |" style noise, keeping the meaningful title).
-- [x] **Fix: false "Every source failed".** Seen on *20 Days in Mariupol* and *Lady Liberty: Secrets of an Icon*. Find the real reason for each:
+- [ ] **Fix: duplicated words in titles.** The tab title shows "Watch Watch NASA's Perseverance…". Build page titles as `<Title> · OkeyoFlix` (no "Watch" prefix), and clean YouTube video titles at export (strip leading "Watch ", "Official", "FULL DOCUMENTARY |" style noise, keeping the meaningful title).
+- [ ] **Fix: false "Every source failed".** Seen on *20 Days in Mariupol* and *Lady Liberty: Secrets of an Icon*. Find the real reason for each:
   - Watchdog timeout too aggressive: allow at least 15 s for the YouTube IFrame API `onReady`/first `PLAYING`, and only fail on a real error or a real timeout. Reset correctly per source.
   - Map YouTube error codes to reasons: 2 (bad id), 5 (HTML5 error), 100 (removed/private), 101/150/153 (embedding not allowed, incl. **age-restricted** videos). Archive/direct: HTTP 404/403, unsupported codec, CORS.
   - Log the reason per source in dev, and show a friendly reason in the error state (e.g. "The owner doesn't allow this video to play outside YouTube" with a "Watch on YouTube" link for embed-blocked videos).
   - Don't swap the catalog under a running dev server mid-test: exports write to a temp file and atomically rename at the end.
-- [x] **Fix: routing.** `/title/[slug]` must always show the detail view (modal or full page), never the player error. Only `/watch/[slug]` renders the player.
-- [x] **Playability check (new script `scripts/check-playable.ts`):**
+- [ ] **Fix: routing.** `/title/[slug]` must always show the detail view (modal or full page), never the player error. Only `/watch/[slug]` renders the player.
+- [ ] **Playability check (new script `scripts/check-playable.ts`):**
   - YouTube: `videos.list` (`status.embeddable`, `status.privacyStatus`, `contentDetails.regionRestriction`, `contentDetails.contentRating.ytRating` for age restriction) in batches of 50 ids (1 unit per call; ~32,000 videos ≈ 650 units).
   - Archive/direct: HEAD request on the chosen file URL.
   - Mark each source `playable` / `unplayable` with a reason and `checkedAt`. Titles with no playable source become catalog-only (no "Free" badge, no Play button); if no provider exists either, hide them from rows.
@@ -284,11 +285,11 @@ Regions (Kenya row first for all profiles); candidates to verify and extend to �
 | World | Al Jazeera English, WION, NDTV 24x7, NHK World-Japan, Arirang, Reuters, India Today, TRT World, France 24, DW News, Sky News Australia, ABC News (Australia), CNA (Channel NewsAsia) |
 
 Tasks:
-- [x] Only `approved: true` channels from `data/live-channels.json`. Sources: the broadcaster's own YouTube live stream, or its own officially published public HLS stream.
-- [x] **Quota-safe status checks:** store each channel's `liveVideoId`; check daily with `videos.list` (1 unit: `liveBroadcastContent`, `regionRestriction`). Re-discover a live ID with `search.list` only when the stored one has ended, at most weekly. HLS channels are checked by fetching the manifest.
-- [x] Hide channels that are offline or blocked in Kenya.
-- [x] `/live` page: regional rows of 16:9 cards (logo, name, country flag, red "LIVE" dot) and a "Now watching" player. Live TV row on Explore's home.
-- [x] Live mode in the player: no progress saving, no seek bar for live HLS.
+- [ ] Only `approved: true` channels from `data/live-channels.json`. Sources: the broadcaster's own YouTube live stream, or its own officially published public HLS stream.
+- [ ] **Quota-safe status checks:** store each channel's `liveVideoId`; check daily with `videos.list` (1 unit: `liveBroadcastContent`, `regionRestriction`). Re-discover a live ID with `search.list` only when the stored one has ended, at most weekly. HLS channels are checked by fetching the manifest.
+- [ ] Hide channels that are offline or blocked in Kenya.
+- [ ] `/live` page: regional rows of 16:9 cards (logo, name, country flag, red "LIVE" dot) and a "Now watching" player. Live TV row on Explore's home.
+- [ ] Live mode in the player: no progress saving, no seek bar for live HLS.
 
 Acceptance:
 - Each region shows ≥ 10 verified channels, or the report states the shortfall and why.
@@ -312,14 +313,14 @@ Acceptance:
 | Rugby | World Rugby (incl. HSBC SVNS / Kenya Shujaa), Six Nations, Premiership Rugby, URC, Super Rugby, official national-team channels |
 
 Tasks:
-- [x] Ingest approved sports channels only; all other sports are excluded.
-- [x] Data: `sport` (`football` | `basketball` | `combat` | `rugby`), `league`, `videoKind` (`highlights` | `full-match` | `documentary` | `live`), `publishedAt`.
-- [x] Sports are exempt from the 20-minute minimum; keep ≥ ~2 minutes (skip shorts/teasers).
-- [x] **Geo-blocking:** exclude videos whose `regionRestriction` blocks Kenya.
-- [x] Daily incremental refresh (`playlistItems`), newest first.
-- [x] `/sports` page with a sport switcher (Football · Basketball · Combat · Rugby). Rows per sport: Latest Highlights, Full Matches & Replays, By League/Promotion, Documentaries. Landscape cards with league logo, date and duration.
-- [x] "Watch live in Kenya" panel per league from `data/sports-where-to-watch.json` (hand-curated; Maurice verifies it before it's shown). State clearly that most live matches are not free.
-- [x] Sports stay out of Maurice's and RGee's recommender homes unless they opt in later; they appear on `/sports` and in Explore.
+- [ ] Ingest approved sports channels only; all other sports are excluded.
+- [ ] Data: `sport` (`football` | `basketball` | `combat` | `rugby`), `league`, `videoKind` (`highlights` | `full-match` | `documentary` | `live`), `publishedAt`.
+- [ ] Sports are exempt from the 20-minute minimum; keep ≥ ~2 minutes (skip shorts/teasers).
+- [ ] **Geo-blocking:** exclude videos whose `regionRestriction` blocks Kenya.
+- [ ] Daily incremental refresh (`playlistItems`), newest first.
+- [ ] `/sports` page with a sport switcher (Football · Basketball · Combat · Rugby). Rows per sport: Latest Highlights, Full Matches & Replays, By League/Promotion, Documentaries. Landscape cards with league logo, date and duration.
+- [ ] "Watch live in Kenya" panel per league from `data/sports-where-to-watch.json` (hand-curated; Maurice verifies it before it's shown). State clearly that most live matches are not free.
+- [ ] Sports stay out of Maurice's and RGee's recommender homes unless they opt in later; they appear on `/sports` and in Explore.
 
 Acceptance:
 - Sports rows contain only the four sports; no geo-blocked videos.
@@ -333,11 +334,11 @@ Acceptance:
 **Goal:** find anything fast across the full catalog.
 
 Tasks:
-- [x] `/search` with server-side SQLite FTS5 search behind an API route, debounced, results under 100 ms.
-- [x] Filters: kind, genre, topic (incl. sport), decade, length bucket, language, HD only, Free to watch only, provider; respects the "Free only" toggle.
-- [x] Results update as you type; empty state suggests popular titles; "did you mean" for no results.
-- [x] Sensitive titles appear blurred in results.
-- [x] **Smarter search (requested 5 Dec, 14:58).** Search currently matches titles only: "EPL" returns just 7 videos because it can't map EPL to the Premier League, and actors, studios and streaming services find nothing useful. Make it understand:
+- [ ] `/search` with server-side SQLite FTS5 search behind an API route, debounced, results under 100 ms.
+- [ ] Filters: kind, genre, topic (incl. sport), decade, length bucket, language, HD only, Free to watch only, provider; respects the "Free only" toggle.
+- [ ] Results update as you type; empty state suggests popular titles; "did you mean" for no results.
+- [ ] Sensitive titles appear blurred in results.
+- [ ] **Smarter search (requested 5 Dec, 14:58).** Search currently matches titles only: "EPL" returns just 7 videos because it can't map EPL to the Premier League, and actors, studios and streaming services find nothing useful. Make it understand:
   - **People:** actors, directors, creators and writers (e.g. "tom hardy", "christopher nolan", "viola davis"). Needs credits data: top ~15 billed cast plus director(s)/creators per title from TMDB (`append_to_response=credits` or `/credits`). Refetch only for titles with a TMDB id; resumable, low concurrency, memory-safe, run as a background job. New tables: `people` (id, name, aliases, popularity, profilePath), `title_people` (title_id, person_id, role, billing_order, character).
   - **Companies and networks:** production companies and TV networks (e.g. "A24", "HBO", "Marvel Studios", "BBC", "Showmax Originals") from TMDB `production_companies` and `networks` (reuse the stored detail payloads if they already hold them; otherwise fetch in the same refetch). New tables `companies`, `title_companies`.
   - **Streaming services:** service names resolve to the Kenya provider filter using the provider data already stored (e.g. "netflix", "prime video", "showmax", "disney+", "apple tv"). Also "free", "youtube", "archive", "nasa".
@@ -373,18 +374,18 @@ Acceptance:
 **Goal:** personal history per profile, feeding the recommenders.
 
 Tasks:
-- [x] Watchlist and watch progress in localStorage, namespaced per profile.
-- [x] Continue Watching row (most recent first; hides items > 95% watched) and My List page.
-- [x] Manual "I've watched this" toggle for catalog-only titles.
-- [x] **Remove (reported 5 Dec, 14:26):**
+- [ ] Watchlist and watch progress in localStorage, namespaced per profile.
+- [ ] Continue Watching row (most recent first; hides items > 95% watched) and My List page.
+- [ ] Manual "I've watched this" toggle for catalog-only titles.
+- [ ] **Remove (reported 5 Dec, 14:26):**
   - **Saved / My List:** the + button toggles to ✓ ("In My List"); clicking it again removes the title (cards, hover preview, detail modal, hero). Each card on the My List page has a remove (×) button on hover/focus (always visible on mobile).
   - **Watched / Continue Watching:** each card has "Remove from history", which clears its progress; it disappears from Continue Watching and Watched.
   - A "Clear all" for each section, with a confirmation dialog.
   - "Undo" toast for 5 s after any removal.
   - All per profile; removals also feed `suggest.ts` (a removed title no longer counts as a positive signal).
-- [x] **Fix: My List / Watched cards** show YouTube thumbnails inside portrait frames with black bars. Use the card rules (landscape 16:9 cards for landscape art; portrait only for real posters).
-- [x] Export/import lists as JSON.
-- [x] `src/lib/suggest.ts` (per profile): "Because you watched X" from `tmdbRecommendationIds`; Top Picks scored by genre/keyword overlap with watched, watchlisted and thumbs-up titles (weighted by rating and popularity, penalised by thumbs-down / "Not for me"); "More like this"; falls back to the profile's taste rows when there's no history. Must respect each profile's language/kind settings.
+- [ ] **Fix: My List / Watched cards** show YouTube thumbnails inside portrait frames with black bars. Use the card rules (landscape 16:9 cards for landscape art; portrait only for real posters).
+- [ ] Export/import lists as JSON.
+- [ ] `src/lib/suggest.ts` (per profile): "Because you watched X" from `tmdbRecommendationIds`; Top Picks scored by genre/keyword overlap with watched, watchlisted and thumbs-up titles (weighted by rating and popularity, penalised by thumbs-down / "Not for me"); "More like this"; falls back to the profile's taste rows when there's no history. Must respect each profile's language/kind settings.
 
 Acceptance:
 - The three profiles' lists, progress and suggestions are completely separate.
@@ -396,11 +397,11 @@ Acceptance:
 ## Phase 9 — Polish, QA and legal page
 
 Tasks:
-- [x] Accessibility pass (focus states, alt text, aria labels, WCAG AA contrast, keyboard row navigation, reduced motion).
-- [x] SEO basics: metadata per page, Open Graph images, `robots.txt`, sitemap.
-- [x] `/about` page: what the site is, content sources and licensing, attributions, contact.
+- [ ] Accessibility pass (focus states, alt text, aria labels, WCAG AA contrast, keyboard row navigation, reduced motion).
+- [ ] SEO basics: metadata per page, Open Graph images, `robots.txt`, sitemap.
+- [ ] `/about` page: what the site is, content sources and licensing, attributions, contact.
 - [ ] Performance: image sizes, lazy rows, bundle check.
-- [x] Error boundaries on every route.
+- [ ] Error boundaries on every route.
 - [ ] Deferred items: classic TV episode grouping; review uncertain matches; better artwork for unmatched Archive uploads.
 - [ ] **Rights audit (gate for Phase 10, added 5 Dec).** Archive licences are uploader-asserted, so audit every playable title before the site goes public:
   1. Count Archive/direct items per collection and licence type, including how many rely on a trusted collection with no licence URL.
@@ -420,12 +421,26 @@ Acceptance:
 ## Phase 10 — Deploy to watch.mauriceokeyo.com
 
 Tasks:
+- [ ] **LAUNCH ORDER (decided 7 Dec: limited usage left this week, so reach a live site with the fewest steps, then automate).**
+  - **Stage A: launch (do this first, nothing else):** (1) rights-review bulk approval and the catalog export with the audit applied; (2) passcode gate plus noindex; (3) load the catalog into Turso and point the site at it (the adapter already exists); (4) push to the private GitHub repo; (5) Vercel import and environment variables; (6) DNS CNAME and HTTPS; (7) one smoke test on the live URL.
+  - **Until Stage B, refreshes are manual from Maurice's PC:** add `npm run publish`, which runs the incremental ingest, the export, verification, pushes the new catalog to Turso and calls `/api/revalidate`; together with `npm run refresh:daily` this gives the same updates as the scheduled jobs. Document both commands in `PROGRESS.md`.
+  - **Stage B: automation (after launch, when usage allows):** the GitHub Actions jobs, CI state, atomic swap with rollback, the `/status` page and the freshness tests below.
+  - **Deferred until after launch:** the Phase 9 mobile performance pass, the full QA checklist run, applying the classic TV grouping, artwork improvements, extra accessibility polish, and any new features. Don't start them before Stage A is live unless one blocks it.
 - [ ] **Gate: do not deploy until the Phase 9 rights audit has run and every flagged item is hidden or reviewed.** Also deploy with search engines kept out: `robots.txt` disallow-all and `noindex` meta (personal site).
 - [ ] **When you reach this phase, post ONE short checklist of exactly what you need from Maurice** (GitHub repo name and visibility, Vercel account, Turso account and token, DNS access for mauriceokeyo.com), and keep working on everything that doesn't depend on those.
 - [ ] Push to a GitHub repo (ask Maurice for the name and visibility). `data/catalog.db` stays out of git.
-- [ ] Catalog hosting: Turso free tier (SQLite-compatible). Confirm current free-tier limits and Maurice's approval first; verify all queries are indexed.
+- [ ] Catalog hosting: Turso free tier (SQLite-compatible). Confirm current free-tier limits and Maurice's approval first; verify all queries are indexed. *(Turso was acquired by Supabase on 2 Oct 2026; its pricing page still lists a free plan with 100 databases and 5 GB, and both companies say nothing changes. Keep the catalog a plain SQLite file and the catalog adapter swappable, so moving provider is a config change, not a rewrite.)*
 - [ ] Walk Maurice through importing the repo into Vercel and adding environment variables.
-- [ ] **Scheduled refreshes (approved 5 Dec)**, via GitHub Actions or Vercel Cron, all incremental and within the free YouTube, TMDB and Turso limits:
+- [ ] **Access gate (decided 7 Dec; Maurice can opt out):** a simple passcode page in front of the whole site (`SITE_PASSCODE` environment variable, httpOnly secure cookie lasting a year), so only Maurice and RGee can use it. Exempt: static assets and `/api/revalidate` (which uses its own secret). Plus `robots.txt` disallow-all and `noindex`.
+- [ ] **Deployment runbook.** Do everything that needs nothing from Maurice first (workflows, CI state, swap with rollback, revalidate endpoint, status page, passcode gate, `vercel.json`, environment variable inventory), then post ONE checklist of what Maurice must do, and keep working while he does it. Order:
+  1. Rights review finished and the catalog re-exported with the audit applied (the gate above).
+  2. GitHub: private repo `okeyoflix`; Maurice signs in when `git push` opens the browser. Never ask for tokens in chat.
+  3. Turso: free account; load the catalog (tell Maurice whether the Windows route needs WSL); create a read/write token for the jobs and a read-only token for the website.
+  4. Vercel (Hobby, free, non-commercial personal use): import the repo; Maurice enters the environment variables in the Vercel dashboard himself (TMDB, YouTube, Turso URL and token, `SITE_PASSCODE`, revalidate secret). Secrets never go in chat or in git.
+  5. GitHub repo secrets for the Actions jobs (same keys, job-side).
+  6. DNS: a CNAME for `watch` on mauriceokeyo.com to the target Vercel shows; verify HTTPS.
+  7. Smoke test on the live URL, then enable the schedules and trigger each job once by hand.
+- [ ] **Scheduled refreshes (approved 5 Dec; scheduler decided 7 Dec).** Use **GitHub Actions cron, NOT Vercel Cron**: on Vercel Hobby a cron job may run only once a day, can fire anywhere inside the scheduled hour, and a more frequent expression fails the deployment. All jobs are incremental and stay within the free YouTube, TMDB, Turso and GitHub limits:
 
   | Job | Frequency | Notes |
   |---|---|---|
@@ -437,14 +452,22 @@ Tasks:
   | Full catalog rebuild + export + atomic swap | Weekly | Must finish well within the 6-hour GitHub Actions job limit; incremental where possible |
 
   - Every job logs quota used and fails safely (the previous catalog stays live if a job fails).
-  - Turso: write only changed rows (row-write budget); never full-table rewrites on daily jobs.
+  - Turso: write only changed rows (row-write budget); never full-table rewrites on daily jobs. The weekly full rebuild builds a new catalog off-line, verifies it (row counts, sample queries, no unreviewed rights flags), then swaps it in atomically and keeps the previous version for rollback. Before choosing the swap method, confirm how Turso counts row writes for a bulk import of the whole file.
+  - **Freshness targets:** sports highlights and Live TV status visible on the site within 6 hours of the source; new uploads, TMDB trending/new releases and Kenya providers within 24 hours; playability, rights audit and full rebuild weekly.
+  - **Live status is cheap and separate:** the 6-hourly live check writes only a small `live_status` table (about 80 rows), read with a cache of 5 minutes or less. It never triggers a catalog rebuild.
+  - **CI working state:** the working databases (API caches, raw TMDB, YouTube cache, credits) are gitignored and too large for git. Persist them between runs with the GitHub Actions cache (or a private release asset); the job restores, runs incrementally, saves. If restore fails, the job stops and reports (it never silently does a full re-ingest that would burn API quota).
+  - **Actions minutes budget:** keep total use under about 1,500 minutes a month (a free account's private repos get a monthly quota of about 2,000; confirm in GitHub Settings → Billing). Measure each job's runtime in the first week and adjust cadence to fit. If it doesn't fit: keep the light jobs light, run the heavy rebuild only weekly, and as a last resort either run the weekly rebuild from Maurice's PC or make the repo public (unlimited free minutes; code visible, secrets stay secret; add a keep-alive, because scheduled workflows in public repos are disabled after 60 days without repository activity).
+  - **Cache refresh after an update:** the job calls a protected `/api/revalidate` (secret header, exempt from the passcode gate) so cached pages pick up the new catalog; hero decks and row pools follow the catalog version (`poolVersion`). The footer shows "Catalog updated <time>".
+  - **Visibility:** a `/status` page (behind the passcode) shows the last successful run and duration per job, catalog version and age, YouTube units used today and Actions minutes used this month. Failed workflow runs email Maurice (GitHub default) and are shown on `/status`.
 - [ ] Until deployment, Maurice can run `npm run refresh:daily` locally to get the same daily update (add this script).
 - [ ] Give Maurice the exact DNS record for the subdomain (CNAME → Vercel); verify HTTPS.
 - [ ] Post-deploy smoke test on the live URL (home for each profile, Free, a detail page, both player types, Live TV, Sports, search).
 
 Acceptance:
 - The site loads over HTTPS at the chosen subdomain.
-- Scheduled refreshes have run once successfully.
+- Scheduled refreshes have run once successfully (visible in the Actions history and on `/status`).
+- **Freshness test after deploy:** trigger each job by hand once; new sports highlights and Live TV status show on the site within the targets above; a deliberately failed job leaves the previous catalog live and appears on `/status`.
+- Without the passcode, no page or API (except static assets and `/api/revalidate`) is reachable; search engines are told to stay away.
 
 ---
 
