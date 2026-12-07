@@ -12,7 +12,7 @@
    | `group:archive-1964-1977` | 56 | 1964–77 films | Keep hidden |
    | `group:archive-1978-plus` | 292 | 1978 or later (Letters from Iwo Jima, Flatliners…) | Keep hidden |
    | `group:youtube-full-match` | 21 | DW Africa "Bundesliga live" full matches | Keep hidden |
-2. **Stage A checklist** (GitHub, Turso, Vercel, DNS): see the end of today's report and "Phase 10 Stage A" below.
+2. **Stage A checklist:** GitHub done (private repo Okeyo-pixel/okeyoflix, main pushed 7 Dec). Still to do: Turso account + Platform API token in `.env.local` (then I load the catalog), Vercel import + env vars, DNS CNAME.
 3. **Leftover temp file from the stopped 5 Dec export:** `data/catalog-20261205150428.db.tmp` (296 MB). OK to delete? (Its empty `-journal` was committed by mistake; it is now untracked and ignored.)
 
 ## Current phase
