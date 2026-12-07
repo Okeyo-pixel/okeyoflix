@@ -108,13 +108,17 @@ console.log(`catalog ${pointer.file}: ${sizeMb} MB, ${totalRows.toLocaleString()
 console.log(counts);
 
 // ------------------------------------------------------------------ 2. usage check
+// The live API returns this cycle's actual usage in organization.usage and total (the docs
+// describe organization.usage as plan allowances; it isn't). The allowance is the free plan's.
 interface Usage {
-  organization: { usage: { rows_written: number; storage_bytes: number } };
-  databases: { total: { rows_written: number; storage_bytes: number } }[];
+  organization?: { usage?: { rows_written?: number } };
+  total?: { rows_written?: number };
 }
+const rowsWritten = (u: Usage): number =>
+  Math.max(u.organization?.usage?.rows_written ?? 0, u.total?.rows_written ?? 0);
 const usage = await api<Usage>("GET", `/organizations/${ORG}/usage`);
-const written = usage.databases.reduce((n, d) => n + (d.total?.rows_written ?? 0), 0);
-const allowance = usage.organization.usage.rows_written || 10_000_000;
+const written = rowsWritten(usage);
+const allowance = Number(process.env.TURSO_ROWS_WRITTEN_ALLOWANCE || 10_000_000);
 console.log(
   `Turso rows written this cycle: ${written.toLocaleString()} of ${allowance.toLocaleString()}`,
 );
@@ -144,6 +148,13 @@ if (dryRun) {
 }
 
 // ------------------------------------------------------------------ 3. staging
+// A new account has no group yet: create it, next to Vercel's fra1 region.
+const groups = await api<{ groups: { name: string }[] }>("GET", `/organizations/${ORG}/groups`);
+if (!groups.groups.some((g) => g.name === GROUP)) {
+  const location = process.env.TURSO_LOCATION || "aws-eu-central-1";
+  await api("POST", `/organizations/${ORG}/groups`, { name: GROUP, location });
+  console.log(`created group ${GROUP} in ${location}`);
+}
 interface DbInfo {
   Name: string;
   Hostname: string;
@@ -166,6 +177,10 @@ const dbToken = async (name: string, readOnly: boolean): Promise<string> =>
     )
   ).jwt;
 const stagingToken = await dbToken(STAGING, false);
+// Charged BEFORE uploading: if anything fails from here on, a re-run this month is refused
+// (never upload twice; Maurice decides what happens next).
+ledger[month] = usedSoFar + pushCost;
+fs.writeFileSync(LEDGER, `${JSON.stringify(ledger, null, 2)}\n`);
 const t0 = Date.now();
 console.log(`uploading ${sizeMb} MB to ${STAGING}…`);
 const res = await fetch(`https://${staging.Hostname}/v1/upload`, {
@@ -190,10 +205,8 @@ const live = (
 await verify(live.Hostname, await dbToken(LIVE, true), "live");
 await api("DELETE", `/organizations/${ORG}/databases/${STAGING}`);
 fs.rmSync(upload, { force: true });
-ledger[month] = usedSoFar + pushCost;
-fs.writeFileSync(LEDGER, `${JSON.stringify(ledger, null, 2)}\n`);
 const after = await api<Usage>("GET", `/organizations/${ORG}/usage`);
-const writtenAfter = after.databases.reduce((n, d) => n + (d.total?.rows_written ?? 0), 0);
+const writtenAfter = rowsWritten(after);
 console.log(
   `done: ${LIVE} is live at libsql://${live.Hostname}. Rows written by this push (as Turso counts them, may lag): ${(writtenAfter - written).toLocaleString()}`,
 );

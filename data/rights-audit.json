@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-07T04:28:25.649Z",
+ "generatedAt": "2026-12-07T05:00:03.661Z",
  "note": "Flagged sources are hidden by the export until reviewed. Review in data/rights-review.json: { \"<key>\": \"reviewed-ok\" | \"reviewed-remove\" } or a whole group: { \"group:<id>\": ... } (an item’s own entry wins).",
  "counts": {
   "archiveByCollection": {
@@ -46,10 +46,11 @@
    "full-length match": 21
   },
   "statuses": {
-   "flagged": 903
+   "flagged": 823,
+   "reviewed-ok": 80
   },
   "flaggedBySource": {
-   "archive": 882,
+   "archive": 802,
    "youtube": 21
   }
  },
@@ -161,7 +162,7 @@
    "suggestion": "keep (public domain in the US since 1 Jan 2026 or earlier)",
    "count": 80,
    "statuses": {
-    "flagged": 80
+    "reviewed-ok": 80
    },
    "examples": [
     "Faust (1926)",
@@ -960,7 +961,7 @@
     "UFA",
     "Metro-Goldwyn-Mayer"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 9.1,
    "reasons": [
     "matches a well-known TMDB title (432 votes, popularity 2)",
@@ -1204,7 +1205,7 @@
    "companies": [
     "Universal Pictures"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 9,
    "reasons": [
     "matches a well-known TMDB title (1010 votes, popularity 7)",
@@ -1900,7 +1901,7 @@
    "companies": [
     "Paramount Famous Lasky Corporation"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 8.6,
    "reasons": [
     "matches a well-known TMDB title (357 votes, popularity 2)",
@@ -2195,7 +2196,7 @@
    "companies": [
     "Metro-Goldwyn-Mayer"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 8.3,
    "reasons": [
     "matches a well-known TMDB title (207 votes, popularity 1)",
@@ -2430,7 +2431,7 @@
    "companies": [
     "Mosfilm"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 6.6,
    "reasons": [
     "matches a well-known TMDB title (1363 votes, popularity 5)"
@@ -2612,7 +2613,7 @@
    "companies": [
     "Prana-Film"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 6.4,
    "reasons": [
     "matches a well-known TMDB title (2605 votes, popularity 7)"
@@ -2793,7 +2794,7 @@
     "Joseph M. Schenck Productions",
     "Buster Keaton Productions"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 6.2,
    "reasons": [
     "matches a well-known TMDB title (1506 votes, popularity 5)"
@@ -2925,7 +2926,7 @@
     "Metro Pictures Corporation",
     "Buster Keaton Productions"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 6.1,
    "reasons": [
     "matches a well-known TMDB title (1245 votes, popularity 3)"
@@ -3003,7 +3004,7 @@
     "Carlyle Blackwell Productions",
     "Gainsborough Pictures"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 6.1,
    "reasons": [
     "matches a well-known TMDB title (365 votes, popularity 2)"
@@ -3131,7 +3132,7 @@
    "companies": [
     "Fox Film Corporation"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 6,
    "reasons": [
     "matches a well-known TMDB title (950 votes, popularity 4)"
@@ -3336,7 +3337,7 @@
    "companies": [
     "Nero-Film AG"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 5.9,
    "reasons": [
     "matches a well-known TMDB title (278 votes, popularity 2)"
@@ -3695,7 +3696,7 @@
     "Aljosha Production Company",
     "SF Studios"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 5.7,
    "reasons": [
     "matches a well-known TMDB title (471 votes, popularity 2)"
@@ -3922,7 +3923,7 @@
    "companies": [
     "Lone Star Corporation"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 5.5,
    "reasons": [
     "matches a well-known TMDB title (336 votes, popularity 1)"
@@ -4047,7 +4048,7 @@
    "companies": [
     "Buster Keaton Productions"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 5.5,
    "reasons": [
     "matches a well-known TMDB title (296 votes, popularity 1)"
@@ -9382,7 +9383,7 @@
     "Paramount Pictures",
     "Famous Players-Lasky Corporation"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3.5,
    "reasons": [
     "major studio: Paramount Pictures"
@@ -9511,7 +9512,7 @@
    "companies": [
     "Universal Pictures"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3.5,
    "reasons": [
     "major studio: Universal Pictures"
@@ -9663,7 +9664,7 @@
    "companies": [
     "Metro-Goldwyn-Mayer"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3.5,
    "reasons": [
     "major studio: Metro-Goldwyn-Mayer"
@@ -9943,7 +9944,7 @@
    "companies": [
     "Gaumont-British Picture Corporation"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3.5,
    "reasons": [
     "major studio: Gaumont-British Picture Corporation"
@@ -10452,7 +10453,7 @@
     "Paramount Pictures",
     "Paramount Famous Lasky Corporation"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3.5,
    "reasons": [
     "major studio: Paramount Pictures"
@@ -12405,7 +12406,7 @@
    "companies": [
     "United Artists"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: United Artists"
@@ -12430,7 +12431,7 @@
    "companies": [
     "Paramount Pictures"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Paramount Pictures"
@@ -12535,7 +12536,7 @@
     "Jesse L. Lasky Feature Play Company",
     "Paramount Pictures"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Paramount Pictures"
@@ -12690,7 +12691,7 @@
     "Artcraft Pictures Corporation",
     "Paramount Pictures"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Paramount Pictures"
@@ -12792,7 +12793,7 @@
    "companies": [
     "Paramount Pictures"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Paramount Pictures"
@@ -12996,7 +12997,7 @@
    "companies": [
     "Paramount Pictures"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Paramount Pictures"
@@ -13305,7 +13306,7 @@
    "companies": [
     "Metro-Goldwyn-Mayer"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Metro-Goldwyn-Mayer"
@@ -13407,7 +13408,7 @@
    "companies": [
     "Metro-Goldwyn-Mayer"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Metro-Goldwyn-Mayer"
@@ -13509,7 +13510,7 @@
    "companies": [
     "Metro-Goldwyn Pictures Corporation"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Metro-Goldwyn Pictures Corporation"
@@ -13560,7 +13561,7 @@
     "Universal Film Manufacturing Company",
     "Bluebird Photoplays"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Universal Film Manufacturing Company"
@@ -13637,7 +13638,7 @@
     "Metro-Goldwyn-Mayer",
     "Cosmopolitan Productions"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Metro-Goldwyn-Mayer"
@@ -13813,7 +13814,7 @@
    "companies": [
     "Universal Film Manufacturing Company"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Universal Film Manufacturing Company"
@@ -14015,7 +14016,7 @@
     "William S. Hart Productions",
     "United Artists"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: United Artists"
@@ -14065,7 +14066,7 @@
    "companies": [
     "Metro-Goldwyn-Mayer"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Metro-Goldwyn-Mayer"
@@ -14217,7 +14218,7 @@
    "companies": [
     "Metro-Goldwyn Pictures Corporation"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Metro-Goldwyn Pictures Corporation"
@@ -14393,7 +14394,7 @@
    "companies": [
     "Metro-Goldwyn-Mayer"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Metro-Goldwyn-Mayer"
@@ -14521,7 +14522,7 @@
     "An Erich von Stroheim Production",
     "Metro-Goldwyn-Mayer"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Metro-Goldwyn-Mayer"
@@ -14646,7 +14647,7 @@
    "companies": [
     "Paramount Pictures"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Paramount Pictures"
@@ -14798,7 +14799,7 @@
     "Famous Players-Lasky Corporation",
     "Merian C. Cooper and Ernest Schoedsack"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Paramount Famous Lasky Corporation"
@@ -14950,7 +14951,7 @@
    "companies": [
     "Paramount Pictures"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Paramount Pictures"
@@ -15050,7 +15051,7 @@
    "companies": [
     "Metro-Goldwyn-Mayer"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Metro-Goldwyn-Mayer"
@@ -15301,7 +15302,7 @@
    "companies": [
     "Paramount Pictures"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Paramount Pictures"
@@ -15552,7 +15553,7 @@
    "companies": [
     "Paramount Pictures"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Paramount Pictures"
@@ -15732,7 +15733,7 @@
     "Paramount Pictures",
     "Paramount Famous Lasky Corporation"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Paramount Pictures"
@@ -15909,7 +15910,7 @@
    "companies": [
     "Paramount Pictures"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Paramount Pictures"
@@ -16084,7 +16085,7 @@
    "companies": [
     "Paramount Pictures"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Paramount Pictures"
@@ -16566,7 +16567,7 @@
     "Technicolor Motion Picture Corporation",
     "Metro-Goldwyn-Mayer"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Metro-Goldwyn-Mayer"
@@ -16742,7 +16743,7 @@
    "companies": [
     "Universal Pictures"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Universal Pictures"
@@ -16767,7 +16768,7 @@
    "companies": [
     "Metro-Goldwyn-Mayer"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Metro-Goldwyn-Mayer"
@@ -16792,7 +16793,7 @@
    "companies": [
     "Metro-Goldwyn-Mayer"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Metro-Goldwyn-Mayer"
@@ -16817,7 +16818,7 @@
    "companies": [
     "Columbia Pictures"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Columbia Pictures"
@@ -16843,7 +16844,7 @@
     "Paramount Pictures",
     "Paramount Famous Lasky Corporation"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Paramount Pictures"
@@ -16868,7 +16869,7 @@
    "companies": [
     "Paramount Pictures"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Paramount Pictures"
@@ -16894,7 +16895,7 @@
     "United Artists",
     "Elton Corporation"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: United Artists"
@@ -16919,7 +16920,7 @@
    "companies": [
     "Metro-Goldwyn-Mayer"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Metro-Goldwyn-Mayer"
@@ -16944,7 +16945,7 @@
    "companies": [
     "Metro-Goldwyn-Mayer"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Metro-Goldwyn-Mayer"
@@ -16969,7 +16970,7 @@
    "companies": [
     "Metro-Goldwyn-Mayer"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Metro-Goldwyn-Mayer"
@@ -16994,7 +16995,7 @@
    "companies": [
     "Warner Bros. Pictures"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Warner Bros. Pictures"
@@ -17019,7 +17020,7 @@
    "companies": [
     "Warner Bros. Pictures"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Warner Bros. Pictures"
@@ -17044,7 +17045,7 @@
    "companies": [
     "Paramount Pictures"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Paramount Pictures"
@@ -17170,7 +17171,7 @@
     "The Vitaphone Corporation",
     "Warner Bros. Pictures"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Warner Bros. Pictures"
@@ -18057,7 +18058,7 @@
    "companies": [
     "Paramount Pictures"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Paramount Pictures"
@@ -18335,7 +18336,7 @@
     "Elton Corporation",
     "Pickford Corporation"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: United Artists"
@@ -18738,7 +18739,7 @@
    "companies": [
     "Metro-Goldwyn-Mayer"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Metro-Goldwyn-Mayer"
@@ -18788,7 +18789,7 @@
    "companies": [
     "Paramount Pictures"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Paramount Pictures"
@@ -18916,7 +18917,7 @@
     "George Fitzmaurice Productions",
     "Feature Productions"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: United Artists"
@@ -18969,7 +18970,7 @@
     "The Vitaphone Corporation",
     "Warner Bros. Pictures"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Warner Bros. Pictures"
@@ -18994,7 +18995,7 @@
    "companies": [
     "Metro-Goldwyn-Mayer"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Metro-Goldwyn-Mayer"
@@ -19020,7 +19021,7 @@
     "United Artists",
     "Pickford Corporation"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: United Artists"
@@ -19096,7 +19097,7 @@
    "companies": [
     "Metro-Goldwyn-Mayer"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Metro-Goldwyn-Mayer"
@@ -19675,7 +19676,7 @@
    "companies": [
     "Metro-Goldwyn-Mayer"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Metro-Goldwyn-Mayer"
@@ -19750,7 +19751,7 @@
    "companies": [
     "Metro-Goldwyn-Mayer"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Metro-Goldwyn-Mayer"
@@ -19776,7 +19777,7 @@
     "Cosmopolitan Productions",
     "Metro-Goldwyn-Mayer"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Metro-Goldwyn-Mayer"
@@ -19826,7 +19827,7 @@
    "companies": [
     "Paramount Pictures"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Paramount Pictures"
@@ -20026,7 +20027,7 @@
    "companies": [
     "Metro-Goldwyn-Mayer"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Metro-Goldwyn-Mayer"
@@ -20356,7 +20357,7 @@
    "companies": [
     "Metro-Goldwyn-Mayer"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Metro-Goldwyn-Mayer"
@@ -20509,7 +20510,7 @@
     "Paramount Famous Lasky Corporation",
     "Paramount Pictures"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Paramount Famous Lasky Corporation"
@@ -20660,7 +20661,7 @@
     "Cosmopolitan Productions",
     "Metro-Goldwyn-Mayer"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Metro-Goldwyn-Mayer"
@@ -20761,7 +20762,7 @@
    "companies": [
     "Metro-Goldwyn-Mayer"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Metro-Goldwyn-Mayer"
@@ -20986,7 +20987,7 @@
    "companies": [
     "Metro-Goldwyn-Mayer"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Metro-Goldwyn-Mayer"
@@ -21062,7 +21063,7 @@
    "companies": [
     "Paramount Pictures"
    ],
-   "status": "flagged",
+   "status": "reviewed-ok",
    "score": 3,
    "reasons": [
     "major studio: Paramount Pictures"
