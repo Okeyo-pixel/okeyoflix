@@ -3,15 +3,23 @@
 ## Waiting on Maurice
 
 1. **Rights review** (gate for Phase 10): 903 sources are held back (see "Phase 9 rights audit" below; full list in `data/rights-audit.json`). Mark items in `data/rights-review.json` as `reviewed-ok` or `reviewed-remove`; anything unmarked stays hidden. Includes 21 DW Africa "Bundesliga live" uploads (2+ hours; DW may only have commentary rights).
-2. **Restart `npm run dev`:** Tailwind was reading the 200–330 MB catalog databases in `data/` (Turbopack panic, Windows error 1450, "stale dev CSS"); it now scans `src/` only, but the running dev server is stuck reloading every few seconds.
-3. **Memory:** the PC is running out of RAM (0.4–1 GB free of 15.8 GB with the dev server and browser open). Claude Code stopped three of my jobs for that reason: the production server for Lighthouse, and the catalog **export that applies the rights audit** (killed part-way; the live catalog is unchanged, so the 903 flagged sources are **not hidden yet**). When memory allows, may I (a) re-run `npm run export-catalog` and (b) start the production server on port 3007 for the Lighthouse re-measure? Closing other apps first would help.
+2. **Start `npm run dev`** (7 Dec: nothing is listening on port 3000, so Playwright checks can't run). Tailwind now scans `src/` only, so the old reload loop and stale CSS should be gone.
+3. **Memory:** the PC is running out of RAM (7 Dec: 1.2 GB free of 15.8 GB with no dev server running; Chrome, Telegram and Grammarly are the largest). Claude Code stopped three of my jobs for that reason: the production server for Lighthouse, and the catalog **export that applies the rights audit** (killed part-way; the live catalog is unchanged, so the 903 flagged sources are **not hidden yet**). When memory allows, may I (a) re-run `npm run export-catalog` and (b) start the production server on port 3007 for the Lighthouse re-measure? Closing other apps first would help.
 4. **Leftover temp files from the stopped export:** `data/catalog-20261205150428.db.tmp` (250 MB) and its empty `-journal`. OK to delete them? (The next export does not need them.)
 
 ## Current phase
 
 Phase 7 "Smarter search" is done (5 Dec). The replaced BUILD_PLAN.md is re-ticked against the code (each item checked for code and PROGRESS evidence). Still open before Phase 10: Phase 6b expansion done except for the reported shortfall (Kenya, Africa, China, New York below 10 visible; see Completed); Phase 9 performance (mobile Lighthouse 58–84, target 85), deferred items (classic TV episode grouping, uncertain matches, Archive artwork) and the full QA checklist run.
 
+7 Dec: BUILD_PLAN.md was saved again with every box unticked but the same text; I compared it with the code again and re-ticked the same 83 items (no change from the committed plan).
+
 ## Completed
+
+### Phase 9 deferred: classic TV episode grouping (2026-12-07, code done; applies at the next ingest merge)
+
+- `scripts/group-series.ts` now also reads the series from the **display title** when the Archive identifier has no episode marker: "Lock Up: The Drop", "Dragnet; The Big Dance", "The Governess (Schlitz Playhouse)", "Fireball XL5 - 1x02 - …". A marker in the title beats the identifier ("FireballXL51x02" used to read as season 51). Series keys ignore case, a leading "The", a trailing "'s" and punctuation, so "Lock Up", "Lock-up" and "Lockup" merge. DVD rip names (`VTS_01_1`) no longer form a "series" (it mixed I Love Lucy with The Millionaire). Episodes with no number are ordered by year, then title; episode titles drop the series name ("Episode 1" when nothing is left). A group still needs 2 or more distinct episodes.
+- **Dry run on the current 471 classic_tv items** (read-only): **40 series / 301 episodes** (was 12 / 67); 170 items stay standalone. Largest: Lock Up 60, Madame Chao's 18, Ozzie & Harriet 18, Climax! 17, Mr. and Mrs. North 14, Racket Squad 13, Dragnet 10, Sir Lancelot 10.
+- **Not live yet:** grouping runs in the ingest `merge` stage, and that plus the export need the memory that is short right now (Waiting on Maurice 3). Lint and typecheck pass; I skipped `npm run build` because only a script changed and the app doesn't import it.
 
 ### Phase 9 rights audit (2026-12-05)
 
