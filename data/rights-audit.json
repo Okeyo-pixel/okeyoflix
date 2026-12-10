@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-10T07:32:47.701Z",
+ "generatedAt": "2026-12-10T08:07:51.479Z",
  "note": "Flagged sources are hidden by the export until reviewed. Review in data/rights-review.json: { \"<key>\": \"reviewed-ok\" | \"reviewed-remove\" } or a whole group: { \"group:<id>\": ... } (an item’s own entry wins).",
  "counts": {
   "archiveByCollection": {
@@ -28,17 +28,17 @@
    "trusted collection, no licence URL (nasa)": 1986
   },
   "directByProvider": {
-   "wikimedia": 350
+   "wikimedia": 351
   },
   "directByLicence": {
    "Public domain": 185,
    "CC BY 4.0": 32,
-   "CC BY 3.0": 90,
+   "CC BY 3.0": 91,
    "CC BY-SA 3.0": 15,
    "CC BY-SA 4.0": 23,
    "CC0": 5
   },
-  "youtube": 39639,
+  "youtube": 39641,
   "flags": {
    "matches a well-known TMDB title": 148,
    "dated": 295,
@@ -6906,31 +6906,6 @@
    "group": "archive-1978-plus"
   },
   {
-   "key": "https://archive.org/download/one-eyed-jacks-1961_202310/One%20Eyed%20Jacks%20(1961).mp4",
-   "titleId": "tmdb-movie-18647",
-   "title": "One-Eyed Jacks",
-   "year": 1961,
-   "kind": "movie",
-   "source": "archive",
-   "origin": "feature_films",
-   "license": "https://creativecommons.org/publicdomain/mark/1.0/",
-   "url": "https://archive.org/details/one-eyed-jacks-1961_202310",
-   "tmdb": {
-    "id": 18647,
-    "votes": 269,
-    "popularity": 2.6908
-   },
-   "companies": [
-    "Pennebaker Productions"
-   ],
-   "status": "flagged",
-   "score": 5.4,
-   "reasons": [
-    "matches a well-known TMDB title (269 votes, popularity 3)"
-   ],
-   "group": "archive-1931-1963-other"
-  },
-  {
    "key": "https://archive.org/download/2-or-3-things-i-know-about-her-1967/2%20or%203%20Things%20I%20Know%20About%20Her%20(1967).mp4",
    "titleId": "tmdb-movie-8074",
    "title": "2 or 3 Things I Know About Her",
@@ -7061,6 +7036,31 @@
     "matches a well-known TMDB title (243 votes, popularity 1)"
    ],
    "group": "archive-1964-1977"
+  },
+  {
+   "key": "https://archive.org/download/one-eyed-jacks-1961_202310/One%20Eyed%20Jacks%20(1961).mp4",
+   "titleId": "tmdb-movie-18647",
+   "title": "One-Eyed Jacks",
+   "year": 1961,
+   "kind": "movie",
+   "source": "archive",
+   "origin": "feature_films",
+   "license": "https://creativecommons.org/publicdomain/mark/1.0/",
+   "url": "https://archive.org/details/one-eyed-jacks-1961_202310",
+   "tmdb": {
+    "id": 18647,
+    "votes": 269,
+    "popularity": 3.6702
+   },
+   "companies": [
+    "Pennebaker Productions"
+   ],
+   "status": "flagged",
+   "score": 5.4,
+   "reasons": [
+    "matches a well-known TMDB title (269 votes, popularity 4)"
+   ],
+   "group": "archive-1931-1963-other"
   },
   {
    "key": "https://archive.org/download/duel-in-the-sun-1946_202506/Duel%20in%20the%20Sun%20(1946).mp4",

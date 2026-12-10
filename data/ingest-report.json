@@ -1,23 +1,23 @@
 {
-  "titles": 65882,
-  "catalogOnly": 18698,
-  "playable": 47184,
+  "titles": 65886,
+  "catalogOnly": 18699,
+  "playable": 47187,
   "playableDocumentaries": 23239,
   "byKind": {
-    "movie": 58487,
-    "series": 7395
+    "movie": 58490,
+    "series": 7396
   },
   "primarySource": {
-    "external": 18698,
+    "external": 18699,
     "archive": 7196,
-    "direct": 349,
-    "youtube": 39639
+    "direct": 350,
+    "youtube": 39641
   },
   "withMultipleSources": 83,
   "quality": {
-    "catalog-only": 18698,
+    "catalog-only": 18699,
     "SD": 8418,
-    "HD": 38766
+    "HD": 38769
   },
   "seriesWithEpisodes": 41,
   "episodes": 301,
@@ -25,7 +25,7 @@
   "matching": {
     "accepted": 2259,
     "review": 2230,
-    "none": 36431
+    "none": 36434
   },
   "matchCacheHits": 40920,
   "uncertainMatchesLogged": 2234,
@@ -34,7 +34,68 @@
     "archive": 702,
     "direct": 4
   },
-  "archive": [],
+  "archive": [
+    {
+      "c": "feature_films",
+      "examined": 0,
+      "accepted": 3278,
+      "rejected": {}
+    },
+    {
+      "c": "classic_tv",
+      "examined": 0,
+      "accepted": 471,
+      "rejected": {}
+    },
+    {
+      "c": "prelinger",
+      "examined": 0,
+      "accepted": 2200,
+      "rejected": {}
+    },
+    {
+      "c": "silent_films",
+      "examined": 0,
+      "accepted": 40,
+      "rejected": {}
+    },
+    {
+      "c": "SciFi_Horror",
+      "examined": 0,
+      "accepted": 2,
+      "rejected": {}
+    },
+    {
+      "c": "animationandcartoons",
+      "examined": 0,
+      "accepted": 22,
+      "rejected": {}
+    },
+    {
+      "c": "nasa",
+      "examined": 0,
+      "accepted": 2207,
+      "rejected": {}
+    },
+    {
+      "c": "Film_Noir",
+      "examined": 0,
+      "accepted": 6,
+      "rejected": {}
+    },
+    {
+      "c": "fadimandocumentaries",
+      "examined": 0,
+      "accepted": 13,
+      "rejected": {}
+    },
+    {
+      "c": "bbs_documentary",
+      "examined": 0,
+      "accepted": 20,
+      "rejected": {}
+    }
+  ],
   "rowsUnder30": [
     "maurice/because-game-of-thrones=17",
     "maurice/because-dark=17",
@@ -55,11 +116,11 @@
     "rgee/binge-worthy-yours=0"
   ],
   "quotaAndRequests": {
-    "youtubeUnits": 49,
-    "tmdbRequests": 0,
-    "archiveRequests": 0
+    "youtubeUnits": 144,
+    "tmdbRequests": 231,
+    "archiveRequests": 45
   },
-  "seconds": 44,
+  "seconds": 965,
   "validationFailures": 4461,
   "problems": [
     "short runtime youtube-piHGnG4LsmQ",
