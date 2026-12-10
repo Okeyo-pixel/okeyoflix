@@ -28,6 +28,11 @@ export interface LiveCardData {
   /** 16:9 thumbnail (YouTube live frame) or null (logo tile). */
   thumbUrl: string | null;
   logoUrl: string | null;
+  /**
+   * Set when the live stream can't be embedded (Sporty TV): the card links to this YouTube
+   * page ("Watch on YouTube") instead of playing in-site.
+   */
+  watchUrl: string | null;
 }
 
 const channels = (channelsFile as unknown as { channels: LiveChannel[] }).channels;
@@ -43,6 +48,7 @@ function toCard(c: LiveChannel): LiveCardData {
       src: c.url,
       thumbUrl: null,
       logoUrl: c.logoUrl,
+      watchUrl: null,
     };
   }
   const vid = c.liveVideoId ?? c.videoId;
@@ -57,12 +63,19 @@ function toCard(c: LiveChannel): LiveCardData {
       : `https://www.youtube-nocookie.com/embed/live_stream?channel=${c.channelId}`,
     thumbUrl: vid ? `https://i.ytimg.com/vi/${vid}/hqdefault_live.jpg` : null,
     logoUrl: c.logoUrl,
+    watchUrl:
+      c.watchOnYoutubeFallback && c.embeddable === false
+        ? vid
+          ? `https://www.youtube.com/watch?v=${vid}`
+          : `https://www.youtube.com/channel/${c.channelId}/live`
+        : null,
   };
 }
 
 interface LiveOverride {
   isOnline: boolean;
   blockedInKE: boolean;
+  embeddable: boolean;
   liveVideoId: string | null;
   checkedAt: string;
 }
@@ -88,11 +101,12 @@ async function liveOverrides(): Promise<Record<string, LiveOverride>> {
     const rows = await libsqlDriver(
       url,
       process.env.TURSO_LIVE_AUTH_TOKEN || process.env.TURSO_AUTH_TOKEN || undefined,
-    ).all("SELECT channel_id, is_online, blocked_in_ke, live_video_id, checked_at FROM live_status", []);
+    ).all("SELECT * FROM live_status", []);
     for (const r of rows) {
       out[String(r.channel_id)] = {
         isOnline: Number(r.is_online) === 1,
         blockedInKE: Number(r.blocked_in_ke) === 1,
+        embeddable: r.embeddable === undefined || Number(r.embeddable) === 1,
         liveVideoId: r.live_video_id ? String(r.live_video_id) : null,
         checkedAt: String(r.checked_at),
       };
@@ -110,7 +124,13 @@ async function currentChannels(): Promise<LiveChannel[]> {
   return channels.map((c) => {
     const s = o[c.id];
     if (!s || (c.lastCheckedAt && Date.parse(s.checkedAt) <= Date.parse(c.lastCheckedAt))) return c;
-    const next = { ...c, isOnline: s.isOnline, blockedInKE: s.blockedInKE, lastCheckedAt: s.checkedAt };
+    const next = {
+      ...c,
+      isOnline: s.isOnline,
+      blockedInKE: s.blockedInKE,
+      embeddable: s.embeddable,
+      lastCheckedAt: s.checkedAt,
+    };
     if (next.source === "youtube-live" && s.liveVideoId) next.liveVideoId = s.liveVideoId;
     return next;
   });

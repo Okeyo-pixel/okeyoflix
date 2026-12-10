@@ -1,3 +1,4 @@
+import favouritesFile from "../../data/channels.json" with { type: "json" };
 import { INGEST_CONFIG } from "./ingest.ts";
 import { PROFILE_META } from "./profile-meta.ts";
 import type {
@@ -961,10 +962,34 @@ const EXPLORE_MIXED_ROWS: Row[] = [
 // Profiles
 // ---------------------------------------------------------------------------
 
+/**
+ * "More from <channel>" rows for the favourite docs channels (data/channels.json), one per
+ * profile the channel is offered to. (Sports channels get theirs on the Sports page.)
+ */
+function favouriteRows(profile: ProfileId): Row[] {
+  return (
+    favouritesFile.channels as {
+      name: string;
+      channelId?: string;
+      section: string;
+      profiles: string[];
+    }[]
+  )
+    .filter((c) => c.section === "docs" && c.channelId && c.profiles.includes(profile))
+    .map((c) =>
+      ruleRow(
+        `channel-${c.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+        `More from ${c.name}`,
+        profile,
+        rule({ channels: [c.channelId!], playable: true, sort: "newest" }),
+      ),
+    );
+}
+
 export const PROFILES: Record<ProfileId, Profile> = {
   maurice: {
     ...PROFILE_META.maurice,
-    rows: recommenderRows(MAURICE),
+    rows: [...recommenderRows(MAURICE), ...favouriteRows("maurice")],
     taste: MAURICE.taste,
     audience: MAURICE.audience ?? AUDIENCE,
     themes: MAURICE.themes,
@@ -978,7 +1003,12 @@ export const PROFILES: Record<ProfileId, Profile> = {
   },
   explore: {
     ...PROFILE_META.explore,
-    rows: [...EXPLORE_MIXED_ROWS, ...EXPLORE_MOVIE_ROWS, ...EXPLORE_TV_ROWS],
+    rows: [
+      ...EXPLORE_MIXED_ROWS,
+      ...EXPLORE_MOVIE_ROWS,
+      ...EXPLORE_TV_ROWS,
+      ...favouriteRows("explore"),
+    ],
   },
 };
 

@@ -7,6 +7,7 @@ export interface LiveStatusRow {
   channel_id: string;
   is_online: number;
   blocked_in_ke: number;
+  embeddable: number;
   live_video_id: string | null;
   last_search_at: string | null;
   checked_at: string;
@@ -26,8 +27,15 @@ export async function ensureLiveTable(db: Client): Promise<void> {
     blocked_in_ke INTEGER NOT NULL,
     live_video_id TEXT,
     last_search_at TEXT,
-    checked_at TEXT NOT NULL
+    checked_at TEXT NOT NULL,
+    embeddable INTEGER NOT NULL DEFAULT 1
   )`);
+  // Tables created before the Sporty TV fallback have no embeddable column yet.
+  try {
+    await db.execute("ALTER TABLE live_status ADD COLUMN embeddable INTEGER NOT NULL DEFAULT 1");
+  } catch {
+    /* already there */
+  }
 }
 
 export async function readLiveStatus(db: Client): Promise<LiveStatusRow[]> {
@@ -38,12 +46,12 @@ export async function readLiveStatus(db: Client): Promise<LiveStatusRow[]> {
 export async function writeLiveStatus(db: Client, rows: LiveStatusRow[]): Promise<void> {
   await db.batch(
     rows.map((r) => ({
-      sql: `INSERT INTO live_status (channel_id, is_online, blocked_in_ke, live_video_id, last_search_at, checked_at)
-            VALUES (?, ?, ?, ?, ?, ?)
+      sql: `INSERT INTO live_status (channel_id, is_online, blocked_in_ke, embeddable, live_video_id, last_search_at, checked_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(channel_id) DO UPDATE SET is_online = excluded.is_online,
-              blocked_in_ke = excluded.blocked_in_ke, live_video_id = excluded.live_video_id,
+              blocked_in_ke = excluded.blocked_in_ke, embeddable = excluded.embeddable, live_video_id = excluded.live_video_id,
               last_search_at = excluded.last_search_at, checked_at = excluded.checked_at`,
-      args: [r.channel_id, r.is_online, r.blocked_in_ke, r.live_video_id, r.last_search_at, r.checked_at],
+      args: [r.channel_id, r.is_online, r.blocked_in_ke, r.embeddable, r.live_video_id, r.last_search_at, r.checked_at],
     })),
     "write",
   );

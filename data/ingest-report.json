@@ -1,106 +1,40 @@
 {
-  "titles": 65265,
-  "catalogOnly": 18691,
-  "playable": 46574,
-  "playableDocumentaries": 22863,
+  "titles": 65882,
+  "catalogOnly": 18698,
+  "playable": 47184,
+  "playableDocumentaries": 23239,
   "byKind": {
-    "movie": 57870,
+    "movie": 58487,
     "series": 7395
   },
   "primarySource": {
-    "external": 18691,
+    "external": 18698,
     "archive": 7196,
     "direct": 349,
-    "youtube": 39029
+    "youtube": 39639
   },
   "withMultipleSources": 83,
   "quality": {
-    "catalog-only": 18691,
+    "catalog-only": 18698,
     "SD": 8418,
-    "HD": 38156
+    "HD": 38766
   },
   "seriesWithEpisodes": 41,
   "episodes": 301,
-  "withKenyaProviders": 3189,
+  "withKenyaProviders": 3191,
   "matching": {
-    "accepted": 2250,
-    "review": 2224,
-    "none": 36066
+    "accepted": 2259,
+    "review": 2230,
+    "none": 36431
   },
-  "matchCacheHits": 39936,
-  "uncertainMatchesLogged": 2228,
+  "matchCacheHits": 40920,
+  "uncertainMatchesLogged": 2234,
   "duplicatesDropped": {
-    "youtube": 3450,
+    "youtube": 3452,
     "archive": 702,
     "direct": 4
   },
-  "archive": [
-    {
-      "c": "feature_films",
-      "examined": 8,
-      "accepted": 3278,
-      "rejected": {
-        "too-short": 5,
-        "low-quality": 1
-      }
-    },
-    {
-      "c": "classic_tv",
-      "examined": 0,
-      "accepted": 471,
-      "rejected": {}
-    },
-    {
-      "c": "prelinger",
-      "examined": 4,
-      "accepted": 2200,
-      "rejected": {
-        "too-short": 3
-      }
-    },
-    {
-      "c": "silent_films",
-      "examined": 0,
-      "accepted": 40,
-      "rejected": {}
-    },
-    {
-      "c": "SciFi_Horror",
-      "examined": 0,
-      "accepted": 2,
-      "rejected": {}
-    },
-    {
-      "c": "animationandcartoons",
-      "examined": 0,
-      "accepted": 22,
-      "rejected": {}
-    },
-    {
-      "c": "nasa",
-      "examined": 0,
-      "accepted": 2207,
-      "rejected": {}
-    },
-    {
-      "c": "Film_Noir",
-      "examined": 0,
-      "accepted": 6,
-      "rejected": {}
-    },
-    {
-      "c": "fadimandocumentaries",
-      "examined": 0,
-      "accepted": 13,
-      "rejected": {}
-    },
-    {
-      "c": "bbs_documentary",
-      "examined": 0,
-      "accepted": 20,
-      "rejected": {}
-    }
-  ],
+  "archive": [],
   "rowsUnder30": [
     "maurice/because-game-of-thrones=17",
     "maurice/because-dark=17",
@@ -121,32 +55,32 @@
     "rgee/binge-worthy-yours=0"
   ],
   "quotaAndRequests": {
-    "youtubeUnits": 556,
-    "tmdbRequests": 1733,
-    "archiveRequests": 57
+    "youtubeUnits": 49,
+    "tmdbRequests": 0,
+    "archiveRequests": 0
   },
-  "seconds": 1244,
-  "validationFailures": 4249,
+  "seconds": 44,
+  "validationFailures": 4461,
   "problems": [
-    "short runtime youtube-nro0-3h11KI",
-    "short runtime youtube-6iLZgM0mu2Q",
-    "short runtime youtube-_ySYnsbuXtE",
-    "short runtime youtube-uuG2xdvM3io",
-    "short runtime youtube-dnIZuy8DKLc",
-    "short runtime youtube-HczF-RON4Sw",
-    "short runtime youtube-S0Hkc2E8PJU",
-    "short runtime youtube-giqC_oz96xA",
-    "short runtime youtube-gha7xIkWFgo",
-    "short runtime youtube-dHZJ2ziKvSU",
-    "short runtime youtube-RlL526udGag",
-    "short runtime youtube-BYmTEhHddIM",
-    "short runtime youtube-QBGHJoQCZvQ",
-    "short runtime youtube-yI9E-PuCmOM",
-    "short runtime youtube-fuCJ51AXQV8",
-    "short runtime youtube-jGoR3l7RW6I",
-    "short runtime youtube-byPvzk7r_J8",
-    "short runtime youtube-mPPCvHDZ-OU",
-    "short runtime youtube-gNiadcqAv3Q",
-    "short runtime youtube-69ls1Q31Teo"
+    "short runtime youtube-piHGnG4LsmQ",
+    "short runtime youtube-rjXZzB5bUAo",
+    "short runtime youtube-zB_OApdxcno",
+    "short runtime youtube-DJO_9auJhJQ",
+    "short runtime youtube-vjDYfvPW4mA",
+    "short runtime youtube-v4r71kEdYME",
+    "short runtime youtube-lGJEihgN4OU",
+    "short runtime youtube-fG8SwAFQFuU",
+    "short runtime youtube-Q51-gLL_MRM",
+    "short runtime youtube-FUHkTs-Ipfg",
+    "short runtime youtube-RQYuyHNLPTQ",
+    "short runtime youtube-czjisEGe5Cw",
+    "short runtime youtube-Is2Lip1cJUc",
+    "short runtime youtube-ILgSesWMUEI",
+    "short runtime youtube-6bgNm9l_3qU",
+    "short runtime youtube-FU_YFpfDqqA",
+    "short runtime youtube-XeSu9fBJ2sI",
+    "short runtime youtube-vS0TuIPoeBs",
+    "short runtime youtube-pXoZQsZP2PY",
+    "short runtime youtube-esQyYGezS7c"
   ]
 }

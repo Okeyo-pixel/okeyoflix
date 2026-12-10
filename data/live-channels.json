@@ -1660,6 +1660,27 @@
       "blockedInKE": false,
       "note": "Verified: live, embeddable and not blocked in Kenya at discovery. Seven Network's documentary channel (@7newsspotlight).",
       "approvedBy": "pre-approved per BUILD_PLAN 6b (2026-12-05); Maurice to review"
+    },
+    {
+      "id": "live-sporty-tv",
+      "name": "Sporty TV",
+      "logoUrl": "/live-logos/live-sporty-tv.jpg",
+      "category": "sports",
+      "region": "kenya",
+      "country": "KE",
+      "language": "en",
+      "source": "youtube-live",
+      "channelId": "UCwu87p766uwEyzG1p8dEMlg",
+      "videoId": null,
+      "liveVideoId": null,
+      "url": null,
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-10)",
+      "expectedAlwaysOn": false,
+      "lastCheckedAt": null,
+      "isOnline": null,
+      "watchOnYoutubeFallback": true,
+      "note": "SportyTV, 'Home of Live Football in Africa' (3M subscribers). Live only when it streams a match or show; if the stream can't be embedded the card links to YouTube."
     }
   ],
   "dropped": [

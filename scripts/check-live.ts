@@ -126,7 +126,12 @@ for (const c of yts) {
     }
   }
   const cur = c.liveVideoId ? videos.get(c.liveVideoId) : undefined;
-  const online = cur?.snippet.liveBroadcastContent === "live" && cur.status?.embeddable !== false;
+  const embeddable = cur?.status?.embeddable !== false;
+  // Fallback channels (Sporty TV) stay listed while live even when the stream can't be
+  // embedded: the site then links to YouTube instead of showing a broken player.
+  const online =
+    cur?.snippet.liveBroadcastContent === "live" && (embeddable || !!c.watchOnYoutubeFallback);
+  if (c.watchOnYoutubeFallback) c.embeddable = embeddable;
   const blocked = cur ? blockedIn(cur, REGION) : false;
   if (online !== c.isOnline) note(c, online ? "now ONLINE" : "now offline");
   if (blocked !== (c.blockedInKE ?? false)) note(c, blocked ? "BLOCKED in Kenya" : "unblocked");
@@ -162,6 +167,7 @@ if (write && liveDb) {
       channel_id: c.id,
       is_online: c.isOnline ? 1 : 0,
       blocked_in_ke: c.blockedInKE ? 1 : 0,
+      embeddable: c.embeddable === false ? 0 : 1,
       live_video_id: c.source === "youtube-live" ? (c.liveVideoId ?? null) : null,
       last_search_at: c.source === "youtube-live" ? (state[c.channelId]?.lastSearchAt ?? null) : null,
       checked_at: now,

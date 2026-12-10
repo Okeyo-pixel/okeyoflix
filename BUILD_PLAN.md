@@ -436,6 +436,15 @@ Tasks:
   - Maurice starts a refresh by opening github.com → his repo → Actions → the workflow → Run workflow.
   - **Deferred until after launch:** the Phase 9 mobile performance pass, the full QA checklist run, applying the classic TV grouping, artwork improvements, extra accessibility polish, and any new features. Don't start them before Stage A is live unless one blocks it.
 - [x] **Branding: OkeyoFlix favicon** (10 Dec): `src/app/icon.svg`, `icon.png` (512), `apple-icon.png` (180, square, solid #191A23), `favicon.ico` (16/32/48); default Next.js icons removed.
+- [x] **Favourite YouTube channels** (asked 10 Dec; built 10 Dec, goes live with the next publish; open decisions in PROGRESS.md). Channels: Sports: Sporty TV (official), Manchester United (official), UEFA Champions League (official highlights), Premier League (official highlights). Docs: Veritasium, Dr Insanity, Docureal. Sporty TV also goes into Live TV (Kenya), because it sometimes shows live football.
+  1. `data/channels.json`: `name`, `section` (`docs` or `sports`), `profiles`, optional `live: true`. Adding a channel later is a one-line edit.
+  2. Resolve each name to the official channel ID with the YouTube API. Ingest from the channel's uploads playlist (`playlistItems`, about 1 unit per 50 videos), not search. Stay within the daily quota.
+  3. Legal gate, as always: only official or creator-owned channels. Check Docureal and any channel that may re-upload other people's films. Keep a video only if the channel is the rights holder or the content is clearly its own; if doubtful, hide the item and list it for Maurice. Never add MovieBox-type or pirate sources.
+  4. Keep only embeddable videos and run the existing playability check.
+  5. Show them in the matching rows: Sports > Football for highlights, the free YouTube docs rows for Veritasium, Dr Insanity and Docureal. Each channel also gets its own row, "More from <channel>".
+  6. Sporty TV live: a Kenya Live TV channel with its official logo, status through the `live_status` job. If its live stream is not embeddable, show a "Watch on YouTube" fallback, never a broken player.
+  7. Add the channel uploads to the daily refresh workflow so new videos appear on their own.
+  8. Report in under 15 lines: videos kept, videos hidden (with reasons), and any channel Maurice must decide on.
 - [ ] **Gate: do not deploy until the Phase 9 rights audit has run and every flagged item is hidden or reviewed.** Also deploy with search engines kept out: `robots.txt` disallow-all and `noindex` meta (personal site).
 - [ ] **When you reach this phase, post ONE short checklist of exactly what you need from Maurice** (GitHub repo name and visibility, Vercel account, Turso account and token, DNS access for mauriceokeyo.com), and keep working on everything that doesn't depend on those.
 - [ ] Push to a GitHub repo (ask Maurice for the name and visibility). `data/catalog.db` stays out of git.

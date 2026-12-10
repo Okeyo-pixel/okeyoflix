@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-10T06:53:56.657Z",
+ "generatedAt": "2026-12-10T07:32:47.701Z",
  "note": "Flagged sources are hidden by the export until reviewed. Review in data/rights-review.json: { \"<key>\": \"reviewed-ok\" | \"reviewed-remove\" } or a whole group: { \"group:<id>\": ... } (an item’s own entry wins).",
  "counts": {
   "archiveByCollection": {
@@ -38,7 +38,7 @@
    "CC BY-SA 4.0": 23,
    "CC0": 5
   },
-  "youtube": 39029,
+  "youtube": 39639,
   "flags": {
    "matches a well-known TMDB title": 148,
    "dated": 295,

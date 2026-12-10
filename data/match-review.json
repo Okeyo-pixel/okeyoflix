@@ -9648,6 +9648,42 @@
     "confidence": 0.85
   },
   {
+    "youtubeVideoId": "S1tFT4smd6E",
+    "candidateTitleId": "tmdb-movie-492804",
+    "reason": "\"My Life Story\" vs \"My Life Story\": title sim 1.00, year ? vs 2018, runtime unknown",
+    "confidence": 0.87
+  },
+  {
+    "youtubeVideoId": "xqYacf5ZIa0",
+    "candidateTitleId": "tmdb-movie-1700862",
+    "reason": "\"COVID-19 Outbreak: Minute by Minute | Full Film\" vs \"COVID-19 Outbreak: Minute by Minute\": title sim 1.00, year ? vs 2026, runtime unknown",
+    "confidence": 0.87
+  },
+  {
+    "youtubeVideoId": "iMaunecj84w",
+    "candidateTitleId": "tmdb-movie-1703472",
+    "reason": "\"Chernobyl: Minute by Minute | Full Film\" vs \"Chernobyl: Minute by Minute\": title sim 1.00, year ? vs 2024, runtime unknown",
+    "confidence": 0.78
+  },
+  {
+    "youtubeVideoId": "zp3h1BAHOj8",
+    "candidateTitleId": "tmdb-movie-1717768",
+    "reason": "\"Las Vegas Shooting: Minute by Minute | Full Film\" vs \"Las Vegas concert shooting: Minute by minute\": title sim 0.86, year ? vs ?, runtime 52 vs 53 min",
+    "confidence": 0.73
+  },
+  {
+    "youtubeVideoId": "sZN3prnIdtA",
+    "candidateTitleId": "tmdb-movie-1697182",
+    "reason": "\"Fukushima Nuclear Accident: Minute by Minute | Full Film\" vs \"Fukushima Nuclear Accident - Minute by minute\": title sim 1.00, year ? vs 2025, runtime unknown",
+    "confidence": 0.87
+  },
+  {
+    "youtubeVideoId": "7BE1WLsQnS8",
+    "candidateTitleId": "tmdb-movie-1554979",
+    "reason": "\"MH370 Disappearance: Minute by Minute | Full Film\" vs \"MH 370 Disappearance Minute By Minute\": title sim 1.00, year ? vs ?, runtime 53 vs 50 min",
+    "confidence": 0.85
+  },
+  {
     "archiveIdentifier": "VoyageToThePlanetOfPrehistoricWomen_20130813",
     "candidateTitleId": "tmdb-movie-36530",
     "reason": "\"Voyage To The Planet Of Prehistoric Women\" vs \"Voyage to the Planet of Prehistoric Women\": title sim 1.00, year ? vs 1968, runtime 80 vs 80 min",

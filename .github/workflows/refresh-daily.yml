@@ -36,8 +36,10 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: echo "STARTED=$(date +%s)" >> "$GITHUB_ENV"
       - run: npm run ci-state -- restore
+      - run: npm run sync-channels
       - run: npm run ingest -- --stage tmdb,youtube,sports,archive,direct,merge --tmdb-pages 1 --archive-examine 500 --max-minutes 35
       - run: npm run check-live -- --write
+      - run: npm run sync-channels -- --report
       - run: npm run rights-audit
       - run: npm run export-catalog
       - run: npm run push-turso

@@ -15,7 +15,7 @@
     "verify-channels": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/verify-channels.ts",
     "check-playable": "node --max-old-space-size=1024 --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/check-playable.ts",
     "check-live": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/check-live.ts",
-    "refresh:daily": "npm run ingest -- --stage tmdb,youtube,sports,archive,direct,merge --tmdb-pages 1 --archive-examine 500 --max-minutes 90 && npm run check-live -- --write && npm run rights-audit && npm run export-catalog",
+    "refresh:daily": "npm run sync-channels && npm run ingest -- --stage tmdb,youtube,sports,archive,direct,merge --tmdb-pages 1 --archive-examine 500 --max-minutes 90 && npm run check-live -- --write && npm run rights-audit && npm run export-catalog",
     "check-keys": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/check-keys.ts",
     "refetch-credits": "node --max-old-space-size=1024 --env-file-if-exists=.env.local scripts/refetch-credits.ts",
     "rights-audit": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --max-old-space-size=1024 scripts/rights-audit.ts",
@@ -23,6 +23,7 @@
     "setup-live-db": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/setup-live-db.ts",
     "live-status": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/check-live.ts --turso --write",
     "ci-state": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/ci-state.ts",
+    "sync-channels": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/sync-channels.ts",
     "push-turso": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/push-turso.ts",
     "revalidate": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/revalidate.ts",
     "publish": "npm run refresh:daily && npm run push-turso && npm run revalidate"

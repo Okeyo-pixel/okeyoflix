@@ -94,6 +94,11 @@ function matchesOne(t: Title, r: RowRule, ctx: RuleContext): boolean {
   // Sports videos only appear in rows that ask for sport (by sport or the "sports" topic).
   if (t.sport && !r.sports && !r.topics?.includes("sports")) return false;
   if (r.videoKinds && !(t.videoKind && r.videoKinds.includes(t.videoKind))) return false;
+  if (
+    r.channels &&
+    !t.sources.some((s) => s.type === "youtube" && r.channels!.includes(s.channelId))
+  )
+    return false;
   if (r.leagues && !(t.league && r.leagues.includes(t.league))) return false;
   if (r.genres && r.genres.length > 0) {
     const has = (g: string): boolean => t.genres.includes(g);

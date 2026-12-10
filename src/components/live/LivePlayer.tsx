@@ -100,7 +100,29 @@ export function LivePlayer({
         // 16:9, at most 62% of the screen height (inline: no generated-CSS dependency).
         style={BOX}
       >
-        {playing ? (
+        {channel.watchUrl ? (
+          <>
+            {(channel.thumbUrl ?? channel.logoUrl) && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={channel.thumbUrl ?? channel.logoUrl ?? ""}
+                alt=""
+                className={`absolute inset-0 size-full opacity-60 ${channel.thumbUrl ? "object-cover" : "object-contain p-10"}`}
+              />
+            )}
+            <a
+              href={channel.watchUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="absolute inset-0 grid place-items-center"
+            >
+              <span className="relative inline-flex h-12 items-center gap-2.5 rounded-md bg-accent px-6 text-base font-semibold text-on-accent hover:bg-accent-hover [&_svg]:size-6">
+                <PlayIcon />
+                Watch on YouTube
+              </span>
+            </a>
+          </>
+        ) : playing ? (
           <iframe
             ref={frame}
             key={channel.id}

@@ -1,4 +1,12 @@
+import favouritesFile from "../../data/channels.json" with { type: "json" };
 import type { RowRule, Sport } from "../lib/types.ts";
+
+/** Favourite sports channels (data/channels.json): each gets its own "More from <league>" row. */
+const FAVOURITE_LEAGUES = new Set(
+  (favouritesFile.channels as { section: string; name: string; league?: string }[])
+    .filter((c) => c.section === "sports")
+    .map((c) => c.league ?? c.name),
+);
 
 /**
  * /sports (BUILD_PLAN Phase 6c): one page per sport with a switcher. Rows are resolved at
@@ -28,6 +36,7 @@ export const SPORTS: SportSpec[] = [
       "Concacaf",
       "CONMEBOL",
       "ESPN FC",
+      ...FAVOURITE_LEAGUES,
     ],
   },
   { id: "basketball", label: "Basketball", leagues: ["NBA", "EuroLeague", "FIBA", "BAL"] },
@@ -73,7 +82,7 @@ export function sportRows(s: SportSpec): SportRowSpec[] {
     },
     ...s.leagues.map((l) => ({
       id: `league-${l.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
-      label: l,
+      label: FAVOURITE_LEAGUES.has(l) ? `More from ${l}` : l,
       rule: { ...base, leagues: [l], sort: "newest" as const },
     })),
     {

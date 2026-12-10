@@ -1271,6 +1271,58 @@
       "approved": true,
       "approvedBy": "Maurice (2026-12-05)",
       "note": "Verified 2026-12-04: official All Blacks channel (1.5M subs); 25/50 latest uploads usable in KE (>=2 min, embeddable, not geo-blocked), newest 2026-12-04."
+    },
+    {
+      "name": "Sporty TV",
+      "handle": "sportytvafrica",
+      "channelId": "UCwu87p766uwEyzG1p8dEMlg",
+      "group": "sports",
+      "sport": "football",
+      "league": "Sporty TV",
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-10, favourite channels)",
+      "note": "SportyTV 'Home of Live Football in Africa'. Own shows kept; league match footage hidden (rights not provable)",
+      "hide": "highlights|all goals|full match|match replay"
+    },
+    {
+      "name": "Manchester United",
+      "handle": "manutd",
+      "channelId": "UC6yW44UGJJBvYTlfC7CRg2Q",
+      "group": "sports",
+      "sport": "football",
+      "league": "Manchester United",
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-10, favourite channels)",
+      "note": "Official club channel"
+    },
+    {
+      "name": "Veritasium",
+      "handle": "veritasium",
+      "channelId": "UCHnyfMqiRRG1u-2MsSQLbXA",
+      "group": "documentary",
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-10, favourite channels)",
+      "note": "Creator-owned science channel (Derek Muller)",
+      "minMinutes": 8
+    },
+    {
+      "name": "Dr Insanity",
+      "handle": "drinsanitycrime",
+      "channelId": "UCjnYCUIym8wNRjLtZCc6gNg",
+      "group": "documentary",
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-10, favourite channels)",
+      "note": "Creator-owned true-crime documentaries"
+    },
+    {
+      "name": "Docureal",
+      "handle": "docurealtv",
+      "channelId": "UCmWP4f7x5sO4EaJvmCAi0vw",
+      "group": "documentary",
+      "approved": true,
+      "approvedBy": "Maurice (2026-12-10, favourite channels)",
+      "note": "Own 'Minute by Minute' series kept; other full films hidden until Maurice confirms the channel owns or licenses them",
+      "keepOnly": "minute by minute"
     }
   ],
   "sportsAudit": {

@@ -268,6 +268,8 @@ export interface RowRule {
     /** Not lowered by a profile's `lowerBar` (Critically Acclaimed rows). */
     strict?: boolean;
   };
+  /** Matches titles playing from one of these YouTube channel ids ("More from <channel>" rows). */
+  channels?: string[];
   /** Matches if the title has at least one of these keywords. */
   keywords?: string[];
   /**
@@ -441,6 +443,14 @@ export interface YouTubeChannelSource {
    * "news" topic and are never counted as documentaries (Maurice, 2026-12-04).
    */
   contentType?: "news-talk";
+  /** Shortest video kept, in minutes (default 20; sports 2). For creator channels. */
+  minMinutes?: number;
+  /**
+   * Legal gate for channels that may carry other people's footage: a video is kept only if its
+   * title matches `keepOnly` (regex, case-insensitive) and does not match `hide`.
+   */
+  keepOnly?: string;
+  hide?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -481,6 +491,13 @@ interface LiveChannelBase {
   lastCheckedAt: string | null;
   /** null = never checked. Offline channels are hidden. */
   isOnline: boolean | null;
+  /**
+   * Channels whose live stream may not be embeddable (Sporty TV): shown while live with a
+   * "Watch on YouTube" link instead of the player.
+   */
+  watchOnYoutubeFallback?: boolean;
+  /** false = the current live video can't be embedded (only tracked for fallback channels). */
+  embeddable?: boolean;
   note: string;
 }
 

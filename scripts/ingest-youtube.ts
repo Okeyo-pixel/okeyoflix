@@ -78,7 +78,13 @@ export async function ingestYoutube(db: Db, opts: YoutubeOptions): Promise<void>
     // blocked in Kenya or still live / upcoming are skipped.
     const sports = ch.group === "sports";
     const minSeconds =
-      (sports ? YOUTUBE_CONFIG.minSportsMinutes : YOUTUBE_CONFIG.minVideoMinutes) * 60;
+      (ch.minMinutes ??
+        (sports ? YOUTUBE_CONFIG.minSportsMinutes : YOUTUBE_CONFIG.minVideoMinutes)) * 60;
+    // Legal gate for favourite channels that may carry other people's footage (channels.json).
+    const keepOnly = ch.keepOnly ? new RegExp(ch.keepOnly, "i") : null;
+    const hide = ch.hide ? new RegExp(ch.hide, "i") : null;
+    const ownContent = (title: string): boolean =>
+      (!keepOnly || keepOnly.test(title)) && !(hide && hide.test(title));
     if (counters.youtubeUnits - startUnits >= opts.quotaBudget) {
       console.log(`  quota budget reached; ${ch.name} and later channels resume next run`);
       break;
@@ -126,6 +132,7 @@ export async function ingestYoutube(db: Db, opts: YoutubeOptions): Promise<void>
           const keep =
             secs >= minSeconds &&
             sportsOk &&
+            ownContent(v.snippet.title) &&
             (!YOUTUBE_CONFIG.requireEmbeddable || v.status.embeddable) &&
             v.status.privacyStatus === "public"
               ? 1
