@@ -469,6 +469,17 @@ export async function catalogCount(): Promise<number> {
   return Number(row?.value ?? 0);
 }
 
+/** ISO time of the export now being served (the last refresh that reached the site), or null. */
+export async function catalogExportedAt(): Promise<string | null> {
+  const row = await run<{ value: string } | undefined>(
+    "exportedAt",
+    "SELECT value FROM meta WHERE key = 'exportedAt'",
+    [],
+    "get",
+  );
+  return row?.value ?? null;
+}
+
 // ------------------------------------------------------------------ endless feed (§8.1)
 
 export interface ExtraRowInfo {

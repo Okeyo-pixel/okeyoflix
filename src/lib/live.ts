@@ -117,6 +117,24 @@ async function liveOverrides(): Promise<Record<string, LiveOverride>> {
   return out;
 }
 
+/** For /status: when the live job last wrote, and how many channels are live now. */
+export async function liveJobStatus(): Promise<{
+  checkedAt: string | null;
+  fromJob: boolean;
+  approved: number;
+  visible: number;
+}> {
+  const o = await liveOverrides();
+  const times = Object.values(o).map((s) => s.checkedAt).sort();
+  const fileAt = (channelsFile as unknown as { checkedAt?: string }).checkedAt ?? null;
+  return {
+    checkedAt: times.length ? times[times.length - 1] : fileAt,
+    fromJob: times.length > 0,
+    approved: channels.filter((c) => c.approved).length,
+    visible: (await liveChannels()).length,
+  };
+}
+
 /** The file's channels with the newer of (file, live_status) status applied. */
 async function currentChannels(): Promise<LiveChannel[]> {
   const o = await liveOverrides();
