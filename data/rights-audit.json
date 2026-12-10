@@ -1,12 +1,12 @@
 {
- "generatedAt": "2026-12-07T05:00:03.661Z",
+ "generatedAt": "2026-12-10T06:53:56.657Z",
  "note": "Flagged sources are hidden by the export until reviewed. Review in data/rights-review.json: { \"<key>\": \"reviewed-ok\" | \"reviewed-remove\" } or a whole group: { \"group:<id>\": ... } (an item’s own entry wins).",
  "counts": {
   "archiveByCollection": {
-   "feature_films": 3008,
-   "prelinger": 1810,
+   "feature_films": 3010,
+   "prelinger": 1811,
    "silent_films": 36,
-   "classic_tv": 464,
+   "classic_tv": 469,
    "SciFi_Horror": 2,
    "animationandcartoons": 22,
    "Film_Noir": 5,
@@ -15,43 +15,43 @@
    "bbs_documentary": 20
   },
   "archiveByLicence": {
-   "CC BY-ND": 98,
+   "CC BY-ND": 100,
    "CC BY-NC-ND": 334,
-   "Public Domain Mark": 2753,
-   "CC BY-NC": 43,
+   "Public Domain Mark": 2754,
+   "CC BY-NC": 44,
    "CC0": 268,
    "CC BY-SA": 27,
-   "trusted collection, no licence URL (prelinger)": 1608,
-   "CC BY": 163,
+   "trusted collection, no licence URL (prelinger)": 1609,
+   "CC BY": 166,
    "CC BY-NC-SA": 58,
    "CC public domain (old)": 192,
    "trusted collection, no licence URL (nasa)": 1986
   },
   "directByProvider": {
-   "wikimedia": 344
+   "wikimedia": 350
   },
   "directByLicence": {
-   "Public domain": 184,
-   "CC BY 4.0": 31,
-   "CC BY 3.0": 86,
+   "Public domain": 185,
+   "CC BY 4.0": 32,
+   "CC BY 3.0": 90,
    "CC BY-SA 3.0": 15,
    "CC BY-SA 4.0": 23,
    "CC0": 5
   },
-  "youtube": 38007,
+  "youtube": 39029,
   "flags": {
    "matches a well-known TMDB title": 148,
-   "dated": 292,
+   "dated": 295,
    "major studio": 529,
-   "full-length match": 21
+   "full-length match": 22
   },
   "statuses": {
-   "flagged": 823,
+   "flagged": 827,
    "reviewed-ok": 80
   },
   "flaggedBySource": {
-   "archive": 802,
-   "youtube": 21
+   "archive": 805,
+   "youtube": 22
   }
  },
  "groups": [
@@ -60,9 +60,9 @@
    "reviewKey": "group:youtube-full-match",
    "label": "Full-length matches on a channel that is not the league's own",
    "suggestion": "remove",
-   "count": 21,
+   "count": 22,
    "statuses": {
-    "flagged": 21
+    "flagged": 22
    },
    "examples": [
     "Bundesliga live: Hamburg vs Bayern Munich (?)",
@@ -80,9 +80,9 @@
    "reviewKey": "group:archive-1978-plus",
    "label": "Archive films dated 1978 or later",
    "suggestion": "remove (still in copyright almost everywhere)",
-   "count": 292,
+   "count": 295,
    "statuses": {
-    "flagged": 292
+    "flagged": 295
    },
    "examples": [
     "Letters from Iwo Jima (2006)",
@@ -247,8 +247,8 @@
    "url": "https://archive.org/details/uhf.-1989",
    "tmdb": {
     "id": 11959,
-    "votes": 447,
-    "popularity": 2.1454
+    "votes": 450,
+    "popularity": 2.956
    },
    "companies": [
     "Cinecorp",
@@ -258,7 +258,7 @@
    "status": "flagged",
    "score": 12.3,
    "reasons": [
-    "matches a well-known TMDB title (447 votes, popularity 2)",
+    "matches a well-known TMDB title (450 votes, popularity 3)",
     "major studio: Orion Pictures",
     "dated 1989 (1978 or later)"
    ],
@@ -544,33 +544,6 @@
    "group": "archive-1931-1963-studio"
   },
   {
-   "key": "https://archive.org/download/come.-and.-see.-1985/Come%20And%20See%20(1985)/Come.And.See.1985.ia.mp4",
-   "titleId": "tmdb-movie-25237",
-   "title": "Come and See",
-   "year": 1985,
-   "kind": "movie",
-   "source": "archive",
-   "origin": "feature_films",
-   "license": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
-   "url": "https://archive.org/details/come.-and.-see.-1985",
-   "tmdb": {
-    "id": 25237,
-    "votes": 2054,
-    "popularity": 9.3436
-   },
-   "companies": [
-    "Belarusfilm",
-    "Mosfilm"
-   ],
-   "status": "flagged",
-   "score": 9.5,
-   "reasons": [
-    "matches a well-known TMDB title (2054 votes, popularity 9)",
-    "dated 1985 (1978 or later)"
-   ],
-   "group": "archive-1978-plus"
-  },
-  {
    "key": "https://archive.org/download/a-bridge-too-far-1977/A%20Bridge%20Too%20Far%20(1977)/mp4/A%20Bridge%20Too%20Far%20%20(1977).ia.mp4",
    "titleId": "tmdb-movie-5902",
    "title": "A Bridge Too Far",
@@ -704,6 +677,33 @@
     "major studio: 20th Century Fox"
    ],
    "group": "archive-1964-1977"
+  },
+  {
+   "key": "https://archive.org/download/come.-and.-see.-1985/Come%20And%20See%20(1985)/Come.And.See.1985.ia.mp4",
+   "titleId": "tmdb-movie-25237",
+   "title": "Come and See",
+   "year": 1985,
+   "kind": "movie",
+   "source": "archive",
+   "origin": "feature_films",
+   "license": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://archive.org/details/come.-and.-see.-1985",
+   "tmdb": {
+    "id": 25237,
+    "votes": 2058,
+    "popularity": 10.3178
+   },
+   "companies": [
+    "Belarusfilm",
+    "Mosfilm"
+   ],
+   "status": "flagged",
+   "score": 9.5,
+   "reasons": [
+    "matches a well-known TMDB title (2058 votes, popularity 10)",
+    "dated 1985 (1978 or later)"
+   ],
+   "group": "archive-1978-plus"
   },
   {
    "key": "https://archive.org/download/the.-hidden.-fortress.-1958/The.Hidden.Fortress.1958.ia.mp4",
@@ -4949,44 +4949,6 @@
    "group": "archive-1978-plus"
   },
   {
-   "key": "https://archive.org/download/the-kojak-chronicles-s01e16-18/The%20Kojak-Chronicles%20S01e16-18%20Eighteen%20Hours%20Of%20Fear%2C%20Before%20The%20Devil%20Know%2C%20%26%20Dead%20On%20His%20Feet.ia.mp4",
-   "titleId": "archive-the-kojak-chronicles-s01e16-18",
-   "title": "The Kojak-Chronicles S01e16-18 Eighteen Hours Of Fear, Before The Devil Know, & Dead On His Feet",
-   "year": 2026,
-   "kind": "movie",
-   "source": "archive",
-   "origin": "classic_tv",
-   "license": "https://creativecommons.org/licenses/by/4.0/",
-   "url": "https://archive.org/details/the-kojak-chronicles-s01e16-18",
-   "tmdb": null,
-   "companies": [],
-   "status": "flagged",
-   "score": 5.5,
-   "reasons": [
-    "dated 2026 (1978 or later)"
-   ],
-   "group": "archive-1978-plus"
-  },
-  {
-   "key": "https://archive.org/download/kojak-chronicles-s01e12-15/Kojak-Chronicles%20S01e12-15%20Last%20Rites%20For%20A%20Dead%20Priest%2C%20Death%20Is%20Not%20A%20Passing%20Grade%2C%20Die%20Before%20They%20Wake%2C%20%26%20Deliver%20Us%20From%20Evil_.ia.mp4",
-   "titleId": "archive-kojak-chronicles-s01e12-15",
-   "title": "The Kojak-Chronicles S01e12-15 Last Rites For A Dead Priest, Death Is Not A Passing Grade, Die Before They Wake, & Deliver Us From Evil",
-   "year": 2026,
-   "kind": "movie",
-   "source": "archive",
-   "origin": "classic_tv",
-   "license": "https://creativecommons.org/licenses/by/4.0/",
-   "url": "https://archive.org/details/kojak-chronicles-s01e12-15",
-   "tmdb": null,
-   "companies": [],
-   "status": "flagged",
-   "score": 5.5,
-   "reasons": [
-    "dated 2026 (1978 or later)"
-   ],
-   "group": "archive-1978-plus"
-  },
-  {
    "key": "https://archive.org/download/kojak-s-01e-18-22/Kojak%20S01e18-22%20Dead%20On%20His%20Feet%2C%20Down%20A%20Long%20and%20Lonely%20River%2C%20Mojo%2C%20Therapy%20In%20Dynamite%2C%20%26%20The%20Only%20Way%20Out.ia.mp4",
    "titleId": "archive-kojak-s-01e-18-22",
    "title": "The Chronicles Of Kojak S01e18-22 Dead On His Feet, Down A Long and Lonely River, Mojo, Therapy In Dynamite, & The Only Way Out.mp4",
@@ -4996,25 +4958,6 @@
    "origin": "classic_tv",
    "license": "https://creativecommons.org/licenses/by-nd/4.0/",
    "url": "https://archive.org/details/kojak-s-01e-18-22",
-   "tmdb": null,
-   "companies": [],
-   "status": "flagged",
-   "score": 5.5,
-   "reasons": [
-    "dated 2026 (1978 or later)"
-   ],
-   "group": "archive-1978-plus"
-  },
-  {
-   "key": "https://archive.org/download/kojak-chronicles-s-01e-08-11/Kojak-Chronicles%20S01e08-11%20Dark%20Sunday%2C%20Conspiracy%20Of%20Fear%2C%20Cop%20In%20A%20Cage%2C%20%26%20Marker%20To%20A%20Dead%20Bookie.ia.mp4",
-   "titleId": "archive-kojak-chronicles-s-01e-08-11",
-   "title": "The Kojak-Chronicles S01e08-11 Dark Sunday, Conspiracy Of Fear, Cop In A Cage, & Marker To A Dead Bookie",
-   "year": 2026,
-   "kind": "movie",
-   "source": "archive",
-   "origin": "classic_tv",
-   "license": "https://creativecommons.org/licenses/by-nd/4.0/",
-   "url": "https://archive.org/details/kojak-chronicles-s-01e-08-11",
    "tmdb": null,
    "companies": [],
    "status": "flagged",
@@ -6868,6 +6811,101 @@
    "group": "archive-1978-plus"
   },
   {
+   "key": "https://archive.org/download/born-a-ninja-commando-the-ninja/2.%20NINJA%20MOVIE%20with%20HOCUS%20POCUS%20(A%20Commando%20the%20Ninja%20revew).ia.mp4",
+   "titleId": "archive-born-a-ninja-commando-the-ninja",
+   "title": "BORN A NINJA COMMANDO, THE NINJA with HOCUS POCUS",
+   "year": 2026,
+   "kind": "movie",
+   "source": "archive",
+   "origin": "feature_films",
+   "license": "https://creativecommons.org/licenses/by-nd/4.0/",
+   "url": "https://archive.org/details/born-a-ninja-commando-the-ninja",
+   "tmdb": null,
+   "companies": [],
+   "status": "flagged",
+   "score": 5.5,
+   "reasons": [
+    "dated 2026 (1978 or later)"
+   ],
+   "group": "archive-1978-plus"
+  },
+  {
+   "key": "https://archive.org/download/dreadnaught-rivals-to-live-and-die-in-taipei/Dreadnaught%20Rivals%20-%20To%20Live%20and%20Die%20in%20Taipei.mp4",
+   "titleId": "archive-dreadnaught-rivals-to-live-and-die-in-taipei",
+   "title": "Dreadnaught Rivals / To Live And Die In Taipei",
+   "year": 2026,
+   "kind": "movie",
+   "source": "archive",
+   "origin": "feature_films",
+   "license": "https://creativecommons.org/licenses/by-nd/4.0/",
+   "url": "https://archive.org/details/dreadnaught-rivals-to-live-and-die-in-taipei",
+   "tmdb": null,
+   "companies": [],
+   "status": "flagged",
+   "score": 5.5,
+   "reasons": [
+    "dated 2026 (1978 or later)"
+   ],
+   "group": "archive-1978-plus"
+  },
+  {
+   "key": "https://archive.org/download/kojak-chronicles-s-01e-08-11/Kojak-Chronicles%20S01e08-11%20Dark%20Sunday%2C%20Conspiracy%20Of%20Fear%2C%20Cop%20In%20A%20Cage%2C%20%26%20Marker%20To%20A%20Dead%20Bookie.ia.mp4",
+   "titleId": "archive-series-the-kojak-chronicles",
+   "title": "The Kojak-Chronicles",
+   "year": 2026,
+   "kind": "series",
+   "source": "archive",
+   "origin": "classic_tv",
+   "license": "https://creativecommons.org/licenses/by-nd/4.0/",
+   "url": "https://archive.org/details/kojak-chronicles-s-01e-08-11",
+   "tmdb": null,
+   "companies": [],
+   "status": "flagged",
+   "score": 5.5,
+   "reasons": [
+    "dated 2026 (1978 or later)"
+   ],
+   "group": "archive-1978-plus"
+  },
+  {
+   "key": "https://archive.org/download/kojak-chronicles-s01e12-15/Kojak-Chronicles%20S01e12-15%20Last%20Rites%20For%20A%20Dead%20Priest%2C%20Death%20Is%20Not%20A%20Passing%20Grade%2C%20Die%20Before%20They%20Wake%2C%20%26%20Deliver%20Us%20From%20Evil_.ia.mp4",
+   "titleId": "archive-series-the-kojak-chronicles",
+   "title": "The Kojak-Chronicles",
+   "year": 2026,
+   "kind": "series",
+   "source": "archive",
+   "origin": "classic_tv",
+   "license": "https://creativecommons.org/licenses/by/4.0/",
+   "url": "https://archive.org/details/kojak-chronicles-s01e12-15",
+   "tmdb": null,
+   "companies": [],
+   "status": "flagged",
+   "score": 5.5,
+   "reasons": [
+    "dated 2026 (1978 or later)"
+   ],
+   "group": "archive-1978-plus"
+  },
+  {
+   "key": "https://archive.org/download/the-kojak-chronicles-s01e16-18/The%20Kojak-Chronicles%20S01e16-18%20Eighteen%20Hours%20Of%20Fear%2C%20Before%20The%20Devil%20Know%2C%20%26%20Dead%20On%20His%20Feet.ia.mp4",
+   "titleId": "archive-series-the-kojak-chronicles",
+   "title": "The Kojak-Chronicles",
+   "year": 2026,
+   "kind": "series",
+   "source": "archive",
+   "origin": "classic_tv",
+   "license": "https://creativecommons.org/licenses/by/4.0/",
+   "url": "https://archive.org/details/the-kojak-chronicles-s01e16-18",
+   "tmdb": null,
+   "companies": [],
+   "status": "flagged",
+   "score": 5.5,
+   "reasons": [
+    "dated 2026 (1978 or later)"
+   ],
+   "group": "archive-1978-plus"
+  },
+  {
    "key": "https://archive.org/download/one-eyed-jacks-1961_202310/One%20Eyed%20Jacks%20(1961).mp4",
    "titleId": "tmdb-movie-18647",
    "title": "One-Eyed Jacks",
@@ -7749,15 +7787,15 @@
    "group": "archive-1978-plus"
   },
   {
-   "key": "https://archive.org/download/MadameChao-s-Episode253/MadameChaoEpisode253_TheChairIsChao.mp4",
+   "key": "https://archive.org/download/Madame-Chao-Ep-252/99_12_12_scarydoor1.mp4",
    "titleId": "archive-series-madame-chao-s",
-   "title": "Madame Chao S",
+   "title": "Madame Chao's",
    "year": 1999,
    "kind": "series",
    "source": "archive",
    "origin": "classic_tv",
-   "license": "http://creativecommons.org/licenses/by-sa/3.0/",
-   "url": "https://archive.org/details/MadameChao-s-Episode253",
+   "license": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
+   "url": "https://archive.org/details/Madame-Chao-Ep-252",
    "tmdb": null,
    "companies": [],
    "status": "flagged",
@@ -7768,15 +7806,15 @@
    "group": "archive-1978-plus"
   },
   {
-   "key": "https://archive.org/download/Madame-Chao-Ep-252/99_12_12_scarydoor1.mp4",
-   "titleId": "archive-series-madame-chao",
-   "title": "Madame Chao",
+   "key": "https://archive.org/download/MadameChao-s-Episode253/MadameChaoEpisode253_TheChairIsChao.mp4",
+   "titleId": "archive-series-madame-chao-s",
+   "title": "Madame Chao's",
    "year": 1999,
    "kind": "series",
    "source": "archive",
    "origin": "classic_tv",
-   "license": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
-   "url": "https://archive.org/details/Madame-Chao-Ep-252",
+   "license": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "url": "https://archive.org/details/MadameChao-s-Episode253",
    "tmdb": null,
    "companies": [],
    "status": "flagged",
@@ -7871,7 +7909,7 @@
   {
    "key": "https://archive.org/download/MadameChao-s-Episode154/MadameChaoEpisode154_8DirectionsChao.mp4",
    "titleId": "archive-series-madame-chao-s",
-   "title": "Madame Chao S",
+   "title": "Madame Chao's",
    "year": 1998,
    "kind": "series",
    "source": "archive",
@@ -7890,7 +7928,7 @@
   {
    "key": "https://archive.org/download/MadameChao-s-Episode160/MadameChao-s-Episode160_EscapeFromPranetChaoshwitz.mp4",
    "titleId": "archive-series-madame-chao-s",
-   "title": "Madame Chao S",
+   "title": "Madame Chao's",
    "year": 1998,
    "kind": "series",
    "source": "archive",
@@ -7909,7 +7947,7 @@
   {
    "key": "https://archive.org/download/MadameChao-s-Episode161/MadameChaoEpisode161_BeginAgain.mp4",
    "titleId": "archive-series-madame-chao-s",
-   "title": "Madame Chao S",
+   "title": "Madame Chao's",
    "year": 1998,
    "kind": "series",
    "source": "archive",
@@ -7928,7 +7966,7 @@
   {
    "key": "https://archive.org/download/MadameChao-s-Episode165/MadameChaoEpisode165_FUInfinity.mp4",
    "titleId": "archive-series-madame-chao-s",
-   "title": "Madame Chao S",
+   "title": "Madame Chao's",
    "year": 1998,
    "kind": "series",
    "source": "archive",
@@ -7947,7 +7985,7 @@
   {
    "key": "https://archive.org/download/MadameChao-s-Episode166/MadameChaoEpisode166SelrfInvisibre.mp4",
    "titleId": "archive-series-madame-chao-s",
-   "title": "Madame Chao S",
+   "title": "Madame Chao's",
    "year": 1998,
    "kind": "series",
    "source": "archive",
@@ -7966,7 +8004,7 @@
   {
    "key": "https://archive.org/download/MadameChao-s-Episode168/MadameChaoEpisode168_PepperSpray.mp4",
    "titleId": "archive-series-madame-chao-s",
-   "title": "Madame Chao S",
+   "title": "Madame Chao's",
    "year": 1998,
    "kind": "series",
    "source": "archive",
@@ -8021,28 +8059,9 @@
    "group": "archive-1978-plus"
   },
   {
-   "key": "https://archive.org/download/MadameChao-s-Episode114/MadameChaosEpisode114BattleToBeHere.mp4",
-   "titleId": "archive-series-madame-chao-s",
-   "title": "Madame Chao S",
-   "year": 1997,
-   "kind": "series",
-   "source": "archive",
-   "origin": "classic_tv",
-   "license": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
-   "url": "https://archive.org/details/MadameChao-s-Episode114",
-   "tmdb": null,
-   "companies": [],
-   "status": "flagged",
-   "score": 4.4,
-   "reasons": [
-    "dated 1997 (1978 or later)"
-   ],
-   "group": "archive-1978-plus"
-  },
-  {
    "key": "https://archive.org/download/Madame-Chao-Ep-104/104_iportantpleasureofdongmeitao.mp4",
-   "titleId": "archive-series-madame-chao",
-   "title": "Madame Chao",
+   "titleId": "archive-series-madame-chao-s",
+   "title": "Madame Chao's",
    "year": 1997,
    "kind": "series",
    "source": "archive",
@@ -8059,9 +8078,28 @@
    "group": "archive-1978-plus"
   },
   {
+   "key": "https://archive.org/download/MadameChao-s-Episode114/MadameChaosEpisode114BattleToBeHere.mp4",
+   "titleId": "archive-series-madame-chao-s",
+   "title": "Madame Chao's",
+   "year": 1997,
+   "kind": "series",
+   "source": "archive",
+   "origin": "classic_tv",
+   "license": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
+   "url": "https://archive.org/details/MadameChao-s-Episode114",
+   "tmdb": null,
+   "companies": [],
+   "status": "flagged",
+   "score": 4.4,
+   "reasons": [
+    "dated 1997 (1978 or later)"
+   ],
+   "group": "archive-1978-plus"
+  },
+  {
    "key": "https://archive.org/download/Madame-Chao-Ep-133/133_gentsaossiezure.mp4",
-   "titleId": "archive-series-madame-chao",
-   "title": "Madame Chao",
+   "titleId": "archive-series-madame-chao-s",
+   "title": "Madame Chao's",
    "year": 1997,
    "kind": "series",
    "source": "archive",
@@ -8097,110 +8135,15 @@
    "group": "archive-1978-plus"
   },
   {
-   "key": "https://archive.org/download/lawrence-alook-back-06/Lawrence-ALookBack-06.ia.mp4",
-   "titleId": "archive-lawrence-alook-back-06",
-   "title": "Lawrence: A Look Back, Part 06 1996",
+   "key": "https://archive.org/download/Madame-Chao-ep-052/052_square1.mp4",
+   "titleId": "archive-series-madame-chao-s",
+   "title": "Madame Chao's",
    "year": 1996,
-   "kind": "movie",
+   "kind": "series",
    "source": "archive",
    "origin": "classic_tv",
-   "license": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
-   "url": "https://archive.org/details/lawrence-alook-back-06",
-   "tmdb": null,
-   "companies": [],
-   "status": "flagged",
-   "score": 4.3,
-   "reasons": [
-    "dated 1996 (1978 or later)"
-   ],
-   "group": "archive-1978-plus"
-  },
-  {
-   "key": "https://archive.org/download/lawrence-alook-back-03/Lawrence-ALookBack-03.ia.mp4",
-   "titleId": "archive-lawrence-alook-back-03",
-   "title": "Lawrence: A Look Back, Part 03 1996",
-   "year": 1996,
-   "kind": "movie",
-   "source": "archive",
-   "origin": "classic_tv",
-   "license": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
-   "url": "https://archive.org/details/lawrence-alook-back-03",
-   "tmdb": null,
-   "companies": [],
-   "status": "flagged",
-   "score": 4.3,
-   "reasons": [
-    "dated 1996 (1978 or later)"
-   ],
-   "group": "archive-1978-plus"
-  },
-  {
-   "key": "https://archive.org/download/lawrence-alook-back-01/Lawrence-ALookBack-01.ia.mp4",
-   "titleId": "archive-lawrence-alook-back-01",
-   "title": "Lawrence: A Look Back, Part 01 1996",
-   "year": 1996,
-   "kind": "movie",
-   "source": "archive",
-   "origin": "classic_tv",
-   "license": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
-   "url": "https://archive.org/details/lawrence-alook-back-01",
-   "tmdb": null,
-   "companies": [],
-   "status": "flagged",
-   "score": 4.3,
-   "reasons": [
-    "dated 1996 (1978 or later)"
-   ],
-   "group": "archive-1978-plus"
-  },
-  {
-   "key": "https://archive.org/download/lawrence-alook-back-05/Lawrence-ALookBack-05.ia.mp4",
-   "titleId": "archive-lawrence-alook-back-05",
-   "title": "Lawrence: A Look Back, Part 05 1996",
-   "year": 1996,
-   "kind": "movie",
-   "source": "archive",
-   "origin": "classic_tv",
-   "license": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
-   "url": "https://archive.org/details/lawrence-alook-back-05",
-   "tmdb": null,
-   "companies": [],
-   "status": "flagged",
-   "score": 4.3,
-   "reasons": [
-    "dated 1996 (1978 or later)"
-   ],
-   "group": "archive-1978-plus"
-  },
-  {
-   "key": "https://archive.org/download/lawrence-alook-back-02/Lawrence-ALookBack-02.ia.mp4",
-   "titleId": "archive-lawrence-alook-back-02",
-   "title": "Lawrence: A Look Back, Part 02 1996",
-   "year": 1996,
-   "kind": "movie",
-   "source": "archive",
-   "origin": "classic_tv",
-   "license": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
-   "url": "https://archive.org/details/lawrence-alook-back-02",
-   "tmdb": null,
-   "companies": [],
-   "status": "flagged",
-   "score": 4.3,
-   "reasons": [
-    "dated 1996 (1978 or later)"
-   ],
-   "group": "archive-1978-plus"
-  },
-  {
-   "key": "https://archive.org/download/lawrence-alook-back-04/Lawrence-ALookBack-04.ia.mp4",
-   "titleId": "archive-lawrence-alook-back-04",
-   "title": "Lawrence: A Look Back, Part 04 1996",
-   "year": 1996,
-   "kind": "movie",
-   "source": "archive",
-   "origin": "classic_tv",
-   "license": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
-   "url": "https://archive.org/details/lawrence-alook-back-04",
+   "license": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
+   "url": "https://archive.org/details/Madame-Chao-ep-052",
    "tmdb": null,
    "companies": [],
    "status": "flagged",
@@ -8213,7 +8156,7 @@
   {
    "key": "https://archive.org/download/MadameChao-s-Episode062/MadameChao-Episode062_EveryonesVulnerable.mp4",
    "titleId": "archive-series-madame-chao-s",
-   "title": "Madame Chao S",
+   "title": "Madame Chao's",
    "year": 1996,
    "kind": "series",
    "source": "archive",
@@ -8232,7 +8175,7 @@
   {
    "key": "https://archive.org/download/MadameChao-s-Episode069/MadameChao-Episode069_InOneEarOutTheOther.mp4",
    "titleId": "archive-series-madame-chao-s",
-   "title": "Madame Chao S",
+   "title": "Madame Chao's",
    "year": 1996,
    "kind": "series",
    "source": "archive",
@@ -8251,7 +8194,7 @@
   {
    "key": "https://archive.org/download/MadameChao-s-Episode089/MadameChao-Episode089_ComeInsideMyMind.mp4",
    "titleId": "archive-series-madame-chao-s",
-   "title": "Madame Chao S",
+   "title": "Madame Chao's",
    "year": 1996,
    "kind": "series",
    "source": "archive",
@@ -8270,7 +8213,7 @@
   {
    "key": "https://archive.org/download/MadameChao-s-Episode-091-Bong-Ku-Gang-Vs-Bobo-Brazil/MadameChao-s_Episode091_bong-ku-gang-vs-bobo-brazil.mp4",
    "titleId": "archive-series-madame-chao-s",
-   "title": "Madame Chao S",
+   "title": "Madame Chao's",
    "year": 1996,
    "kind": "series",
    "source": "archive",
@@ -8289,7 +8232,7 @@
   {
    "key": "https://archive.org/download/MadameChao-s-Episode097/MadameChaoEpisode097_TardFeiChaosCrippledBreakout.mp4",
    "titleId": "archive-series-madame-chao-s",
-   "title": "Madame Chao S",
+   "title": "Madame Chao's",
    "year": 1996,
    "kind": "series",
    "source": "archive",
@@ -8306,15 +8249,110 @@
    "group": "archive-1978-plus"
   },
   {
-   "key": "https://archive.org/download/Madame-Chao-ep-052/052_square1.mp4",
-   "titleId": "archive-series-madame-chao",
-   "title": "Madame Chao",
+   "key": "https://archive.org/download/lawrence-alook-back-01/Lawrence-ALookBack-01.ia.mp4",
+   "titleId": "archive-series-lawrence",
+   "title": "Lawrence",
    "year": 1996,
    "kind": "series",
    "source": "archive",
    "origin": "classic_tv",
-   "license": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
-   "url": "https://archive.org/details/Madame-Chao-ep-052",
+   "license": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://archive.org/details/lawrence-alook-back-01",
+   "tmdb": null,
+   "companies": [],
+   "status": "flagged",
+   "score": 4.3,
+   "reasons": [
+    "dated 1996 (1978 or later)"
+   ],
+   "group": "archive-1978-plus"
+  },
+  {
+   "key": "https://archive.org/download/lawrence-alook-back-02/Lawrence-ALookBack-02.ia.mp4",
+   "titleId": "archive-series-lawrence",
+   "title": "Lawrence",
+   "year": 1996,
+   "kind": "series",
+   "source": "archive",
+   "origin": "classic_tv",
+   "license": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://archive.org/details/lawrence-alook-back-02",
+   "tmdb": null,
+   "companies": [],
+   "status": "flagged",
+   "score": 4.3,
+   "reasons": [
+    "dated 1996 (1978 or later)"
+   ],
+   "group": "archive-1978-plus"
+  },
+  {
+   "key": "https://archive.org/download/lawrence-alook-back-03/Lawrence-ALookBack-03.ia.mp4",
+   "titleId": "archive-series-lawrence",
+   "title": "Lawrence",
+   "year": 1996,
+   "kind": "series",
+   "source": "archive",
+   "origin": "classic_tv",
+   "license": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://archive.org/details/lawrence-alook-back-03",
+   "tmdb": null,
+   "companies": [],
+   "status": "flagged",
+   "score": 4.3,
+   "reasons": [
+    "dated 1996 (1978 or later)"
+   ],
+   "group": "archive-1978-plus"
+  },
+  {
+   "key": "https://archive.org/download/lawrence-alook-back-04/Lawrence-ALookBack-04.ia.mp4",
+   "titleId": "archive-series-lawrence",
+   "title": "Lawrence",
+   "year": 1996,
+   "kind": "series",
+   "source": "archive",
+   "origin": "classic_tv",
+   "license": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://archive.org/details/lawrence-alook-back-04",
+   "tmdb": null,
+   "companies": [],
+   "status": "flagged",
+   "score": 4.3,
+   "reasons": [
+    "dated 1996 (1978 or later)"
+   ],
+   "group": "archive-1978-plus"
+  },
+  {
+   "key": "https://archive.org/download/lawrence-alook-back-05/Lawrence-ALookBack-05.ia.mp4",
+   "titleId": "archive-series-lawrence",
+   "title": "Lawrence",
+   "year": 1996,
+   "kind": "series",
+   "source": "archive",
+   "origin": "classic_tv",
+   "license": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://archive.org/details/lawrence-alook-back-05",
+   "tmdb": null,
+   "companies": [],
+   "status": "flagged",
+   "score": 4.3,
+   "reasons": [
+    "dated 1996 (1978 or later)"
+   ],
+   "group": "archive-1978-plus"
+  },
+  {
+   "key": "https://archive.org/download/lawrence-alook-back-06/Lawrence-ALookBack-06.ia.mp4",
+   "titleId": "archive-series-lawrence",
+   "title": "Lawrence",
+   "year": 1996,
+   "kind": "series",
+   "source": "archive",
+   "origin": "classic_tv",
+   "license": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+   "url": "https://archive.org/details/lawrence-alook-back-06",
    "tmdb": null,
    "companies": [],
    "status": "flagged",
@@ -8327,7 +8365,7 @@
   {
    "key": "https://archive.org/download/MadameChao-sEpisode038-Clean-the-Babys-Mouth-And-Nose-Out/MadameChaosEpisode038_CleanThebabysMouthAndNoseOut.mp4",
    "titleId": "archive-series-madame-chao-s",
-   "title": "Madame Chao S",
+   "title": "Madame Chao's",
    "year": 1995,
    "kind": "series",
    "source": "archive",
@@ -8762,6 +8800,25 @@
    "group": "youtube-full-match"
   },
   {
+   "key": "yt:tavrmS033uw",
+   "titleId": "youtube-tavrmS033uw",
+   "title": "Bundesliga Live: RB Leipzig vs Mainz 05",
+   "year": null,
+   "kind": "movie",
+   "source": "youtube",
+   "origin": "DW Africa",
+   "license": "YouTube (channel upload)",
+   "url": "https://www.youtube.com/watch?v=tavrmS033uw",
+   "tmdb": null,
+   "companies": [],
+   "status": "flagged",
+   "score": 4,
+   "reasons": [
+    "full-length match (125 min) on \"DW Africa\" (africa), not the league's own channel"
+   ],
+   "group": "youtube-full-match"
+  },
+  {
    "key": "https://archive.org/download/Schattenwand/1993Schattenwand25viedeomalerei-.mp4",
    "titleId": "archive-Schattenwand",
    "title": "1993 Schattenwand (Wall of Shadows)",
@@ -8790,6 +8847,25 @@
    "origin": "classic_tv",
    "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
    "url": "https://archive.org/details/098dr.jekyllandmr.mousepaydaymaydayhowtodrivehumanscrazydvdripxvidphz",
+   "tmdb": null,
+   "companies": [],
+   "status": "flagged",
+   "score": 4,
+   "reasons": [
+    "dated 1993 (1978 or later)"
+   ],
+   "group": "archive-1978-plus"
+  },
+  {
+   "key": "https://archive.org/download/vts-01-1_20230609/VTS_01_3.mp4",
+   "titleId": "archive-vts-01-1_20230609",
+   "title": "Complete Broadcast: COLUMBO (\"Any Old Port in a Storm\")—WNYW-TV5 New York—February 7, 1993",
+   "year": 1993,
+   "kind": "movie",
+   "source": "archive",
+   "origin": "classic_tv",
+   "license": "https://creativecommons.org/licenses/by-nc/4.0/",
+   "url": "https://archive.org/details/vts-01-1_20230609",
    "tmdb": null,
    "companies": [],
    "status": "flagged",
@@ -10488,7 +10564,7 @@
   {
    "key": "https://archive.org/download/Freddy.s.Nightmares.1x01.No.More.Mr.Nice.Guy/Freddy.s.Nightmares.01x01.No.More.Mr.Nice.Guy.mp4",
    "titleId": "archive-series-freddy-s-nightmares",
-   "title": "Freddy.S.Nightmares.",
+   "title": "Freddy's Nightmares",
    "year": 1988,
    "kind": "series",
    "source": "archive",
@@ -10507,7 +10583,7 @@
   {
    "key": "https://archive.org/download/Freddy.s.Nightmares.1x02.It.s.a.Miserable.Life/Freddy.s.Nightmares.01x02.It.s.A.Miserable.Life.mp4",
    "titleId": "archive-series-freddy-s-nightmares",
-   "title": "Freddy.S.Nightmares.",
+   "title": "Freddy's Nightmares",
    "year": 1988,
    "kind": "series",
    "source": "archive",
@@ -10526,7 +10602,7 @@
   {
    "key": "https://archive.org/download/Freddy.s.Nightmares.1x04.Freddy.s.Tricks.and.Treats/Freddy.s.Nightmares.01x04.Freddy.s.Tricks.And.Treats.mp4",
    "titleId": "archive-series-freddy-s-nightmares",
-   "title": "Freddy.S.Nightmares.",
+   "title": "Freddy's Nightmares",
    "year": 1988,
    "kind": "series",
    "source": "archive",
@@ -10545,7 +10621,7 @@
   {
    "key": "https://archive.org/download/Freddy.s.Nightmares.1x05.Judy.Miller.Come.On.Down/Freddy.s.Nightmares.01x05.Judy.Miller.Come.On.Down.mp4",
    "titleId": "archive-series-freddy-s-nightmares",
-   "title": "Freddy.S.Nightmares.",
+   "title": "Freddy's Nightmares",
    "year": 1988,
    "kind": "series",
    "source": "archive",
@@ -10564,7 +10640,7 @@
   {
    "key": "https://archive.org/download/Freddy.s.Nightmares.1x06.Saturday.Night.Special/Freddy.s.Nightmares.01x06.Saturday.Night.Special.mp4",
    "titleId": "archive-series-freddy-s-nightmares",
-   "title": "Freddy.S.Nightmares.",
+   "title": "Freddy's Nightmares",
    "year": 1988,
    "kind": "series",
    "source": "archive",
@@ -10583,7 +10659,7 @@
   {
    "key": "https://archive.org/download/Freddy.s.Nightmares.1x09.Rebel.Without.a.Car/Freddy.s.Nightmares.01x09.Rebel.Without.a.Car.mp4",
    "titleId": "archive-series-freddy-s-nightmares",
-   "title": "Freddy.S.Nightmares.",
+   "title": "Freddy's Nightmares",
    "year": 1988,
    "kind": "series",
    "source": "archive",
@@ -21269,8 +21345,8 @@
   },
   {
    "key": "https://archive.org/download/artwise-episode-07/Artwise-Episode07.mp4",
-   "titleId": "archive-series-artwise",
-   "title": "Artwise",
+   "titleId": "archive-series-artwise-lawrence-television-program",
+   "title": "Artwise - Lawrence Television program",
    "year": 1980,
    "kind": "series",
    "source": "archive",
@@ -21288,8 +21364,8 @@
   },
   {
    "key": "https://archive.org/download/artwise-episode-09/Artwise-Episode09.mp4",
-   "titleId": "archive-series-artwise",
-   "title": "Artwise",
+   "titleId": "archive-series-artwise-lawrence-television-program",
+   "title": "Artwise - Lawrence Television program",
    "year": 1980,
    "kind": "series",
    "source": "archive",

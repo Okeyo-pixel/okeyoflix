@@ -12,6 +12,12 @@
 
 **Phase 10 Stage A (launch), 7 Dec.** Per the token-economy rule, the Phase 9 performance pass, QA run, applying the TV grouping and artwork wait until after launch. Stage B (Actions jobs, CI state, versioned swap + rollback, `/status`, `live_status` table) comes after launch.
 
+### Phase 10 Stage B step 1 (2026-12-10)
+
+- **Upload cost measured:** account-level Turso `rows_written` is 0 after two full pushes (7 and 10 Dec), so uploads don't count. `TURSO_UPLOAD_ROW_COST=0` in `.env.local`, ledger reset. **Stage B design A** (full-file refresh in CI). `npm run publish` took 29 min on 10 Dec (push verified, Turso still 0 rows written). **Open issue:** its last step `revalidate` got HTTP 401, so `REVALIDATE_SECRET` in Vercel differs from `.env.local`; Maurice to align them.
+- **Live job:** the `live_status` table lives in its own small database `okeyoflix-live` (the catalog database is re-created on every push, which would wipe it). `npm run setup-live-db` creates it (one-off); `npm run live-status` (check-live `--turso --write`) writes about 80 rows. Workflow `.github/workflows/live-status.yml`: every 6 h plus Run workflow, 5-minute timeout. The site (`src/lib/live.ts`) reads `live_status` through `"use cache"` (5 min), uses the newer of table and baked file, and falls back to the file on any error. The site derives the live URL from `TURSO_DATABASE_URL` (or `TURSO_LIVE_DATABASE_URL`) and reuses `TURSO_AUTH_TOKEN` (a group token covers both databases).
+- **Token tidy-up:** new read-only group token in `.env.local` as `VERCEL_TURSO_AUTH_TOKEN` (reads both databases, writes refused). The old read-write token is NOT invalidated yet.
+
 ### Phase 10 Stage A (2026-12-07)
 
 - **Rights audit groups:** `npm run rights-audit` now gives every flagged item a review group, and `data/rights-review.json` accepts `"group:<id>"` (see Waiting on Maurice 1). It also runs in `refresh:daily` before the export.

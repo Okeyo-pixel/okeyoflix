@@ -1,43 +1,109 @@
 {
-  "titles": 64395,
-  "catalogOnly": 18652,
-  "playable": 45743,
-  "playableDocumentaries": 22692,
+  "titles": 65265,
+  "catalogOnly": 18691,
+  "playable": 46574,
+  "playableDocumentaries": 22863,
   "byKind": {
-    "movie": 57047,
-    "series": 7348
+    "movie": 57870,
+    "series": 7395
   },
   "primarySource": {
-    "external": 18652,
-    "archive": 7393,
-    "direct": 343,
-    "youtube": 38007
+    "external": 18691,
+    "archive": 7196,
+    "direct": 349,
+    "youtube": 39029
   },
   "withMultipleSources": 83,
   "quality": {
-    "catalog-only": 18652,
-    "SD": 8610,
-    "HD": 37133
+    "catalog-only": 18691,
+    "SD": 8418,
+    "HD": 38156
   },
-  "seriesWithEpisodes": 12,
-  "episodes": 67,
-  "withKenyaProviders": 3171,
+  "seriesWithEpisodes": 41,
+  "episodes": 301,
+  "withKenyaProviders": 3189,
   "matching": {
-    "accepted": 2249,
-    "review": 2218,
-    "none": 35715
+    "accepted": 2250,
+    "review": 2224,
+    "none": 36066
   },
-  "matchCacheHits": 40182,
-  "uncertainMatchesLogged": 2222,
+  "matchCacheHits": 39936,
+  "uncertainMatchesLogged": 2228,
   "duplicatesDropped": {
-    "youtube": 3378,
+    "youtube": 3450,
     "archive": 702,
     "direct": 4
   },
-  "archive": [],
+  "archive": [
+    {
+      "c": "feature_films",
+      "examined": 8,
+      "accepted": 3278,
+      "rejected": {
+        "too-short": 5,
+        "low-quality": 1
+      }
+    },
+    {
+      "c": "classic_tv",
+      "examined": 0,
+      "accepted": 471,
+      "rejected": {}
+    },
+    {
+      "c": "prelinger",
+      "examined": 4,
+      "accepted": 2200,
+      "rejected": {
+        "too-short": 3
+      }
+    },
+    {
+      "c": "silent_films",
+      "examined": 0,
+      "accepted": 40,
+      "rejected": {}
+    },
+    {
+      "c": "SciFi_Horror",
+      "examined": 0,
+      "accepted": 2,
+      "rejected": {}
+    },
+    {
+      "c": "animationandcartoons",
+      "examined": 0,
+      "accepted": 22,
+      "rejected": {}
+    },
+    {
+      "c": "nasa",
+      "examined": 0,
+      "accepted": 2207,
+      "rejected": {}
+    },
+    {
+      "c": "Film_Noir",
+      "examined": 0,
+      "accepted": 6,
+      "rejected": {}
+    },
+    {
+      "c": "fadimandocumentaries",
+      "examined": 0,
+      "accepted": 13,
+      "rejected": {}
+    },
+    {
+      "c": "bbs_documentary",
+      "examined": 0,
+      "accepted": 20,
+      "rejected": {}
+    }
+  ],
   "rowsUnder30": [
     "maurice/because-game-of-thrones=17",
-    "maurice/because-dark=16",
+    "maurice/because-dark=17",
     "maurice/because-gone-girl=6",
     "maurice/acclaimed-yours=0",
     "maurice/gems-yours=0",
@@ -48,19 +114,19 @@
     "rgee/k-dramas=0",
     "rgee/because-bridgerton=18",
     "rgee/because-gossip-girl=16",
-    "rgee/because-to-all-the-boys-i-ve-loved-before=7",
+    "rgee/because-to-all-the-boys-i-ve-loved-before=6",
     "rgee/acclaimed-yours=0",
     "rgee/gems-yours=0",
     "rgee/new-trending-yours=0",
     "rgee/binge-worthy-yours=0"
   ],
   "quotaAndRequests": {
-    "youtubeUnits": 512,
-    "tmdbRequests": 0,
-    "archiveRequests": 0
+    "youtubeUnits": 556,
+    "tmdbRequests": 1733,
+    "archiveRequests": 57
   },
-  "seconds": 260,
-  "validationFailures": 3992,
+  "seconds": 1244,
+  "validationFailures": 4249,
   "problems": [
     "short runtime youtube-nro0-3h11KI",
     "short runtime youtube-6iLZgM0mu2Q",

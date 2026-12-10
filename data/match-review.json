@@ -7014,9 +7014,9 @@
     "confidence": 0.85
   },
   {
-    "youtubeVideoId": "45tqtzgmN3s",
+    "youtubeVideoId": "DmAiKTeUJrY",
     "candidateTitleId": "tmdb-movie-497784",
-    "reason": "\"Episode 1 | Fight the Power: How Hip Hop Changed the World | TVO Docs\" vs \"Episode 1\": title sim 1.00, year ? vs 2003, runtime unknown",
+    "reason": "\"Episode 1 | Germany and Austria | Joanna Lumley’s Danube | TVO Docs\" vs \"Episode 1\": title sim 1.00, year ? vs 2003, runtime unknown",
     "confidence": 0.78
   },
   {
@@ -9610,6 +9610,42 @@
     "candidateTitleId": "tmdb-movie-976735",
     "reason": "\"Confronting the Past\" vs \"Grenada: Confronting the Past\": title sim 0.80, year ? vs 2022, runtime 25 vs 24 min",
     "confidence": 0.68
+  },
+  {
+    "youtubeVideoId": "tXAxWrvrqrI",
+    "candidateTitleId": "tmdb-movie-108032",
+    "reason": "\"Do You Love Me | ARTE\" vs \"Do You Love Me\": title sim 1.00, year ? vs 1946, runtime 75 vs 91 min",
+    "confidence": 0.72
+  },
+  {
+    "youtubeVideoId": "LTcUVwfmWaQ",
+    "candidateTitleId": "tmdb-movie-782193",
+    "reason": "\"L'Arche d'alliance, aux origines de la Bible | ARTE\" vs \"Ark of the Covenant: The Bible’s Origins\": title sim 1.00, year ? vs 2021, runtime 90 vs 90 min",
+    "confidence": 0.85
+  },
+  {
+    "youtubeVideoId": "JKzGEJEcJDU",
+    "candidateTitleId": "tmdb-movie-1860184",
+    "reason": "\"Jean-Michel Jarre - Révolution(s) | ARTE\" vs \"Jean-Michel Jarre - Révolution(s)\": title sim 1.00, year ? vs 2026, runtime unknown",
+    "confidence": 0.87
+  },
+  {
+    "youtubeVideoId": "87-w3Ct1H1A",
+    "candidateTitleId": "tmdb-movie-1863384",
+    "reason": "\"Sapiens et le pouvoir des histoires | ARTE\" vs \"Sapiens et le pouvoir des histoires\": title sim 1.00, year ? vs 2026, runtime unknown",
+    "confidence": 0.87
+  },
+  {
+    "youtubeVideoId": "JMXH_SEfwwk",
+    "candidateTitleId": "tmdb-movie-145343",
+    "reason": "\"A Christmas Song\" vs \"Christmas Song\": title sim 1.00, year ? vs 2012, runtime 92 vs 90 min",
+    "confidence": 0.85
+  },
+  {
+    "youtubeVideoId": "PbSMGBJaEr8",
+    "candidateTitleId": "tmdb-movie-63597",
+    "reason": "\"Clash of The Santas | Full Movie\" vs \"Clash of the Santas\": title sim 1.00, year ? vs 2008, runtime 93 vs 93 min",
+    "confidence": 0.85
   },
   {
     "archiveIdentifier": "VoyageToThePlanetOfPrehistoricWomen_20130813",
