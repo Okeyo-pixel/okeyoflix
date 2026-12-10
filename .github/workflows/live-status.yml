@@ -1,0 +1,25 @@
+# Stage B step 1: light live-TV job. Checks every approved live channel (videos.list in batches
+# of 50, HLS manifests) and writes only the small live_status table in the okeyoflix-live Turso
+# database. Never rebuilds the catalog. The site reads that table (5-minute cache).
+# Start it by hand: GitHub -> Actions -> live-status -> Run workflow.
+name: live-status
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "20 */6 * * *"
+concurrency: { group: live-status, cancel-in-progress: false }
+jobs:
+  live-status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      TURSO_LIVE_DATABASE_URL: ${{ secrets.TURSO_LIVE_DATABASE_URL }}
+      TURSO_LIVE_AUTH_TOKEN: ${{ secrets.TURSO_LIVE_AUTH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      # Only the libsql client is needed: skip native builds and install scripts.
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run live-status

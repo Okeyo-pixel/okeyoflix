@@ -116,6 +116,11 @@ class LibsqlDriver implements CatalogDriver {
 
 // ------------------------------------------------------------------ selection
 
+/** A libsql driver for another database (the small live_status one). */
+export function libsqlDriver(url: string, authToken?: string): CatalogDriver {
+  return new LibsqlDriver(url, authToken);
+}
+
 let driver: CatalogDriver | null = null;
 
 export function catalogDriver(): CatalogDriver {

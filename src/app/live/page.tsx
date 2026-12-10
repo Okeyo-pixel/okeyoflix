@@ -38,8 +38,8 @@ export default function LivePage({ searchParams }: PageProps<"/live">) {
 
 async function LiveBody({ searchParams }: Pick<PageProps<"/live">, "searchParams">) {
   const { c } = await searchParams;
-  const all = liveChannels();
-  const rows = liveRows();
+  const all = await liveChannels();
+  const rows = await liveRows();
   if (all.length === 0) {
     return (
       <p className="px-4 text-muted md:px-12">No channels are live right now. Check back later.</p>

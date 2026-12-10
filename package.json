@@ -20,6 +20,8 @@
     "refetch-credits": "node --max-old-space-size=1024 --env-file-if-exists=.env.local scripts/refetch-credits.ts",
     "rights-audit": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --max-old-space-size=1024 scripts/rights-audit.ts",
     "scan-thumbs": "node --max-old-space-size=1024 scripts/scan-thumbs.ts",
+    "setup-live-db": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/setup-live-db.ts",
+    "live-status": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/check-live.ts --turso --write",
     "push-turso": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/push-turso.ts",
     "revalidate": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/revalidate.ts",
     "publish": "npm run refresh:daily && npm run push-turso && npm run revalidate"

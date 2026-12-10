@@ -1,7 +1,9 @@
 // Server-only: Live TV channels (BUILD_PLAN Phase 6b). Only approved channels from the
 // broadcaster's own YouTube live stream or official HLS, and only those the daily health check
 // (scripts/check-live.ts) found live and not blocked in Kenya.
+import { cacheLife } from "next/cache";
 import channelsFile from "../../data/live-channels.json";
+import { libsqlDriver } from "./catalog-driver";
 import type { LiveChannel, LiveRegion } from "./types";
 
 export const LIVE_REGIONS: { id: LiveRegion; label: string }[] = [
@@ -58,10 +60,66 @@ function toCard(c: LiveChannel): LiveCardData {
   };
 }
 
+interface LiveOverride {
+  isOnline: boolean;
+  blockedInKE: boolean;
+  liveVideoId: string | null;
+  checkedAt: string;
+}
+
+/**
+ * Stage B: the 6-hourly Actions job writes the live `live_status` table in its own small Turso
+ * database; the site reads it (cached 5 minutes) instead of the status baked into
+ * live-channels.json. Any problem (not configured, unreachable, empty) falls back to the file.
+ */
+async function liveOverrides(): Promise<Record<string, LiveOverride>> {
+  "use cache";
+  cacheLife({ stale: 60, revalidate: 300, expire: 3600 });
+  let out: Record<string, LiveOverride> = {};
+  const explicit = process.env.TURSO_LIVE_DATABASE_URL;
+  const catalogUrl = process.env.TURSO_DATABASE_URL ?? "";
+  const url =
+    explicit ??
+    (catalogUrl.startsWith("libsql://")
+      ? catalogUrl.replace("//okeyoflix-catalog-", "//okeyoflix-live-")
+      : "");
+  if (!url || url === catalogUrl) return out;
+  try {
+    const rows = await libsqlDriver(
+      url,
+      process.env.TURSO_LIVE_AUTH_TOKEN || process.env.TURSO_AUTH_TOKEN || undefined,
+    ).all("SELECT channel_id, is_online, blocked_in_ke, live_video_id, checked_at FROM live_status", []);
+    for (const r of rows) {
+      out[String(r.channel_id)] = {
+        isOnline: Number(r.is_online) === 1,
+        blockedInKE: Number(r.blocked_in_ke) === 1,
+        liveVideoId: r.live_video_id ? String(r.live_video_id) : null,
+        checkedAt: String(r.checked_at),
+      };
+    }
+  } catch {
+    out = {};
+  }
+  return out;
+}
+
+/** The file's channels with the newer of (file, live_status) status applied. */
+async function currentChannels(): Promise<LiveChannel[]> {
+  const o = await liveOverrides();
+  if (Object.keys(o).length === 0) return channels;
+  return channels.map((c) => {
+    const s = o[c.id];
+    if (!s || (c.lastCheckedAt && Date.parse(s.checkedAt) <= Date.parse(c.lastCheckedAt))) return c;
+    const next = { ...c, isOnline: s.isOnline, blockedInKE: s.blockedInKE, lastCheckedAt: s.checkedAt };
+    if (next.source === "youtube-live" && s.liveVideoId) next.liveVideoId = s.liveVideoId;
+    return next;
+  });
+}
+
 /** Visible channels: approved, online at the last check, not blocked in Kenya. */
-export function liveChannels(): LiveCardData[] {
+export async function liveChannels(): Promise<LiveCardData[]> {
   return (
-    channels
+    (await currentChannels())
       .filter((c) => c.approved && c.isOnline === true && !c.blockedInKE)
       .map((c, i) => ({ c, i }))
       // Plan order within a row: news first, then sports news, documentary/science,
@@ -80,8 +138,10 @@ const PRIORITY: Record<LiveChannel["category"], number> = {
 };
 
 /** Visible channels grouped into regional rows (Kenya first), empty regions dropped. */
-export function liveRows(): { id: LiveRegion; label: string; channels: LiveCardData[] }[] {
-  const all = liveChannels();
+export async function liveRows(): Promise<
+  { id: LiveRegion; label: string; channels: LiveCardData[] }[]
+> {
+  const all = await liveChannels();
   return LIVE_REGIONS.map((r) => ({ ...r, channels: all.filter((c) => c.region === r.id) })).filter(
     (r) => r.channels.length > 0,
   );

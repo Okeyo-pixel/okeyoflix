@@ -8,9 +8,14 @@
 //   - official HLS channels: fetch the manifest (no quota).
 // Writes nothing unless --write is given (prints what would change).
 //
-//   node --env-file-if-exists=.env.local scripts/check-live.ts [--write] [--max-searches 5]
+// --turso (Stage B, the 6-hourly Actions job): the previous live ids and search times are read
+// from the Turso `live_status` table and the results are written back to it; the JSON files are
+// never touched, and nothing is written without it either (dry run unless --write).
+//
+//   node --env-file-if-exists=.env.local scripts/check-live.ts [--write] [--turso] [--max-searches 5]
 import fs from "node:fs";
 import type { LiveChannel } from "../src/lib/types.ts";
+import { ensureLiveTable, liveClient, readLiveStatus, writeLiveStatus } from "./lib/live-db.ts";
 import { counters, fetchJson, parseArgs } from "./lib/util.ts";
 
 const FILE = "data/live-channels.json";
@@ -21,6 +26,7 @@ const REGION = "KE";
 
 const args = parseArgs(process.argv.slice(2));
 const write = args.write === true;
+const useTurso = args.turso === true;
 const maxSearches = Number(args["max-searches"] ?? 5);
 const key = process.env.YOUTUBE_API_KEY;
 if (!key) throw new Error("YOUTUBE_API_KEY is not set");
@@ -33,6 +39,21 @@ const file = JSON.parse(fs.readFileSync(FILE, "utf8")) as FileShape;
 const state = (
   fs.existsSync(STATE_FILE) ? JSON.parse(fs.readFileSync(STATE_FILE, "utf8")) : {}
 ) as Record<string, { lastSearchAt: string }>;
+
+const liveDb = useTurso ? liveClient() : null;
+if (liveDb) {
+  // Newest known state comes from Turso, not from the (older) file in the checkout.
+  await ensureLiveTable(liveDb);
+  const prior = new Map((await readLiveStatus(liveDb)).map((r) => [r.channel_id, r]));
+  for (const c of file.channels) {
+    const r = prior.get(c.id);
+    if (!r) continue;
+    if (c.source === "youtube-live") {
+      if (r.live_video_id) c.liveVideoId = r.live_video_id;
+      if (r.last_search_at) state[c.channelId] = { lastSearchAt: r.last_search_at };
+    }
+  }
+}
 
 const yt = <T>(path: string, params: Record<string, string>, units: number): Promise<T> => {
   const u = new URL(`https://www.googleapis.com/youtube/v3/${path}`);
@@ -134,7 +155,20 @@ console.log(changes.length ? changes.map((x) => `  ${x}`).join("\n") : "  no cha
 console.log(
   `checked ${approved.length} approved channels: ${shown} visible, ${searches} searches, ~${counters.youtubeUnits} YouTube units${write ? "" : " (dry run: nothing written; add --write)"}`,
 );
-if (write) {
+if (write && liveDb) {
+  await writeLiveStatus(
+    liveDb,
+    approved.map((c) => ({
+      channel_id: c.id,
+      is_online: c.isOnline ? 1 : 0,
+      blocked_in_ke: c.blockedInKE ? 1 : 0,
+      live_video_id: c.source === "youtube-live" ? (c.liveVideoId ?? null) : null,
+      last_search_at: c.source === "youtube-live" ? (state[c.channelId]?.lastSearchAt ?? null) : null,
+      checked_at: now,
+    })),
+  );
+  console.log(`wrote ${approved.length} rows to live_status`);
+} else if (write) {
   file.checkedAt = now;
   fs.writeFileSync(FILE, `${JSON.stringify(file, null, 2)}\n`);
   fs.writeFileSync(STATE_FILE, `${JSON.stringify(state, null, 2)}\n`);
