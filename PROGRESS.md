@@ -2,6 +2,8 @@
 
 ## Waiting on Maurice
 
+0. **At the PC / on GitHub (10 Dec; `gh` and `vercel` CLIs are not installed here, so Claude can't do these):** (a) GitHub Actions secrets: `YOUTUBE_API_KEY`, `TURSO_LIVE_DATABASE_URL`, `TURSO_LIVE_AUTH_TOKEN` (live job), plus for the refresh job `TMDB_API_READ_TOKEN`, `TURSO_ORG`, `TURSO_PLATFORM_TOKEN`, `REVALIDATE_SECRET`; (b) Vercel: `REVALIDATE_SECRET` must equal the `.env.local` one (revalidate gave 401), `TURSO_AUTH_TOKEN` = `VERCEL_TURSO_AUTH_TOKEN` from `.env.local`, then redeploy and confirm; (c) seed CI state: upload `ci-state/catalog.sqlite.gz` and `credits.sqlite.gz` to a new private-repo release tagged `ci-state` (pre-release); (d) after (b) works, say so and the old read-write Turso token gets invalidated.
+
 1. **Stage A checklist:** GitHub done. **Turso done (7 Dec, 08:10):** `okeyoflix-catalog` loaded from `catalog-20261207050009.db` (2,585,467 rows, 328 MB; group `default` in Frankfurt), staging and live verified (21 tables, FTS), read-only website token checked (reads work, writes refused); `VERCEL_TURSO_DATABASE_URL` / `VERCEL_TURSO_AUTH_TOKEN` are in `.env.local`. Row-write cost not visible yet (the usage API still shows 0 for everything right after the push); Maurice to read Usage → Rows written on the dashboard later. Ledger charged the worst case (6,886,362), so no second push this month. Next: Vercel import + env vars, then DNS.
 
 **Turso free tier: only ONE full publish per month is safe** until delta publishing exists. A full push may cost about 6.9M of the 10M monthly row writes (2.58M rows plus index entries, uploaded to staging and copied to live; Turso's docs don't say whether uploads count). `push-turso` charges each push to `data/turso-ledger.json` before uploading and refuses a second push in the same month. A failed push is never retried automatically. **Stage B must write only changed rows** (BUILD_PLAN.md Phase 10). After the first push, check Usage → Rows written on the Turso dashboard; if uploads turn out not to count, set `TURSO_UPLOAD_ROW_COST=0` in `.env.local`.
@@ -13,6 +15,8 @@
 **Phase 10 Stage A (launch), 7 Dec.** Per the token-economy rule, the Phase 9 performance pass, QA run, applying the TV grouping and artwork wait until after launch. Stage B (Actions jobs, CI state, versioned swap + rollback, `/status`, `live_status` table) comes after launch.
 
 - **Branding (10 Dec):** OkeyoFlix favicon and app icons added in `src/app` (file convention; the default Next.js icons are gone). Checked on a production build: `/icon.svg`, `/favicon.ico`, `/icon.png`, `/apple-icon.png` all 200 and the icon links render on `/`, `/unlock` and a title page.
+
+- **Stage B step 3 (design A) built, not yet run:** `.github/workflows/refresh-daily.yml` (manual button; the daily cron is commented out until the first run passes and is timed) restores CI state, ingests, checks live, audits, exports, pushes to Turso, saves state, commits changed `data/*.json` (providers.json is read by the site at runtime, so a push redeploys) and revalidates. `scripts/ci-state.ts` (`pack` / `restore` / `save`) keeps `catalog.sqlite` + `credits.sqlite` as gzipped assets (112 MB) on release `ci-state`; missing or corrupt state stops the job. `refresh-6h.yml` and `refresh-weekly.yml` are old disabled stubs, now superseded; Maurice to approve deleting them. Needs a Turso platform token in Actions (it creates and deletes databases; Turso has no narrower token for that).
 
 ### Phase 10 Stage B step 1 (2026-12-10)
 

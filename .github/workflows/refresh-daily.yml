@@ -1,26 +1,58 @@
-# New uploads, TMDB trending/new releases/changed providers, Archive new items: daily
-# (BUILD_PLAN Phase 10). Same steps as `npm run refresh:daily`.
-# DISABLED until Phase 10: only manual runs. To enable, uncomment `schedule` below.
+# Stage B, design A (Turso uploads don't count against the row-write allowance, measured 10 Dec):
+# full-file refresh in the cloud. Start it by hand: GitHub -> Actions -> refresh-daily -> Run workflow.
+#   restore CI state -> ingest (TMDB, YouTube, sports, Archive, direct) -> live check -> rights audit
+#   -> export -> push-turso (staging, verify, live) -> save state -> commit data files -> revalidate
+# The previous catalog stays live if any step before push-turso's swap fails. State is a private
+# release asset (scripts/ci-state.ts); if it is missing or corrupt the job stops, never re-ingests.
+# The daily schedule stays commented out until the first manual run has passed and been measured.
 name: refresh-daily
 on:
   workflow_dispatch:
   # schedule:
-  #   - cron: "30 2 * * *"
+  #   - cron: "30 1 * * *"   # 04:30 Nairobi
 concurrency: { group: catalog-refresh, cancel-in-progress: false }
+permissions:
+  contents: write
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 60
     env:
+      GH_TOKEN: ${{ github.token }}
       YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
       TMDB_API_READ_TOKEN: ${{ secrets.TMDB_API_READ_TOKEN }}
+      TURSO_ORG: ${{ secrets.TURSO_ORG }}
+      TURSO_PLATFORM_TOKEN: ${{ secrets.TURSO_PLATFORM_TOKEN }}
+      REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
+      SITE_URL: ${{ vars.SITE_URL || 'https://watch.mauriceokeyo.com' }}
+      WATCH_REGION: KE
+      TURSO_GROUP: default
+      TURSO_DB_NAME: okeyoflix-catalog
+      TURSO_UPLOAD_ROW_COST: "0"   # measured: uploads are not counted
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: npm }
-      - run: npm ci
-      - uses: actions/cache/restore@v4
-        with: { path: data/catalog.sqlite, key: ingest-state-${{ github.run_id }}, restore-keys: ingest-state- }
-      - run: npm run refresh:daily
-      - uses: actions/cache/save@v4
-        with: { path: data/catalog.sqlite, key: ingest-state-${{ github.run_id }} }
+      - run: npm ci --no-audit --no-fund
+      - run: echo "STARTED=$(date +%s)" >> "$GITHUB_ENV"
+      - run: npm run ci-state -- restore
+      - run: npm run ingest -- --stage tmdb,youtube,sports,archive,direct,merge --tmdb-pages 1 --archive-examine 500 --max-minutes 35
+      - run: npm run check-live -- --write
+      - run: npm run rights-audit
+      - run: npm run export-catalog
+      - run: npm run push-turso
+      # From here the catalog is live: keep the ingest state and the changed data files even if
+      # the final revalidate call fails.
+      - run: npm run ci-state -- save
+      - name: Commit changed data files
+        run: |
+          git config user.name "okeyoflix-bot"
+          git config user.email "okeyoflix-bot@users.noreply.github.com"
+          git add data/*.json
+          if git diff --cached --quiet; then echo "no data changes"; exit 0; fi
+          git commit -m "data: cloud refresh $(date -u +%F)"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+      - run: npm run revalidate
+      - if: always()
+        run: echo "refresh took $(( ($(date +%s) - ${STARTED:-$(date +%s)}) / 60 )) min" >> "$GITHUB_STEP_SUMMARY"

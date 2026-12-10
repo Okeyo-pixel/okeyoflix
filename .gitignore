@@ -65,3 +65,6 @@ data/credits.sqlite*
 /data/*.db.tmp-journal
 /data/turso-ledger.json
 /data/*.db
+
+# CI state packs (scripts/ci-state.ts pack)
+/ci-state/
