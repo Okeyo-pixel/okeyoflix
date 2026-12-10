@@ -12,6 +12,8 @@
 
 **Phase 10 Stage A (launch), 7 Dec.** Per the token-economy rule, the Phase 9 performance pass, QA run, applying the TV grouping and artwork wait until after launch. Stage B (Actions jobs, CI state, versioned swap + rollback, `/status`, `live_status` table) comes after launch.
 
+- **Branding (10 Dec):** OkeyoFlix favicon and app icons added in `src/app` (file convention; the default Next.js icons are gone). Checked on a production build: `/icon.svg`, `/favicon.ico`, `/icon.png`, `/apple-icon.png` all 200 and the icon links render on `/`, `/unlock` and a title page.
+
 ### Phase 10 Stage B step 1 (2026-12-10)
 
 - **Upload cost measured:** account-level Turso `rows_written` is 0 after two full pushes (7 and 10 Dec), so uploads don't count. `TURSO_UPLOAD_ROW_COST=0` in `.env.local`, ledger reset. **Stage B design A** (full-file refresh in CI). `npm run publish` took 29 min on 10 Dec (push verified, Turso still 0 rows written). **Open issue:** its last step `revalidate` got HTTP 401, so `REVALIDATE_SECRET` in Vercel differs from `.env.local`; Maurice to align them.
